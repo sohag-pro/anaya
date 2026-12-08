@@ -12,7 +12,7 @@ function Cell({ combo, entry }: { combo: Record<string, string>; entry: GalleryE
   return (
     <div data-gallery-combo={key}>
       <Stack gap="xs">
-        <div ref={preview}>{entry.render(combo)}</div>
+        <div ref={preview} data-gallery-render>{entry.render(combo)}</div>
         <Text variant="caption" color="secondary">
           {key || 'default'}
         </Text>
@@ -47,7 +47,7 @@ export function ComponentPage({ entry }: { entry: GalleryEntry }) {
           <Text variant="title-3" as="h3">
             {extra.label}
           </Text>
-          {extra.render()}
+          <div data-gallery-render>{extra.render()}</div>
         </Stack>
       ))}
     </Stack>

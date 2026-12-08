@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
-import { combinations, comboKey } from '@anaya/ui/gallery';
+import { combinations, comboKey, defineGallery } from '@anaya/ui/gallery';
 import { App } from '../gallery/App';
 import { ComponentPage } from '../gallery/ComponentPage';
 import { entries } from '../gallery/entries';
@@ -32,9 +32,28 @@ test('every component with options has exactly one gallery entry, using the same
 test.each(entries.map((e) => [e.name, e] as const))('%s renders every combination', async (_name, entry) => {
   await render(<ComponentPage entry={entry} />);
   for (const combo of combinations(entry.options)) {
-    const cell = document.querySelector(`[data-gallery-combo="${comboKey(combo)}"]`);
-    expect(cell?.querySelector(`.a-${kebab(entry.name)}`), comboKey(combo)).not.toBeNull();
+    // Scoped to the render wrapper, so the cell's own Stack and caption Text cannot satisfy it.
+    const rendered = document.querySelector(`[data-gallery-combo="${comboKey(combo)}"] [data-gallery-render] .a-${kebab(entry.name)}`);
+    expect(rendered, comboKey(combo)).not.toBeNull();
   }
+});
+
+test('the coverage query finds nothing when an entry renders nothing', async () => {
+  const empty = defineGallery({ name: 'Text', options: { variant: ['body'] }, render: () => null });
+  await render(<ComponentPage entry={empty} />);
+  const cell = document.querySelector('[data-gallery-combo="variant=body"]');
+  expect(cell).not.toBeNull();
+  expect(cell?.querySelector('[data-gallery-render]')).not.toBeNull();
+  expect(cell?.querySelector('[data-gallery-render] .a-text')).toBeNull();
+  // The caption is a Text, so an unscoped query would have found it.
+  expect(cell?.querySelector('.a-text')).not.toBeNull();
+});
+
+test('each extra renders inside a data-gallery-render wrapper', async () => {
+  const withExtra = entries.find((e) => e.extras?.length);
+  if (!withExtra) return;
+  await render(<ComponentPage entry={withExtra} />);
+  expect(document.querySelectorAll('h3 + [data-gallery-render]').length).toBe(withExtra.extras?.length);
 });
 
 test.each(entries.map((e) => [e.name, e] as const))('%s shows its markup and its extras under h3 labels', async (_name, entry) => {
