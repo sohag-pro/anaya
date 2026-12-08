@@ -6,7 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Anaya is a self-hosted command center for one person. This repository rewrites the first version, a Laravel PHP app with a Livewire interface, on Laravel Rust with an Inertia single-page front end in React and TypeScript.
 
-The rewrite is at the design stage, and the design system package is built. `packages/ui` (`@anaya/ui`) holds the tokens, the core components and a component gallery, as a standalone npm workspace with no backend. There is no Laravel Rust app yet, so there is nothing to build or run for the product itself. The repository also holds the design system doc, an agent skill, HTML mockups, the logo and README screenshots.
+The rewrite is at the design stage. Step 1 of the build order is done: `packages/ui` (`@anaya/ui`) holds the tokens, the core components and a component gallery, as a standalone npm workspace with no backend. Steps 2 and 3 add more components and gallery screens. There is no Laravel Rust app yet, so there is nothing to build or run for the product itself. The repository also holds the design system doc, an agent skill, HTML mockups, the logo and README screenshots.
+
+The owner approved the design doc, including every call in §15.2, on 2026-12-08. Follow the build order in §14: the design system package and its gallery come first (steps 1 to 3) as a standalone npm workspace with no backend. The Laravel Rust app is scaffolded at step 4. Implementation plans live in `docs/superpowers/plans/`.
 
 ## Commands
 
@@ -23,11 +25,9 @@ Run every command from the repository root.
 
 CI runs the checks, the tests and `npm run build -w @anaya/ui` on every pull request and every push to `main`.
 
-The owner approved the design doc, including every call in §15.2, on 2026-12-08. Follow the build order in §14: the design system package and its gallery come first (steps 1 to 3) as a standalone npm workspace with no backend. The Laravel Rust app is scaffolded at step 4. Implementation plans live in `docs/superpowers/plans/`.
-
 ## Where things are
 
-- `docs/design/design-system.md`: the source of truth for every UI rule (draft). Token tiers §6.1, worked example §6.2, component catalog §7, module registry §8.2, quality gates §11, review checklist §12.6, build order §14, decisions §15.
+- `docs/design/design-system.md`: the source of truth for every UI rule. Token tiers §6.1, worked example §6.2, component catalog §7, module registry §8.2, quality gates §11, review checklist §12.6, build order §14, decisions §15.
 - `.claude/skills/anaya-design/SKILL.md`: the project skill for any UI task, mockups included. Use it; it points back to the design doc.
 - `docs/design/logo/`: logo files and their guidelines in `README.md`. Use the files and never redraw the logo.
 - `docs/design/mockups/round-1/`: the first three interface directions as static HTML. Option B, Liquid Glass, was chosen. These are reference pictures: never copy their CSS into the app.
@@ -36,7 +36,7 @@ The owner approved the design doc, including every call in §15.2, on 2026-12-08
 
 ## Planned architecture
 
-This comes from the design doc and is still a draft. Items marked "(my call)" there may change after the owner's review.
+This comes from the design doc, which the owner approved. The app does not exist yet, so the architecture below is a plan.
 
 - `packages/ui` (`@anaya/ui`) is a workspace package that holds every design token and component. Pages and patterns only compose components: no CSS, `className` or `style` in them.
 - Tokens come in tiers: ref (raw values), then system (meaning), then component, then private `--_` slots inside a component's stylesheet. Colors, shadows and gradients live only in `tokens/ref.css`, `tokens/system.css` and `tokens/themes/`. Every value changes in one place: primary button radius, for example, is `--button-primary-radius` in `packages/ui/src/tokens/components/button.css`.

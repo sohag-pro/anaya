@@ -62,7 +62,7 @@ Anaya also reaches you on WhatsApp, so you can answer it from your phone. All of
 
 ## Status and roadmap
 
-The rewrite is at the design stage. There is no application yet, so there is nothing to install or run. The design system package has a component gallery: run `npm install`, then `npm run gallery`.
+The rewrite is at the design stage. There is no application yet, and the one thing to run is the design system's component gallery: run `npm install`, then `npm run gallery`.
 
 The first version is a Laravel PHP app with a Livewire interface. This repository moves it to Laravel Rust with an Inertia single-page front end, renames every module in plain words, and gives it a new interface.
 
@@ -84,13 +84,13 @@ Laravel Rust is in beta (version 0.2 in December 2026), so parts of the plan wil
 |---|---|
 | Server | [Laravel Rust](https://laravel.com/rust), on Axum and Tokio |
 | Front end | [Inertia](https://inertiajs.com) with React, TypeScript and Vite |
-| Interface | `@anaya/ui`, the design system package in this repository (planned) |
+| Interface | `@anaya/ui`, the design system package in this repository |
 
 ## Design
 
 The interface follows the Liquid Glass style Apple introduced with iOS 26 and macOS 26. Navigation floats on clear glass over one soft backdrop, content sits on glass cards, controls are capsule-shaped, and nothing moves unless something is happening. Anaya borrows the style only: it ships no Apple fonts, symbols or logos.
 
-Every visual value, from colors and corner radii to spacing, blur and timing, is a CSS custom property defined in one place, and every piece of the interface is a shared component. Pages arrange components and never style them. Once the design system package exists, making primary buttons less round will be a one-line change to `--button-primary-radius` in `packages/ui/src/tokens/components/button.css`, and every primary button will follow.
+Every visual value, from colors and corner radii to spacing, blur and timing, is a CSS custom property defined in one place, and every piece of the interface is a shared component. Pages arrange components and never style them. Making primary buttons less round is a one-line change to `--button-primary-radius` in `packages/ui/src/tokens/components/button.css`, and every primary button follows.
 
 The [design system](docs/design/design-system.md) has the rules, the token tiers, the component catalog and the build order. The [logo guidelines](docs/design/logo/README.md) cover the mark, its colors, clear space and files. The first interface mockups are in [docs/design/mockups/round-1/](docs/design/mockups/round-1/). They are HTML pages, so open them in a browser.
 
@@ -98,7 +98,7 @@ The [design system](docs/design/design-system.md) has the rules, the token tiers
 
 ```
 .claude/skills/anaya-design/   agent skill for any UI work
-docs/design/design-system.md   the design system (draft)
+docs/design/design-system.md   the design system
 docs/design/mockups/round-1/   first interface directions
 docs/design/logo/              logo files and guidelines
 docs/design/logo/round-1/      first logo directions
@@ -112,7 +112,7 @@ Claude Code picks up the `anaya-design` skill in `.claude/skills/` for any UI ta
 
 ## Contributing
 
-Anaya is not ready for code contributions: there is no application code yet, and the design system is a draft under review. Questions and feedback on the design are welcome as issues.
+Anaya is not ready for code contributions: there is no application yet, and the design system package is at the start of the build order. Questions and feedback on the design are welcome as issues.
 
 ## Security
 
