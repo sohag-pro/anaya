@@ -1,0 +1,30 @@
+/* Reduce transparency (§5.3). Three triggers, one set of values: the setting, the system preference and missing backdrop-filter support. */
+@layer themes {
+  :root[data-transparency="reduced"] {
+    --material-clear: var(--material-clear-solid);
+    --material-regular: var(--material-regular-solid);
+    --material-thick: var(--material-thick-solid);
+    --material-filter: none;
+    --material-filter-thick: none;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    :root {
+      --material-clear: var(--material-clear-solid);
+      --material-regular: var(--material-regular-solid);
+      --material-thick: var(--material-thick-solid);
+      --material-filter: none;
+      --material-filter-thick: none;
+    }
+  }
+
+  @supports not (backdrop-filter: blur(1px)) {
+    :root {
+      --material-clear: var(--material-clear-solid);
+      --material-regular: var(--material-regular-solid);
+      --material-thick: var(--material-thick-solid);
+      --material-filter: none;
+      --material-filter-thick: none;
+    }
+  }
+}
