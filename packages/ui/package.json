@@ -14,7 +14,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/check-built-css.mjs",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "icons": "node scripts/build-icons.mjs",
