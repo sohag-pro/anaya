@@ -1,0 +1,1336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anaya, option A: Classic</title>
+<style>
+/* =========================================================
+   Page chrome: lives in the host thread, host theme vars only
+   ========================================================= */
+body { margin: 0; }
+.page {
+  container-type: inline-size;
+  font-family: var(--font-sans, -apple-system, system-ui, sans-serif);
+  color: var(--foreground);
+}
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin: 0 0 6px;
+}
+.seg-group { display: flex; align-items: center; gap: 8px; }
+.seg-label { font-size: 12px; color: var(--muted-foreground); }
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 8px);
+  background: var(--secondary);
+}
+.seg button {
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: calc(var(--radius, 8px) - 3px);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.seg button:hover { color: var(--foreground); }
+.seg button[aria-pressed="true"] {
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .14);
+}
+.seg button:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+
+.desk-wrap { padding: 8px 8px 30px; }
+.page.actual .desk-wrap { overflow-x: auto; padding-bottom: 40px; }
+.desk { width: 1024px; }
+
+.below {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.phone-wrap { padding: 0 0 12px 8px; }
+.page.actual .phone-wrap { overflow-x: auto; }
+.notes { padding-top: 6px; max-width: 46ch; }
+.notes-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.app-icon {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #5E5CE6 0%, #0A84FF 55%, #40C8E0 100%);
+  color: #fff;
+  box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .25), 0 2px 6px rgb(0 0 0 / .2);
+}
+.app-icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.notes h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.25; }
+.notes .lede { margin: 2px 0 0; font-size: 13px; color: var(--muted-foreground); }
+.notes ul { margin: 0; padding-left: 18px; display: grid; gap: 9px; font-size: 13px; line-height: 1.5; }
+.notes li::marker { color: var(--muted-foreground); }
+
+@container (max-width: 600px) {
+  .below { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .notes { padding: 0 4px 12px; }
+}
+
+/* =========================================================
+   Mockup root: Apple system tokens, light + dark
+   ========================================================= */
+.mock {
+  color-scheme: light dark;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--label);
+
+  --blue: light-dark(#007AFF, #0A84FF);
+  --green: light-dark(#34C759, #30D158);
+  --orange: light-dark(#FF9500, #FF9F0A);
+  --red: light-dark(#FF3B30, #FF453A);
+  --purple: light-dark(#AF52DE, #BF5AF2);
+  --teal: light-dark(#30B0C7, #40C8E0);
+  --indigo: light-dark(#5856D6, #5E5CE6);
+  --yellow: light-dark(#FFCC00, #FFD60A);
+  --pink: light-dark(#FF2D55, #FF375F);
+  --gray: #8E8E93;
+  --accent: var(--blue);
+
+  /* text-safe tints (Apple's increased-contrast variants) */
+  --t-blue: light-dark(#0062D1, #409CFF);
+  --t-green: light-dark(#1F8A3A, #30DB5B);
+  --t-orange: light-dark(#C24E00, #FFB340);
+  --t-red: light-dark(#D70015, #FF6961);
+  --t-teal: light-dark(#00778F, #5DE6FF);
+
+  --label: light-dark(rgb(0 0 0 / .86), rgb(255 255 255 / .92));
+  --label-2: light-dark(rgb(60 60 67 / .66), rgb(235 235 245 / .62));
+  --label-3: light-dark(rgb(60 60 67 / .36), rgb(235 235 245 / .32));
+  --sep: light-dark(rgb(60 60 67 / .15), rgb(255 255 255 / .09));
+  --chev: light-dark(rgb(60 60 67 / .58), rgb(235 235 245 / .45)); /* >= 3:1 on group backgrounds */
+
+  --win-bg: light-dark(#F5F5F7, #1E1E1E);
+  --win-line: light-dark(rgb(0 0 0 / .24), rgb(255 255 255 / .18));
+  --side-bg: light-dark(#EAE8ED, #2A292D);
+  --grp-bg: light-dark(#FFFFFF, #2A2A2C);
+  --grp-line: light-dark(rgb(0 0 0 / .07), rgb(255 255 255 / .07));
+  --grp-shadow: light-dark(rgb(0 0 0 / .05), rgb(0 0 0 / 0));
+  --hover: light-dark(rgb(0 0 0 / .045), rgb(255 255 255 / .06));
+  --press: light-dark(rgb(0 0 0 / .085), rgb(255 255 255 / .1));
+  --track: light-dark(rgb(0 0 0 / .085), rgb(255 255 255 / .14));
+  --field: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .08));
+  --btn: light-dark(#FFFFFF, rgb(255 255 255 / .16));
+  --btn-line: light-dark(rgb(0 0 0 / .14), rgb(255 255 255 / .05));
+  --sheet-bg: light-dark(#F6F6F6, #2C2C2E);
+  --scrim: light-dark(rgb(0 0 0 / .16), rgb(0 0 0 / .38));
+
+  --ios-bg: light-dark(#F2F2F7, #000000);
+  --ios-grp: light-dark(#FFFFFF, #1C1C1E);
+  --ios-sep: light-dark(rgb(60 60 67 / .29), rgb(84 84 88 / .6));
+  --ios-fill: light-dark(rgb(118 118 128 / .12), rgb(118 118 128 / .24));
+  --ios-bar: light-dark(rgb(249 249 249 / .94), rgb(24 24 24 / .94));
+  --ios-label-2: light-dark(rgb(60 60 67 / .6), rgb(235 235 245 / .6));
+  --ios-label-3: light-dark(rgb(60 60 67 / .3), rgb(235 235 245 / .3));
+}
+.mock[data-scheme="light"] { color-scheme: light; }
+.mock[data-scheme="dark"] { color-scheme: dark; }
+
+.mock *, .mock *::before, .mock *::after { box-sizing: border-box; }
+.mock a { color: inherit; text-decoration: none; }
+.mock button { font: inherit; color: inherit; }
+.mock :focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 1px;
+  border-radius: 6px;
+}
+.ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Squircle icons, System Settings style (fixed colors, same in both schemes) */
+.sq {
+  --c1: #9C9CA1; --c2: #636368; --g: #FFFFFF;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--c1), var(--c2));
+  color: var(--g);
+  box-shadow: inset 0 0 0 .5px rgb(0 0 0 / .08);
+}
+.sq .ico { width: 13px; height: 13px; stroke-width: 2.1; }
+.sq.lg { width: 28px; height: 28px; border-radius: 7px; }
+.sq.lg .ico { width: 17px; height: 17px; stroke-width: 2; }
+.sq.ios { width: 29px; height: 29px; border-radius: 7px; }
+.sq.ios .ico { width: 18px; height: 18px; stroke-width: 2; }
+.c-gray     { --c1: #9C9CA1; --c2: #636368; }
+.c-blue     { --c1: #3F9DFF; --c2: #0060CC; }
+.c-indigo   { --c1: #7D7AF0; --c2: #3E3BB5; }
+.c-purple   { --c1: #C77DEB; --c2: #8944AB; }
+.c-orange   { --c1: #FF9A2A; --c2: #BD4400; }
+.c-red      { --c1: #FF6A61; --c2: #D10014; }
+.c-green    { --c1: #34C258; --c2: #15722D; }
+.c-teal     { --c1: #3DB5CB; --c2: #006A80; }
+.c-cyan     { --c1: #3FC1DE; --c2: #00708C; }
+.c-pink     { --c1: #FF6386; --c2: #CC0E43; }
+.c-brown    { --c1: #B89B74; --c2: #7A6043; }
+.c-graphite { --c1: #6A6A70; --c2: #2E2E31; }
+.c-yellow   { --c1: #FFDA3E; --c2: #F2B300; --g: rgb(0 0 0 / .74); }
+
+/* =========================================================
+   Desktop window
+   ========================================================= */
+.win {
+  position: relative;
+  width: 1024px;
+  height: 700px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--win-bg);
+  border: .5px solid var(--win-line);
+  box-shadow: 0 0 0 .5px rgb(0 0 0 / .1), 0 14px 36px rgb(0 0 0 / .2), 0 3px 10px rgb(0 0 0 / .1);
+}
+.win-body {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  height: 100%;
+}
+
+/* Sidebar */
+.side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--side-bg);
+  border-right: .5px solid var(--sep);
+}
+.side-top {
+  height: 52px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 20px;
+}
+.lights { display: flex; gap: 8px; }
+.lights span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 .5px rgb(0 0 0 / .16);
+}
+.lights span:nth-child(1) { background: #FF5F57; }
+.lights span:nth-child(2) { background: #FEBC2E; }
+.lights span:nth-child(3) { background: #28C840; }
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--label-2);
+  cursor: pointer;
+}
+.icon-btn:hover { background: var(--hover); color: var(--label); }
+.icon-btn:active { background: var(--press); }
+.icon-btn .ico { width: 18px; height: 18px; stroke-width: 1.6; }
+
+.nav { flex: 1; min-height: 0; overflow: auto; padding: 0 10px; scrollbar-width: none; }
+.nav h3 {
+  margin: 13px 8px 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--label-2);
+}
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px 0 6px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.nav a:hover { background: var(--hover); }
+.nav a[aria-current="page"] { background: var(--accent); color: #fff; }
+.count {
+  margin-left: auto;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--label-2);
+  background: light-dark(rgb(0 0 0 / .07), rgb(255 255 255 / .1));
+}
+.nav a[aria-current="page"] .count { color: #fff; background: rgb(255 255 255 / .24); }
+.side-foot { flex: none; padding: 8px 10px 12px; border-top: .5px solid var(--sep); }
+.side-foot a { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px 0 6px; border-radius: 6px; }
+.side-foot a:hover { background: var(--hover); }
+
+/* Toolbar + content */
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.tb {
+  height: 52px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 0 22px;
+  border-bottom: .5px solid var(--sep);
+}
+.tb-title { display: flex; flex-direction: column; line-height: 1.2; }
+.tb-title strong { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+.tb-title span { font-size: 11px; color: var(--label-2); }
+.tb-tools { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 210px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--label-2);
+}
+.search .ico { width: 14px; height: 14px; stroke-width: 2; }
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  color: var(--label);
+}
+.search input::placeholder { color: var(--label-2); }
+.search:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); }
+.new-btn { width: auto; padding: 0 5px 0 6px; gap: 1px; display: inline-flex; align-items: center; }
+.new-btn .ico.down { width: 10px; height: 10px; stroke-width: 2.4; }
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 22px 26px 30px;
+  scrollbar-width: thin;
+}
+.hello h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.022em; line-height: 1.15; }
+.hello p { margin: 5px 0 0; font-size: 13px; color: var(--label-2); }
+
+.sec { margin-top: 22px; }
+.sec-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 4px 7px;
+}
+.sec-h h2 { margin: 0; font-size: 13px; font-weight: 600; }
+.sec-h a { margin: -7px -4px; padding: 7px 4px; font-size: 12px; color: var(--t-blue); border-radius: 5px; }
+.sec-h a:hover { text-decoration: underline; }
+.grp {
+  background: var(--grp-bg);
+  border: .5px solid var(--grp-line);
+  border-radius: 10px;
+  box-shadow: 0 .5px 1.5px var(--grp-shadow);
+  overflow: hidden;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.row + .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 50px;
+  border-top: .5px solid var(--sep);
+}
+a.row:hover, .row.hov:hover { background: var(--hover); }
+a.row:active { background: var(--press); }
+.txt { flex: 1; min-width: 0; }
+.t { font-size: 13px; font-weight: 500; }
+.t.strong { font-weight: 600; }
+.s { margin-top: 2px; font-size: 12px; color: var(--label-2); }
+.s .gap { margin-left: 10px; }
+.repo { font-weight: 500; }
+.val { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--label-2); }
+.chev { width: 12px; height: 12px; stroke-width: 2.2; color: var(--chev); }
+.sdot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
+
+/* macOS push buttons */
+.btn {
+  height: 28px;
+  padding: 0 13px;
+  border: .5px solid var(--btn-line);
+  border-radius: 7px;
+  background: var(--btn);
+  box-shadow: 0 .5px 1.5px rgb(0 0 0 / .12);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn:hover { filter: brightness(.97); }
+.btn:active { filter: brightness(.92); }
+.btn.default {
+  border-color: transparent;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 84%, white), var(--accent));
+  color: #fff;
+  font-weight: 500;
+  box-shadow: 0 .5px 1.5px rgb(0 0 0 / .2), inset 0 .5px 0 rgb(255 255 255 / .25);
+}
+.btn.default:hover { filter: brightness(1.05); }
+.acts { flex: none; display: flex; gap: 8px; }
+.need { padding: 10px 12px; }
+.need .t { font-weight: 600; }
+
+/* Missions */
+.mission {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1.15fr) minmax(0, 1.55fr) 118px 74px 12px;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+}
+.stage { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--tint-t); }
+.live { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--tint); flex: none; }
+.live.on::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--tint);
+  animation: pulse 2.2s ease-out infinite;
+}
+@keyframes pulse {
+  from { transform: scale(1); opacity: .55; }
+  to { transform: scale(2.8); opacity: 0; }
+}
+.prog { display: flex; align-items: center; gap: 8px; }
+.bar { flex: 1; height: 5px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 3px; background: var(--tint); }
+.pct { width: 28px; text-align: right; font-size: 11px; color: var(--label-2); }
+.time { text-align: right; font-size: 12px; color: var(--label-2); }
+
+/* Two columns */
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 20px;
+  align-items: start;
+}
+
+/* Usage rings */
+.ring { width: 24px; height: 24px; flex: none; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 3.4; }
+.ring .trk { stroke: var(--track); }
+.ring .arc { stroke: var(--blue); stroke-linecap: round; }
+.usage .val { color: var(--label); font-weight: 600; }
+.row.usage + .row.usage::before { left: 46px; }
+
+/* Money */
+.money { padding: 12px 12px 4px; }
+.money-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.money-top .s { margin: 0 0 2px; }
+.amt strong { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.amt span { font-size: 13px; color: var(--label-2); }
+.big-pct { font-size: 13px; font-weight: 600; color: var(--label-2); }
+.stack {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  margin: 10px 0 10px;
+  border-radius: 4px;
+  background: var(--track);
+  overflow: hidden;
+}
+.stack i { display: block; height: 100%; }
+.legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 18px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.legend li { display: flex; align-items: center; gap: 6px; }
+.legend .n { margin-left: auto; color: var(--label-2); }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.money-link { border-top: .5px solid var(--sep); }
+
+/* Today (Reminders style) */
+.chk {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin: 0 5px;
+  border-radius: 50%;
+  position: relative;
+  border: 1.5px solid var(--chev);
+  color: #fff;
+  cursor: pointer;
+}
+.chk::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
+.chk:hover { border-color: var(--accent); }
+.chk .ico { width: 11px; height: 11px; stroke-width: 3; opacity: 0; }
+.chk[aria-checked="true"] { border-color: var(--accent); background: var(--accent); }
+.chk[aria-checked="true"] .ico { opacity: 1; }
+.chk[aria-checked="true"] + .txt .t { color: var(--label-2); text-decoration: line-through; }
+.due { flex: none; font-size: 12px; color: var(--label-2); }
+.due.red { color: var(--t-red); font-weight: 500; }
+
+/* Recent */
+.rec { min-height: 34px; padding: 6px 12px; gap: 9px; }
+.rec .ico { width: 15px; height: 15px; color: var(--label-2); }
+.rec .t { font-weight: 400; font-size: 12.5px; }
+.row.rec + .row.rec::before { left: 36px; }
+
+/* Sheet */
+.scrim { position: absolute; inset: 0; background: var(--scrim); }
+.sheet {
+  position: absolute;
+  top: 52px;
+  left: calc(50% + 110px);
+  width: 470px;
+  padding: 18px 18px 16px;
+  border-radius: 12px;
+  background: var(--sheet-bg);
+  border: .5px solid var(--win-line);
+  box-shadow: 0 22px 60px rgb(0 0 0 / .35), 0 4px 12px rgb(0 0 0 / .15);
+  transform: translate(-50%, -10px);
+  opacity: 0;
+  transition: transform .24s cubic-bezier(.2, .8, .2, 1), opacity .18s ease-out;
+}
+.sheet.in { transform: translate(-50%, 0); opacity: 1; }
+.sheet[hidden], .scrim[hidden] { display: none; }
+.sheet-head { display: flex; gap: 12px; align-items: center; }
+.sheet h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+.sheet-head p { margin: 2px 0 0; font-size: 12px; color: var(--label-2); }
+.plan { margin: 14px 0 10px; padding: 0; list-style: none; }
+.plan li { display: flex; gap: 10px; align-items: baseline; padding: 8px 12px; font-size: 13px; }
+.plan li + li { border-top: .5px solid var(--sep); }
+.plan .n { width: 14px; flex: none; color: var(--label-2); font-weight: 600; text-align: right; }
+.sheet-note { margin: 0 2px 14px; font-size: 12px; color: var(--label-2); }
+.sheet-acts { display: flex; gap: 8px; }
+.sheet-acts .spacer { flex: 1; }
+
+/* =========================================================
+   iPhone
+   ========================================================= */
+.device {
+  width: 414px;
+  height: 868px;
+  padding: 12px;
+  border-radius: 66px;
+  background: #1D1D1F;
+  box-shadow: inset 0 0 0 1.5px #3A3A3C, inset 0 0 0 4px #1D1D1F, 0 24px 48px rgb(0 0 0 / .28);
+}
+.screen {
+  position: relative;
+  width: 390px;
+  height: 844px;
+  border-radius: 54px;
+  overflow: hidden;
+  background: var(--ios-bg);
+  font-size: 17px;
+  line-height: 1.29;
+  letter-spacing: -.01em;
+}
+.island {
+  position: absolute;
+  z-index: 6;
+  top: 11px;
+  left: 50%;
+  width: 124px;
+  height: 36px;
+  margin-left: -62px;
+  border-radius: 20px;
+  background: #000;
+}
+.status {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 32px 0 48px;
+  font-size: 17px;
+  font-weight: 600;
+  background: linear-gradient(var(--ios-bg) 70%, transparent);
+}
+.status .sys { display: flex; align-items: center; gap: 6px; }
+.status svg { fill: currentColor; display: block; }
+.p-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 54px 0 104px;
+  scrollbar-width: none;
+}
+.p-scroll::-webkit-scrollbar { display: none; }
+.p-date { margin: 10px 20px 0; font-size: 13px; font-weight: 600; color: var(--ios-label-2); }
+.p-title { margin: 1px 20px 0; font-size: 34px; font-weight: 700; letter-spacing: .01em; line-height: 1.2; }
+.p-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  margin: 10px 16px 0;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--ios-fill);
+  color: var(--ios-label-2);
+  font-size: 17px;
+}
+.p-search .ico { width: 17px; height: 17px; stroke-width: 2.1; }
+.p-sec-h { display: flex; align-items: baseline; justify-content: space-between; margin: 24px 20px 8px; }
+.p-sec-h h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: .01em; }
+.p-sec-h a { margin: -13px 0; padding: 13px 0; font-size: 15px; color: var(--t-blue); }
+.p-grp { margin: 0 16px; border-radius: 10px; background: var(--ios-grp); overflow: hidden; }
+.p-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 16px;
+}
+.p-row + .p-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 57px;
+  border-top: .5px solid var(--ios-sep);
+}
+a.p-row:active { background: var(--ios-fill); }
+.p-row .t { font-size: 15px; font-weight: 600; line-height: 1.27; }
+.p-row .t.reg { font-size: 17px; font-weight: 400; }
+.p-row .s { font-size: 13px; color: var(--ios-label-2); margin-top: 2px; }
+.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.p-row .val { font-size: 17px; color: var(--ios-label-2); }
+.p-row .chev { width: 13px; height: 13px; stroke-width: 2.6; color: var(--chev); }
+.p-row .bar { height: 4px; margin-top: 7px; }
+.p-row .stage { font-size: 13px; }
+.p-row .ring { width: 26px; height: 26px; }
+.p-row.usage + .p-row.usage::before { left: 54px; }
+
+.tabbar {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 84px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding-top: 7px;
+  background: var(--ios-bar);
+  border-top: .5px solid var(--ios-sep);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+.tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  height: 49px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .01em;
+  color: light-dark(#8A8A8E, #8E8E93);
+}
+.tab .ico { width: 26px; height: 26px; stroke-width: 1.8; }
+.tab[aria-current="page"] { color: var(--accent); }
+.tab[aria-current="page"] .ico { stroke-width: 2.1; }
+.badge {
+  position: absolute;
+  top: -3px;
+  left: calc(50% + 6px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--red);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+.homebar {
+  position: absolute;
+  z-index: 6;
+  bottom: 8px;
+  left: 50%;
+  width: 134px;
+  height: 5px;
+  margin-left: -67px;
+  border-radius: 3px;
+  background: var(--label);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live.on::after { animation: none; }
+  .sheet { transition: none; }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="anaya-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5E5CE6"/>
+      <stop offset="0.55" stop-color="#0A84FF"/>
+      <stop offset="1" stop-color="#40C8E0"/>
+    </linearGradient>
+  </defs>
+  <symbol id="anaya-mark" viewBox="0 0 24 24"><path d="M6 19 12 5l6 14" stroke-width="2.4"/><path d="M8.6 13.4h6.8" stroke-width="2.4"/><circle cx="18.6" cy="5.6" r="2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3.5 13.5 6 5.9A2 2 0 0 1 7.9 4.5h8.2A2 2 0 0 1 18 5.9l2.5 7.6"/><path d="M3.5 13.5v4.5a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-4.5h-5a3.5 3.5 0 0 1-7 0z"/></symbol>
+  <symbol id="i-assistant" viewBox="0 0 24 24"><path d="M20.5 11.5a8 8 0 0 1-11.8 7L4 19.8l1.4-4.3a8 8 0 1 1 15.1-4z"/><path d="M12 7.8l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" stroke-width="1.4"/></symbol>
+  <symbol id="i-missions" viewBox="0 0 24 24"><path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+  <symbol id="i-reviews" viewBox="0 0 24 24"><path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/><path d="m9 13.6 2 2 4-4.2"/></symbol>
+  <symbol id="i-security" viewBox="0 0 24 24"><path d="M12 3.5 5 6.2v5.3c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6.2z"/><path d="m9.2 12.1 2 2 3.6-3.9"/></symbol>
+  <symbol id="i-tasks" viewBox="0 0 24 24"><path d="m4 7.2 1.6 1.6 3-3.1"/><path d="M11.5 7.2H20"/><path d="m4 15.2 1.6 1.6 3-3.1"/><path d="M11.5 15.2H20"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.6h17"/><path d="M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-notes" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.6" cy="9.4" r="2.5"/><path d="M15.6 14.1c2.6-.3 4.5 1.3 5 4.4"/></symbol>
+  <symbol id="i-money" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M7 14.5h3"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.6 7.2 8.4 6 8.4-6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.6 12 4l8 6.6"/><path d="M6 9.2v9.8a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19V9.2"/><path d="M10 20.5V15h4v5.5"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M13.2 3 5.6 13.6H12L10.8 21l7.6-10.6H12z"/></symbol>
+  <symbol id="i-internet" viewBox="0 0 24 24"><path d="M3.5 9.6a12 12 0 0 1 17 0"/><path d="M6.5 12.9a7.7 7.7 0 0 1 11 0"/><path d="M9.5 16.1a3.4 3.4 0 0 1 5 0"/><circle cx="12" cy="19.2" r="1.15" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M4.5 16.8v-4.1l2.1-5.1A2 2 0 0 1 8.5 6.3h7a2 2 0 0 1 1.9 1.3l2.1 5.1v4.1"/><path d="M4.5 12.7h15"/><path d="M4.5 16.8h15"/><path d="M6.2 16.8v2.2M17.8 16.8v2.2"/><circle cx="8" cy="14.8" r=".9" fill="currentColor" stroke="none"/><circle cx="16" cy="14.8" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="6.5" rx="2"/><rect x="3.5" y="13" width="17" height="6.5" rx="2"/><circle cx="7.2" cy="7.75" r="1" fill="currentColor" stroke="none"/><circle cx="7.2" cy="16.25" r="1" fill="currentColor" stroke="none"/><path d="M12 7.75h5M12 16.25h5"/></symbol>
+  <symbol id="i-backups" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></symbol>
+  <symbol id="i-services" viewBox="0 0 24 24"><path d="M3.5 12h3.6l2.2-5 3.8 10 2.4-5h5"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17.5 7H20M4 17h2.5M11 17h9"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="8.8" cy="17" r="2.2"/></symbol>
+  <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M9 4.5v15"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m5.5 9.5 6.5 6.5 6.5-6.5"/></symbol>
+  <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-question" viewBox="0 0 24 24"><path d="M20.5 11.5a8 8 0 0 1-11.8 7L4 19.8l1.4-4.3a8 8 0 1 1 15.1-4z"/><path d="M10.2 9.6a1.9 1.9 0 1 1 2.6 1.8c-.6.3-.8.7-.8 1.3v.4"/><circle cx="12" cy="15.4" r=".95" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6.5" cy="6" r="2"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/><path d="M6.5 8v8"/><path d="M17.5 16v-5a3 3 0 0 0-3-3H11"/><path d="m13 6-2 2 2 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2 8.8-9.2"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24"><path d="M10.3 4.6 3.2 17a2 2 0 0 0 1.7 3h14.2a2 2 0 0 0 1.7-3L13.7 4.6a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4"/><circle cx="12" cy="16.8" r=".95" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3.5 9h17M12 9v11"/><path d="M12 9c-1.5-3.5-5-4-5-1.5S10 9 12 9zm0 0c1.5-3.5 5-4 5-1.5S14 9 12 9z"/></symbol>
+</svg>
+
+<div class="page">
+
+  <div class="strip">
+    <div class="seg-group">
+      <span class="seg-label" id="lbl-appearance">Appearance</span>
+      <div class="seg" role="group" aria-labelledby="lbl-appearance">
+        <button type="button" data-set-scheme="system" aria-pressed="true">System</button>
+        <button type="button" data-set-scheme="light" aria-pressed="false">Light</button>
+        <button type="button" data-set-scheme="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+    <div class="seg-group">
+      <span class="seg-label" id="lbl-size">Size</span>
+      <div class="seg" role="group" aria-labelledby="lbl-size">
+        <button type="button" data-set-size="fit" aria-pressed="true">Fit</button>
+        <button type="button" data-set-size="actual" aria-pressed="false">Actual size</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mock">
+
+    <!-- ================= Desktop ================= -->
+    <div class="desk-wrap">
+      <div class="desk">
+        <div class="win" aria-label="Anaya for Mac, Overview">
+          <div class="win-body">
+
+            <aside class="side">
+              <div class="side-top">
+                <div class="lights" aria-hidden="true"><span></span><span></span><span></span></div>
+                <button type="button" class="icon-btn" aria-label="Hide sidebar"><svg class="ico" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+              </div>
+              <nav class="nav" aria-label="Sidebar">
+                <a href="#" aria-current="page"><span class="sq c-gray"><svg class="ico" aria-hidden="true"><use href="#i-overview"/></svg></span>Overview</a>
+                <a href="#"><span class="sq c-blue"><svg class="ico" aria-hidden="true"><use href="#i-inbox"/></svg></span>Inbox<span class="count">3</span></a>
+                <a href="#"><span class="sq c-indigo"><svg class="ico" aria-hidden="true"><use href="#i-assistant"/></svg></span>Assistant</a>
+
+                <h3>Engineering</h3>
+                <a href="#"><span class="sq c-purple"><svg class="ico" aria-hidden="true"><use href="#i-missions"/></svg></span>Missions<span class="count">3</span></a>
+                <a href="#"><span class="sq c-orange"><svg class="ico" aria-hidden="true"><use href="#i-reviews"/></svg></span>Reviews<span class="count">1</span></a>
+                <a href="#"><span class="sq c-red"><svg class="ico" aria-hidden="true"><use href="#i-security"/></svg></span>Security<span class="count">2</span></a>
+
+                <h3>Life</h3>
+                <a href="#"><span class="sq c-teal"><svg class="ico" aria-hidden="true"><use href="#i-tasks"/></svg></span>Tasks<span class="count">4</span></a>
+                <a href="#"><span class="sq c-pink"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg></span>Calendar</a>
+                <a href="#"><span class="sq c-yellow"><svg class="ico" aria-hidden="true"><use href="#i-notes"/></svg></span>Notes</a>
+                <a href="#"><span class="sq c-brown"><svg class="ico" aria-hidden="true"><use href="#i-people"/></svg></span>People</a>
+                <a href="#"><span class="sq c-green"><svg class="ico" aria-hidden="true"><use href="#i-money"/></svg></span>Money</a>
+                <a href="#"><span class="sq c-blue"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></span>Mail<span class="count">5</span></a>
+
+                <h3>Home</h3>
+                <a href="#"><span class="sq c-yellow"><svg class="ico" aria-hidden="true"><use href="#i-power"/></svg></span>Power</a>
+                <a href="#"><span class="sq c-blue"><svg class="ico" aria-hidden="true"><use href="#i-internet"/></svg></span>Internet</a>
+                <a href="#"><span class="sq c-graphite"><svg class="ico" aria-hidden="true"><use href="#i-car"/></svg></span>Car</a>
+                <a href="#"><span class="sq c-gray"><svg class="ico" aria-hidden="true"><use href="#i-server"/></svg></span>Server</a>
+                <a href="#"><span class="sq c-cyan"><svg class="ico" aria-hidden="true"><use href="#i-backups"/></svg></span>Backups</a>
+              </nav>
+              <div class="side-foot">
+                <a href="#"><span class="sq c-gray"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg></span>Settings</a>
+              </div>
+            </aside>
+
+            <div class="main">
+              <header class="tb">
+                <div class="tb-title"><strong>Overview</strong><span>Monday, 8 December</span></div>
+                <div class="tb-tools">
+                  <label class="search">
+                    <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+                    <input type="search" placeholder="Search" aria-label="Search">
+                  </label>
+                  <button type="button" class="icon-btn new-btn" aria-label="New mission, review, note or task">
+                    <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>
+                    <svg class="ico down" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                  </button>
+                </div>
+              </header>
+
+              <div class="scroll">
+                <div class="hello">
+                  <h1>Good evening</h1>
+                  <p>3 things need you. 2 missions are running, and everything at home looks normal.</p>
+                </div>
+
+                <!-- Needs you -->
+                <section class="sec" aria-labelledby="h-needs">
+                  <div class="sec-h"><h2 id="h-needs">Needs you</h2><a href="#">Show all</a></div>
+                  <div class="grp">
+                    <div class="row need">
+                      <span class="sq lg c-purple"><svg class="ico" aria-hidden="true"><use href="#i-missions"/></svg></span>
+                      <div class="txt">
+                        <div class="t">Approve the plan for “Add CSV export to invoices”</div>
+                        <div class="s"><span class="repo">acme/billing #142</span><span class="gap">5 tasks, about 38 agent calls</span></div>
+                      </div>
+                      <div class="acts">
+                        <button type="button" class="btn">Later</button>
+                        <button type="button" class="btn default" data-open-sheet>Review plan</button>
+                      </div>
+                    </div>
+                    <div class="row need">
+                      <span class="sq lg c-blue"><svg class="ico" aria-hidden="true"><use href="#i-question"/></svg></span>
+                      <div class="txt">
+                        <div class="t">Question about “Rate-limit the public API”</div>
+                        <div class="s">“Should anonymous requests be limited per IP or per API key?”</div>
+                      </div>
+                      <div class="acts"><button type="button" class="btn">Reply</button></div>
+                    </div>
+                    <div class="row need">
+                      <span class="sq lg c-orange"><svg class="ico" aria-hidden="true"><use href="#i-reviews"/></svg></span>
+                      <div class="txt">
+                        <div class="t">Review ready for PR #881 “Checkout redesign”</div>
+                        <div class="s"><span class="repo">acme/web</span><span class="gap">4 findings, 1 high severity</span></div>
+                      </div>
+                      <div class="acts"><button type="button" class="btn">Open review</button></div>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Missions -->
+                <section class="sec" aria-labelledby="h-missions">
+                  <div class="sec-h"><h2 id="h-missions">Missions</h2><a href="#">Show all</a></div>
+                  <div class="grp">
+                    <a href="#" class="row mission" style="--tint: var(--blue); --tint-t: var(--t-blue)">
+                      <span class="sq lg c-blue"><svg class="ico" aria-hidden="true"><use href="#i-missions"/></svg></span>
+                      <div class="txt"><div class="t strong">Rate-limit the public API</div><div class="s">acme/api #139</div></div>
+                      <div class="txt"><div class="stage"><span class="live on" aria-hidden="true"></span>Building</div><div class="s">3 of 5 tasks merged, 2 agents working</div></div>
+                      <div class="prog"><div class="bar" role="progressbar" aria-label="Progress" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"><i style="width: 60%"></i></div><span class="pct">60%</span></div>
+                      <div class="time">47 min</div>
+                      <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                    </a>
+                    <a href="#" class="row mission" style="--tint: var(--teal); --tint-t: var(--t-teal)">
+                      <span class="sq lg c-teal"><svg class="ico" aria-hidden="true"><use href="#i-missions"/></svg></span>
+                      <div class="txt"><div class="t strong">Fix flaky checkout tests</div><div class="s">acme/web #137</div></div>
+                      <div class="txt"><div class="stage"><span class="live on" aria-hidden="true"></span>Testing</div><div class="s">Running the full test suite</div></div>
+                      <div class="prog"><div class="bar" role="progressbar" aria-label="Progress" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100"><i style="width: 85%"></i></div><span class="pct">85%</span></div>
+                      <div class="time">1 hr 12 min</div>
+                      <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                    </a>
+                    <a href="#" class="row mission" style="--tint: var(--orange); --tint-t: var(--t-orange)">
+                      <span class="sq lg c-orange"><svg class="ico" aria-hidden="true"><use href="#i-missions"/></svg></span>
+                      <div class="txt"><div class="t strong">Add CSV export to invoices</div><div class="s">acme/billing #142</div></div>
+                      <div class="txt"><div class="stage"><span class="live" aria-hidden="true"></span>Waiting for you</div><div class="s">Plan ready</div></div>
+                      <div class="prog"><div class="bar" role="progressbar" aria-label="Progress" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100"><i style="width: 20%"></i></div><span class="pct">20%</span></div>
+                      <div class="time">6 min</div>
+                      <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                    </a>
+                  </div>
+                </section>
+
+                <div class="cols">
+                  <div>
+                    <!-- Claude usage -->
+                    <section class="sec" aria-labelledby="h-usage">
+                      <div class="sec-h"><h2 id="h-usage">Claude usage</h2></div>
+                      <div class="grp">
+                        <div class="row usage">
+                          <svg class="ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="trk" cx="12" cy="12" r="9"/><circle class="arc" cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="62 100"/></svg>
+                          <div class="txt"><div class="t">Current session</div><div class="s">Resets in 1 hr 48 min</div></div>
+                          <div class="val">62%</div>
+                        </div>
+                        <div class="row usage">
+                          <svg class="ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="trk" cx="12" cy="12" r="9"/><circle class="arc" cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="41 100"/></svg>
+                          <div class="txt"><div class="t">This week, all models</div><div class="s">Resets Thursday 10:00</div></div>
+                          <div class="val">41%</div>
+                        </div>
+                        <div class="row usage">
+                          <svg class="ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="trk" cx="12" cy="12" r="9"/><circle class="arc" cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="28 100"/></svg>
+                          <div class="txt"><div class="t">This week, Opus</div></div>
+                          <div class="val">28%</div>
+                        </div>
+                        <div class="row usage">
+                          <span class="sq c-green" style="width:24px;height:24px;border-radius:6px"><svg class="ico" aria-hidden="true"><use href="#i-money"/></svg></span>
+                          <div class="txt"><div class="t">Billing</div><div class="s">$4.18 today</div></div>
+                          <div class="val" style="font-weight:400;color:var(--label-2)"><span class="sdot"></span>Using API credit</div>
+                        </div>
+                      </div>
+                    </section>
+
+                    <!-- Money -->
+                    <section class="sec" aria-labelledby="h-money">
+                      <div class="sec-h"><h2 id="h-money">Money</h2><a href="#">December</a></div>
+                      <div class="grp">
+                        <div class="money">
+                          <div class="money-top">
+                            <div>
+                              <div class="s">Spent this month</div>
+                              <div class="amt"><strong>৳18,240</strong> <span>of ৳30,000</span></div>
+                            </div>
+                            <div class="big-pct">61%</div>
+                          </div>
+                          <div class="stack" role="img" aria-label="61% of the ৳30,000 budget spent: Food ৳6,120, Transport ৳3,980, Bills ৳3,450, Other ৳4,690">
+                            <i style="width: 20.4%; background: var(--orange)"></i>
+                            <i style="width: 13.27%; background: var(--blue)"></i>
+                            <i style="width: 11.5%; background: var(--purple)"></i>
+                            <i style="width: 15.63%; background: var(--gray)"></i>
+                          </div>
+                          <ul class="legend">
+                            <li><span class="dot" style="background: var(--orange)"></span>Food<span class="n">৳6,120</span></li>
+                            <li><span class="dot" style="background: var(--blue)"></span>Transport<span class="n">৳3,980</span></li>
+                            <li><span class="dot" style="background: var(--purple)"></span>Bills<span class="n">৳3,450</span></li>
+                            <li><span class="dot" style="background: var(--gray)"></span>Other<span class="n">৳4,690</span></li>
+                          </ul>
+                        </div>
+                        <a href="#" class="row money-link">
+                          <span class="sq lg c-orange"><svg class="ico" aria-hidden="true"><use href="#i-money"/></svg></span>
+                          <div class="txt"><div class="t">2 expenses to review</div><div class="s">Parsed from bank SMS</div></div>
+                          <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                        </a>
+                      </div>
+                    </section>
+
+                    <!-- Security -->
+                    <section class="sec" aria-labelledby="h-sec">
+                      <div class="sec-h"><h2 id="h-sec">Security</h2></div>
+                      <div class="grp">
+                        <a href="#" class="row">
+                          <span class="sq lg c-red"><svg class="ico" aria-hidden="true"><use href="#i-warning"/></svg></span>
+                          <div class="txt"><div class="t">2 critical vulnerabilities</div><div class="s">acme/web: lodash, next</div></div>
+                          <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                        </a>
+                        <a href="#" class="row">
+                          <span class="sq lg c-green"><svg class="ico" aria-hidden="true"><use href="#i-security"/></svg></span>
+                          <div class="txt"><div class="t">No leaked secrets</div><div class="s">In 6 pull requests this week</div></div>
+                          <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                        </a>
+                      </div>
+                    </section>
+                  </div>
+
+                  <div>
+                    <!-- Home -->
+                    <section class="sec" aria-labelledby="h-home">
+                      <div class="sec-h"><h2 id="h-home">Home</h2></div>
+                      <div class="grp">
+                        <a href="#" class="row">
+                          <span class="sq lg c-yellow"><svg class="ico" aria-hidden="true"><use href="#i-power"/></svg></span>
+                          <div class="txt"><div class="t">Power</div><div class="s">231 V, backup battery ready</div></div>
+                          <div class="val"><span class="sdot"></span>On grid</div>
+                        </a>
+                        <a href="#" class="row">
+                          <span class="sq lg c-blue"><svg class="ico" aria-hidden="true"><use href="#i-internet"/></svg></span>
+                          <div class="txt"><div class="t">Internet</div><div class="s">2 of 2 links up, 94 Mbps down</div></div>
+                          <div class="val"><span class="sdot"></span>Online</div>
+                        </a>
+                        <a href="#" class="row">
+                          <span class="sq lg c-graphite"><svg class="ico" aria-hidden="true"><use href="#i-car"/></svg></span>
+                          <div class="txt"><div class="t">Car</div><div class="s">Fuel 62%, registration renews in 9 days</div></div>
+                          <div class="val">Parked at home</div>
+                        </a>
+                        <a href="#" class="row">
+                          <span class="sq lg c-gray"><svg class="ico" aria-hidden="true"><use href="#i-server"/></svg></span>
+                          <div class="txt"><div class="t">Server</div><div class="s">Storage 61% used, CPU 18%</div></div>
+                          <div class="val"><span class="sdot"></span>Healthy</div>
+                        </a>
+                        <a href="#" class="row">
+                          <span class="sq lg c-cyan"><svg class="ico" aria-hidden="true"><use href="#i-backups"/></svg></span>
+                          <div class="txt"><div class="t">Backups</div><div class="s">Copied to Google Drive</div></div>
+                          <div class="val">23 min ago</div>
+                        </a>
+                        <a href="#" class="row">
+                          <span class="sq lg c-green"><svg class="ico" aria-hidden="true"><use href="#i-services"/></svg></span>
+                          <div class="txt"><div class="t">Services</div><div class="s">14 of 14</div></div>
+                          <div class="val"><span class="sdot"></span>All up</div>
+                        </a>
+                      </div>
+                    </section>
+
+                    <!-- Today -->
+                    <section class="sec" aria-labelledby="h-today">
+                      <div class="sec-h"><h2 id="h-today">Today</h2><a href="#">Show all</a></div>
+                      <div class="grp">
+                        <div class="row hov">
+                          <span class="chk" role="checkbox" aria-checked="false" tabindex="0" aria-label="Renew car registration"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
+                          <div class="txt"><div class="t">Renew car registration</div></div>
+                          <div class="due red">Today</div>
+                        </div>
+                        <div class="row hov">
+                          <span class="chk" role="checkbox" aria-checked="false" tabindex="0" aria-label="Pay electricity bill"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
+                          <div class="txt"><div class="t">Pay electricity bill</div></div>
+                          <div class="due">Tomorrow</div>
+                        </div>
+                        <div class="row hov">
+                          <span class="chk" role="checkbox" aria-checked="false" tabindex="0" aria-label="Send invoice to Acme"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
+                          <div class="txt"><div class="t">Send invoice to Acme</div></div>
+                          <div class="due">Wednesday</div>
+                        </div>
+                        <a href="#" class="row">
+                          <span class="sq lg c-red"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+                          <div class="txt"><div class="t">Algorithms, assignment 6</div><div class="s">Due Wednesday 11:59 PM</div></div>
+                          <div class="due">In 2 days</div>
+                        </a>
+                        <a href="#" class="row">
+                          <span class="sq lg c-pink"><svg class="ico" aria-hidden="true"><use href="#i-gift"/></svg></span>
+                          <div class="txt"><div class="t">Nadia’s birthday</div></div>
+                          <div class="due">Thursday</div>
+                        </a>
+                      </div>
+                    </section>
+
+                    <!-- Recent -->
+                    <section class="sec" aria-labelledby="h-recent">
+                      <div class="sec-h"><h2 id="h-recent">Recent</h2><a href="#">Show all</a></div>
+                      <div class="grp">
+                        <div class="row rec"><svg class="ico" aria-hidden="true"><use href="#i-branch"/></svg><div class="txt"><div class="t">PR #880 merged into acme/api</div></div><div class="due">18 min ago</div></div>
+                        <div class="row rec"><svg class="ico" aria-hidden="true"><use href="#i-backups"/></svg><div class="txt"><div class="t">Backup finished</div></div><div class="due">23 min ago</div></div>
+                        <div class="row rec"><svg class="ico" aria-hidden="true"><use href="#i-reviews"/></svg><div class="txt"><div class="t">Review posted on PR #877</div></div><div class="due">1 hr ago</div></div>
+                        <div class="row rec"><svg class="ico" aria-hidden="true"><use href="#i-power"/></svg><div class="txt"><div class="t">Power restored after a 14 min outage</div></div><div class="due">Saturday</div></div>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Review plan sheet -->
+          <div class="scrim" hidden data-close-sheet></div>
+          <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+            <div class="sheet-head">
+              <span class="sq lg c-purple"><svg class="ico" aria-hidden="true"><use href="#i-missions"/></svg></span>
+              <div>
+                <h2 id="sheet-title">Plan for “Add CSV export to invoices”</h2>
+                <p>acme/billing #142, 5 tasks</p>
+              </div>
+            </div>
+            <ol class="plan grp">
+              <li><span class="n">1</span><span>Add an export endpoint for invoices</span></li>
+              <li><span class="n">2</span><span>Stream rows as CSV with a header row</span></li>
+              <li><span class="n">3</span><span>Add date range and status filters</span></li>
+              <li><span class="n">4</span><span>Add an Export button to the invoices page</span></li>
+              <li><span class="n">5</span><span>Tests for large exports and empty results</span></li>
+            </ol>
+            <p class="sheet-note">Estimated 38 agent calls, about 2 hours.</p>
+            <div class="sheet-acts">
+              <button type="button" class="btn" data-close-sheet>Ask for changes</button>
+              <span class="spacer"></span>
+              <button type="button" class="btn" data-close-sheet>Cancel</button>
+              <button type="button" class="btn default" data-close-sheet>Approve and start</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= iPhone + notes ================= -->
+    <div class="below">
+      <div class="phone-wrap">
+        <div class="device" aria-label="Anaya for iPhone, Overview">
+          <div class="screen">
+            <div class="island" aria-hidden="true"></div>
+            <div class="status" aria-hidden="true">
+              <span>8:40</span>
+              <span class="sys">
+                <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+                <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.3c2.4 0 4.6.9 6.2 2.5l1.3-1.3A10.6 10.6 0 0 0 8 .4C5.1.4 2.4 1.5.5 3.5l1.3 1.3A8.7 8.7 0 0 1 8 2.3z"/><path d="M8 5.9c1.4 0 2.7.5 3.6 1.4l1.3-1.3A7 7 0 0 0 8 4a7 7 0 0 0-4.9 2l1.3 1.3A5.1 5.1 0 0 1 8 5.9z"/><path d="M8 9.4c.5 0 .9.2 1.2.5L8 11.2 6.8 9.9c.3-.3.7-.5 1.2-.5z"/></svg>
+                <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="9" rx="2.2"/><path d="M25 4.6v3.8c.8-.3 1.3-1 1.3-1.9S25.8 4.9 25 4.6z" opacity=".45"/></svg>
+              </span>
+            </div>
+
+            <div class="p-scroll">
+              <div class="p-date">Monday, 8 December</div>
+              <h1 class="p-title">Good evening</h1>
+              <div class="p-search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>Search</div>
+
+              <div class="p-sec-h"><h2>Needs you</h2><a href="#">Show all</a></div>
+              <div class="p-grp">
+                <a href="#" class="p-row">
+                  <span class="sq ios c-purple"><svg class="ico" aria-hidden="true"><use href="#i-missions"/></svg></span>
+                  <div class="txt"><div class="t clamp">Approve the plan for “Add CSV export to invoices”</div><div class="s">acme/billing #142, 5 tasks</div></div>
+                  <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                </a>
+                <a href="#" class="p-row">
+                  <span class="sq ios c-blue"><svg class="ico" aria-hidden="true"><use href="#i-question"/></svg></span>
+                  <div class="txt"><div class="t clamp">Question about “Rate-limit the public API”</div><div class="s clamp">“Should anonymous requests be limited per IP or per API key?”</div></div>
+                  <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                </a>
+                <a href="#" class="p-row">
+                  <span class="sq ios c-orange"><svg class="ico" aria-hidden="true"><use href="#i-reviews"/></svg></span>
+                  <div class="txt"><div class="t clamp">Review ready for PR #881 “Checkout redesign”</div><div class="s">4 findings, 1 high severity</div></div>
+                  <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                </a>
+              </div>
+
+              <div class="p-sec-h"><h2>Missions</h2><a href="#">Show all</a></div>
+              <div class="p-grp">
+                <a href="#" class="p-row" style="--tint: var(--blue); --tint-t: var(--t-blue)">
+                  <span class="sq ios c-blue"><svg class="ico" aria-hidden="true"><use href="#i-missions"/></svg></span>
+                  <div class="txt">
+                    <div class="t reg">Rate-limit the public API</div>
+                    <div class="s"><span class="stage" style="display:inline-flex"><span class="live on" aria-hidden="true"></span>Building</span><span class="gap">3 of 5 tasks</span></div>
+                    <div class="bar"><i style="width: 60%"></i></div>
+                  </div>
+                  <span class="val" style="font-size:15px">47 min</span>
+                </a>
+                <a href="#" class="p-row" style="--tint: var(--teal); --tint-t: var(--t-teal)">
+                  <span class="sq ios c-teal"><svg class="ico" aria-hidden="true"><use href="#i-missions"/></svg></span>
+                  <div class="txt">
+                    <div class="t reg">Fix flaky checkout tests</div>
+                    <div class="s"><span class="stage" style="display:inline-flex"><span class="live on" aria-hidden="true"></span>Testing</span><span class="gap">Full suite</span></div>
+                    <div class="bar"><i style="width: 85%"></i></div>
+                  </div>
+                  <span class="val" style="font-size:15px">1 hr 12 min</span>
+                </a>
+                <a href="#" class="p-row" style="--tint: var(--orange); --tint-t: var(--t-orange)">
+                  <span class="sq ios c-orange"><svg class="ico" aria-hidden="true"><use href="#i-missions"/></svg></span>
+                  <div class="txt">
+                    <div class="t reg">Add CSV export to invoices</div>
+                    <div class="s"><span class="stage" style="display:inline-flex"><span class="live" aria-hidden="true"></span>Waiting for you</span></div>
+                    <div class="bar"><i style="width: 20%"></i></div>
+                  </div>
+                  <span class="val" style="font-size:15px">6 min</span>
+                </a>
+              </div>
+
+              <div class="p-sec-h"><h2>Claude usage</h2></div>
+              <div class="p-grp">
+                <div class="p-row usage">
+                  <svg class="ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="trk" cx="12" cy="12" r="9"/><circle class="arc" cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="62 100"/></svg>
+                  <div class="txt"><div class="t reg">Current session</div><div class="s">Resets in 1 hr 48 min</div></div>
+                  <span class="val">62%</span>
+                </div>
+                <div class="p-row usage">
+                  <svg class="ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="trk" cx="12" cy="12" r="9"/><circle class="arc" cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="41 100"/></svg>
+                  <div class="txt"><div class="t reg">This week</div><div class="s">All models, resets Thursday</div></div>
+                  <span class="val">41%</span>
+                </div>
+                <div class="p-row usage">
+                  <svg class="ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="trk" cx="12" cy="12" r="9"/><circle class="arc" cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="28 100"/></svg>
+                  <div class="txt"><div class="t reg">This week, Opus</div></div>
+                  <span class="val">28%</span>
+                </div>
+              </div>
+
+              <div class="p-sec-h"><h2>Home</h2></div>
+              <div class="p-grp">
+                <a href="#" class="p-row"><span class="sq ios c-yellow"><svg class="ico" aria-hidden="true"><use href="#i-power"/></svg></span><div class="txt"><div class="t reg">Power</div></div><span class="val">On grid</span><svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+                <a href="#" class="p-row"><span class="sq ios c-blue"><svg class="ico" aria-hidden="true"><use href="#i-internet"/></svg></span><div class="txt"><div class="t reg">Internet</div></div><span class="val">Online</span><svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+                <a href="#" class="p-row"><span class="sq ios c-graphite"><svg class="ico" aria-hidden="true"><use href="#i-car"/></svg></span><div class="txt"><div class="t reg">Car</div></div><span class="val">Parked at home</span><svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+                <a href="#" class="p-row"><span class="sq ios c-gray"><svg class="ico" aria-hidden="true"><use href="#i-server"/></svg></span><div class="txt"><div class="t reg">Server</div></div><span class="val">Healthy</span><svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+                <a href="#" class="p-row"><span class="sq ios c-cyan"><svg class="ico" aria-hidden="true"><use href="#i-backups"/></svg></span><div class="txt"><div class="t reg">Backups</div></div><span class="val">23 min ago</span><svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+              </div>
+            </div>
+
+            <nav class="tabbar" aria-label="Tabs">
+              <a href="#" class="tab" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-overview"/></svg>Overview</a>
+              <a href="#" class="tab"><svg class="ico" aria-hidden="true"><use href="#i-inbox"/></svg>Inbox<span class="badge" aria-label="3 items">3</span></a>
+              <a href="#" class="tab"><svg class="ico" aria-hidden="true"><use href="#i-missions"/></svg>Missions</a>
+              <a href="#" class="tab"><svg class="ico" aria-hidden="true"><use href="#i-assistant"/></svg>Assistant</a>
+              <a href="#" class="tab"><svg class="ico" aria-hidden="true"><use href="#i-ellipsis"/></svg>More</a>
+            </nav>
+            <div class="homebar" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="notes-head">
+          <span class="app-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#anaya-mark"/></svg></span>
+          <div>
+            <h3>Option A: Classic</h3>
+            <p class="lede">Anaya as a Mac app Apple could ship today.</p>
+          </div>
+        </div>
+        <ul>
+          <li>Built from System Settings and Mail: a sidebar of colored icons, grouped lists, native push buttons.</li>
+          <li>Opaque, quiet surfaces. Color only marks status and category.</li>
+          <li>Ordered by urgency: what needs you, then what is running, then everything else.</li>
+          <li>On iPhone it becomes a Settings-style list with a standard tab bar.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(() => {
+  const page = document.querySelector('.page');
+  const mock = document.querySelector('.mock');
+  const deskWrap = document.querySelector('.desk-wrap');
+  const desk = document.querySelector('.desk');
+  const phoneWrap = document.querySelector('.phone-wrap');
+  const device = document.querySelector('.device');
+  let fit = true;
+  let lastW = -1;
+
+  // Round zoom down so a fitted frame never overflows its column by a fraction of a pixel.
+  const floorZoom = (z) => String(Math.floor(z * 10000) / 10000);
+
+  function layout() {
+    const cs = getComputedStyle(deskWrap);
+    const inner = deskWrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    desk.style.zoom = fit ? floorZoom(Math.min(1, inner / 1024)) : '1';
+    const stacked = page.clientWidth <= 600;
+    const pcs = getComputedStyle(phoneWrap);
+    const pInner = stacked ? page.clientWidth - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight) : 414 * 0.78;
+    device.style.zoom = fit ? floorZoom(Math.min(0.78, pInner / 414)) : '1';
+  }
+
+  const ro = new ResizeObserver((entries) => {
+    const w = Math.round(entries[0].contentRect.width);
+    if (w === lastW) return;
+    lastW = w;
+    requestAnimationFrame(layout);
+  });
+  ro.observe(page);
+  layout();
+
+  // Appearance: System removes the override so color-scheme: light dark follows the host.
+  document.querySelectorAll('[data-set-scheme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const v = btn.dataset.setScheme;
+      if (v === 'system') delete mock.dataset.scheme; else mock.dataset.scheme = v;
+      document.querySelectorAll('[data-set-scheme]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    });
+  });
+
+  // Size: Fit scales the frames to the column; Actual size shows 1:1 with horizontal scroll.
+  document.querySelectorAll('[data-set-size]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      fit = btn.dataset.setSize === 'fit';
+      page.classList.toggle('actual', !fit);
+      document.querySelectorAll('[data-set-size]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      layout();
+    });
+  });
+
+  // Mock links never navigate.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href="#"]');
+    if (a) e.preventDefault();
+  });
+
+  // Reminders-style checkboxes.
+  document.querySelectorAll('.chk').forEach((c) => {
+    const toggle = () => c.setAttribute('aria-checked', String(c.getAttribute('aria-checked') !== 'true'));
+    c.addEventListener('click', toggle);
+    c.addEventListener('keydown', (e) => {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  // Review plan sheet.
+  const sheet = mock.querySelector('.sheet');
+  const scrim = mock.querySelector('.scrim');
+  const winBody = mock.querySelector('.win-body');
+  let opener = null;
+
+  function openSheet(e) {
+    opener = e.currentTarget;
+    scrim.hidden = false;
+    sheet.hidden = false;
+    winBody.inert = true;
+    requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add('in')));
+    sheet.querySelector('.btn.default').focus({ preventScroll: true });
+  }
+  function closeSheet() {
+    if (sheet.hidden) return;
+    sheet.classList.remove('in');
+    winBody.inert = false;
+    sheet.hidden = true;
+    scrim.hidden = true;
+    if (opener) opener.focus({ preventScroll: true });
+  }
+  mock.querySelectorAll('[data-open-sheet]').forEach((b) => b.addEventListener('click', openSheet));
+  mock.querySelectorAll('[data-close-sheet]').forEach((b) => b.addEventListener('click', closeSheet));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+})();
+</script>
+</body>
+</html>

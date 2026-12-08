@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anaya widgets</title>
+<style>
+/* =========================================================
+   Page chrome: lives in the host thread, host theme vars only
+   ========================================================= */
+body { margin: 0; }
+.page {
+  position: relative;
+  container-type: inline-size;
+  font-family: var(--font-sans, -apple-system, system-ui, sans-serif);
+  color: var(--foreground);
+}
+.strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 0 0 6px; }
+.seg-group { display: flex; align-items: center; gap: 8px; }
+.seg-label { font-size: 12px; color: var(--muted-foreground); }
+.seg {
+  display: inline-flex; gap: 2px; padding: 2px;
+  border: 1px solid var(--border); border-radius: var(--radius, 8px);
+  background: var(--secondary);
+}
+.seg button {
+  font: inherit; font-size: 12px; line-height: 1;
+  padding: 6px 10px; border: 0; border-radius: calc(var(--radius, 8px) - 3px);
+  background: transparent; color: var(--muted-foreground); cursor: pointer;
+}
+.seg button:hover { color: var(--foreground); }
+.seg button[aria-pressed="true"] { background: var(--background); color: var(--foreground); box-shadow: 0 0 0 1px var(--border); }
+.seg button:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+
+.desk-wrap { padding: 8px 8px 26px; }
+.page.actual .desk-wrap { overflow-x: auto; padding-bottom: 36px; }
+
+.below { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: start; }
+.phone-wrap { padding: 0 8px 12px; min-width: 0; }
+@container (width <= 600px) {
+  .below { grid-template-columns: minmax(0, 1fr); }
+  .phone-wrap { justify-self: center; max-width: 100%; }
+  .page.actual .phone-wrap { overflow-x: auto; }
+}
+.notes { padding-top: 4px; max-width: 48ch; }
+.notes h2 { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--foreground); }
+.notes .lede { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--muted-foreground); }
+.notes ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 13px; line-height: 1.5; color: var(--foreground); }
+.notes .trade { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; line-height: 1.5; color: var(--muted-foreground); }
+
+/* =========================================================
+   Mockup root: Apple system colors via light-dark()
+   ========================================================= */
+.mock {
+  color-scheme: light dark;
+  --bg: light-dark(#F2F2F7, #000000);
+  --card: light-dark(#FFFFFF, #1C1C1E);
+  --card-hi: light-dark(#FAFAFC, #232325);
+  --grouped: light-dark(#F2F2F7, #1C1C1E);
+  --cell: light-dark(#FFFFFF, #2C2C2E);
+  --label: light-dark(#000000, #FFFFFF);
+  --label-2: light-dark(rgba(60,60,67,.6), rgba(235,235,245,.6));
+  --icon: light-dark(#6E6E73, #AEAEB2);
+  --sep: light-dark(rgba(60,60,67,.2), rgba(84,84,88,.6));
+  --fill-2: light-dark(rgba(120,120,128,.16), rgba(120,120,128,.32));
+  --fill-3: light-dark(rgba(118,118,128,.12), rgba(118,118,128,.24));
+  --fill-4: light-dark(rgba(116,116,128,.08), rgba(118,118,128,.18));
+  --seg-on: light-dark(#FFFFFF, #636366);
+  --sh-1: light-dark(rgba(0,0,0,.04), transparent);
+  --sh-2: light-dark(rgba(0,0,0,.035), transparent);
+  --bar: light-dark(rgba(249,249,249,.9), rgba(22,22,24,.9));
+  --scrim: light-dark(rgba(0,0,0,.18), rgba(0,0,0,.55));
+  --panel: light-dark(rgba(255,255,255,.92), rgba(44,44,46,.94));
+  --win-edge: light-dark(rgba(0,0,0,.14), rgba(0,0,0,.9));
+  --win-inner: light-dark(transparent, rgba(255,255,255,.16));
+  --win-shadow: light-dark(rgba(0,0,0,.14), rgba(0,0,0,.5));
+
+  /* Apple system colors (fills, rings, bars, dots) */
+  --blue: light-dark(#007AFF, #0A84FF);
+  --green: light-dark(#34C759, #30D158);
+  --orange: light-dark(#FF9500, #FF9F0A);
+  --red: light-dark(#FF3B30, #FF453A);
+  --purple: light-dark(#AF52DE, #BF5AF2);
+  --teal: light-dark(#30B0C7, #40C8E0);
+  --indigo: light-dark(#5856D6, #5E5CE6);
+  --yellow: light-dark(#FFCC00, #FFD60A);
+  --pink: light-dark(#FF2D55, #FF375F);
+  --cyan: light-dark(#32ADE6, #64D2FF);
+  --gray: light-dark(#8E8E93, #8E8E93);
+  /* Same hues, deepened or lifted so small colored text and glyphs stay readable */
+  --blue-t: light-dark(#0062CC, #409CFF);
+  --green-t: light-dark(#1E7E34, #30DB5B);
+  --orange-t: light-dark(#AD5700, #FFB340);
+  --red-t: light-dark(#D70015, #FF6961);
+  --purple-t: light-dark(#8944AB, #DA8FFF);
+  --teal-t: light-dark(#00788D, #5DE6FF);
+  --indigo-t: light-dark(#5856D6, #7D7AFF);
+  --yellow-t: light-dark(#8F6A00, #FFD426);
+  --pink-t: light-dark(#D30F45, #FF6482);
+  --cyan-t: light-dark(#0071A4, #70D7FF);
+  --gray-t: light-dark(#6C6C70, #AEAEB2);
+
+  --rounded: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", sans-serif;
+  font-size: 13px;
+  line-height: 1.25;
+  letter-spacing: -.005em;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-align: left;
+}
+.mock[data-scheme="light"] { color-scheme: light; }
+.mock[data-scheme="dark"] { color-scheme: dark; }
+/* Resets sit in :where() so they never outrank the component rules below. */
+:where(.mock) *, :where(.mock) *::before, :where(.mock) *::after { box-sizing: border-box; }
+:where(.mock) :where(p, h2, h3, ul, ol, dl, dd) { margin: 0; padding: 0; }
+:where(.mock) :where(ul, ol) { list-style: none; }
+:where(.mock) button { font: inherit; color: inherit; margin: 0; }
+:where(.mock) a { color: inherit; text-decoration: none; }
+.mock :is(a, button):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.ico {
+  width: 16px; height: 16px; flex: none; display: block;
+  fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* One color per area, used everywhere */
+.k-blue   { --c: var(--blue);   --ct: var(--blue-t); }
+.k-green  { --c: var(--green);  --ct: var(--green-t); }
+.k-orange { --c: var(--orange); --ct: var(--orange-t); }
+.k-red    { --c: var(--red);    --ct: var(--red-t); }
+.k-purple { --c: var(--purple); --ct: var(--purple-t); }
+.k-teal   { --c: var(--teal);   --ct: var(--teal-t); }
+.k-indigo { --c: var(--indigo); --ct: var(--indigo-t); }
+.k-yellow { --c: var(--yellow); --ct: var(--yellow-t); }
+.k-pink   { --c: var(--pink);   --ct: var(--pink-t); }
+.k-cyan   { --c: var(--cyan);   --ct: var(--cyan-t); }
+.k-gray   { --c: var(--gray);   --ct: var(--gray-t); }
+.k-label  { --c: var(--label);  --ct: var(--label); }
+
+/* Type scale: macOS in the window, iOS in the phone */
+.window { --fs-head: 13px; --fs-body: 13px; --lh-body: 16px; --fs-sub: 12px; --fs-cap: 11px; --fs-num: 32px; --fs-unit: 15px; --fs-headline: 15px; }
+.iphone { --fs-head: 15px; --fs-body: 15px; --lh-body: 19px; --fs-sub: 13px; --fs-cap: 12px; --fs-num: 34px; --fs-unit: 17px; --fs-headline: 17px; }
+
+/* =========================================================
+   Desktop window
+   ========================================================= */
+.window {
+  position: relative; width: 1024px; height: 700px; overflow: hidden;
+  border-radius: 12px; background: var(--bg);
+  box-shadow: 0 0 0 .5px var(--win-edge), 0 12px 32px var(--win-shadow);
+}
+.window::after {
+  content: ""; position: absolute; inset: 0; z-index: 40; pointer-events: none;
+  border-radius: inherit; box-shadow: inset 0 0 0 .5px var(--win-inner);
+}
+
+.tb {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 10; height: 52px;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: 0 14px 0 20px;
+}
+.tb-left { display: flex; align-items: center; gap: 16px; }
+.lights { display: flex; gap: 8px; }
+.lights i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.2); }
+.lights i:nth-child(1) { background: #FF5F57; }
+.lights i:nth-child(2) { background: #FEBC2E; }
+.lights i:nth-child(3) { background: #28C840; }
+.tb-btn {
+  appearance: none; border: 0; width: 30px; height: 28px; border-radius: 7px;
+  display: grid; place-items: center; background: transparent; color: var(--icon); cursor: pointer;
+}
+.tb-btn:hover, .tb-btn[aria-expanded="true"] { background: var(--fill-3); color: var(--label); }
+.tb-btn .ico { width: 18px; height: 18px; }
+
+.tabs { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--fill-3); }
+.tabs a {
+  display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 14px;
+  border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--label); white-space: nowrap;
+}
+.tabs a:hover { background: var(--fill-4); }
+.tabs a[aria-current="page"] { background: var(--seg-on); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.1), 0 0 0 .5px rgba(0,0,0,.04); }
+.badge {
+  display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4.5px;
+  border-radius: 8px; background: var(--red); color: #fff;
+  font-size: 11px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;
+}
+
+.tb-right { display: flex; justify-content: flex-end; gap: 8px; }
+.tb-circle {
+  appearance: none; border: 0; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--fill-3); color: var(--label); cursor: pointer;
+}
+.tb-circle:hover { background: var(--fill-2); }
+.tb-circle .ico { width: 16px; height: 16px; stroke-width: 2; }
+
+.d-scroll { position: absolute; top: 52px; left: 0; right: 0; bottom: 0; overflow-y: auto; scrollbar-width: none; }
+.d-scroll::-webkit-scrollbar { display: none; }
+.d-head { display: flex; align-items: flex-end; justify-content: space-between; padding: 6px 28px 14px; }
+.lt { font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -.012em; }
+.lt-sub { margin-top: 1px; font-size: 13px; color: var(--label-2); }
+.txt-btn {
+  appearance: none; border: 0; background: none; height: 28px; padding: 0 8px; border-radius: 7px;
+  color: var(--blue-t); font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.txt-btn:hover { background: var(--fill-4); }
+
+.board { display: grid; }
+.d-board {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 148px; gap: 14px; grid-auto-flow: row dense;
+  padding: 0 28px 28px;
+}
+
+/* =========================================================
+   Widgets (shared by desktop and phone)
+   ========================================================= */
+.w {
+  position: relative; min-width: 0; overflow: hidden;
+  display: flex; flex-direction: column;
+  padding: 14px 16px; border-radius: 22px;
+  background: var(--card); box-shadow: 0 1px 2px var(--sh-1), 0 4px 14px var(--sh-2);
+}
+.w-m { grid-column: span 2; }
+.w-l { grid-column: span 2; grid-row: span 2; }
+.w:has(> .w-head:hover) { background: var(--card-hi); }
+.w:has(> .w-head:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+.mock .w-head:focus-visible { outline: none; }
+
+/* The header is the drill-in link; its ::after stretches over the widget. */
+.w-head {
+  display: flex; align-items: center; gap: 6px; min-height: 18px;
+  font-size: var(--fs-head); line-height: 18px; font-weight: 600; color: var(--ct);
+}
+.w-head::after { content: ""; position: absolute; inset: 0; z-index: 0; }
+.w-head .ico { width: 15px; height: 15px; stroke-width: 2; }
+.w-title { margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-meta { font-size: var(--fs-sub); font-weight: 400; color: var(--label-2); white-space: nowrap; }
+.chev { width: 11px !important; height: 11px !important; color: var(--label-2); stroke-width: 2.6 !important; }
+.w :is(button) { position: relative; z-index: 1; }
+
+.big { display: flex; align-items: baseline; gap: 4px; margin-top: 8px; white-space: nowrap; }
+.num {
+  font-family: var(--rounded); font-size: var(--fs-num); line-height: 1.05; font-weight: 700;
+  letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+}
+.unit { font-family: var(--rounded); font-size: var(--fs-unit); font-weight: 600; color: var(--label-2); }
+.line { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: var(--fs-body); font-weight: 500; }
+.line .ico { width: 1.15em; height: 1.15em; color: var(--ct); stroke-width: 2; }
+.sub { margin-top: 2px; font-size: var(--fs-sub); line-height: 1.3; color: var(--label-2); }
+.headline { margin-top: 6px; font-size: var(--fs-headline); line-height: 1.2; font-weight: 600; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--c); }
+
+/* Capsule actions */
+.cap {
+  appearance: none; border: 0; height: 28px; padding: 0 12px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--fill-3); color: var(--label);
+  font-size: var(--fs-sub); font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.cap:hover { background: var(--fill-2); }
+.cap-tint { background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--ct); }
+.cap-tint:hover { background: color-mix(in srgb, var(--c) 24%, transparent); }
+
+/* Needs you */
+.needs { margin-top: 3px; }
+.need { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 10px; padding: 8px 0; }
+.need + .need::before { content: ""; position: absolute; top: 0; left: 40px; right: 0; border-top: .5px solid var(--sep); }
+.need-ico {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--ct);
+}
+.need-ico .ico { width: 16px; height: 16px; stroke-width: 1.9; }
+.need-title { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 600; }
+.need-meta { margin-top: 2px; font-size: var(--fs-sub); line-height: 1.3; color: var(--label-2); }
+.need-actions { display: flex; gap: 6px; margin-top: 7px; }
+
+/* Missions, Live Activity style */
+.ms-list { display: grid; grid-template-columns: 7px minmax(0, 1fr) auto auto; column-gap: 8px; row-gap: 8px; margin-top: 8px; }
+.ms { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; row-gap: 5px; align-items: center; }
+.ms-dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.ms.is-live .ms-dot::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--c);
+  animation: pulse 2.4s cubic-bezier(.2, .6, .3, 1) infinite;
+}
+@keyframes pulse { from { transform: scale(1); opacity: .55; } to { transform: scale(2.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ms.is-live .ms-dot::after { animation: none; opacity: 0; } }
+.ms-name { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms-stage { font-size: var(--fs-sub); font-weight: 600; color: var(--ct); white-space: nowrap; }
+.ms-time { min-width: 4.9em; text-align: right; font-size: var(--fs-sub); color: var(--label-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ms-bar { grid-column: 2 / -1; height: 5px; border-radius: 3px; background: var(--fill-3); overflow: hidden; }
+.ms-bar > i { display: block; width: var(--p); height: 100%; border-radius: inherit; background: var(--c); }
+
+/* Claude usage: Activity-style rings, always on a dark tile */
+.w-usage { color-scheme: dark; }
+.usage { display: flex; align-items: center; gap: 14px; margin-top: auto; }
+.rings { width: 92px; height: 92px; flex: none; display: block; }
+.rings circle { fill: none; stroke-width: 11; stroke-linecap: round; }
+.rings .trk { stroke: var(--c); opacity: .26; }
+.rings .arc { stroke: var(--c); }
+.legend { display: grid; gap: 4px; }
+.legend > div { display: flex; flex-direction: column-reverse; }
+.legend dd { font-family: var(--rounded); font-size: 16px; line-height: 17px; font-weight: 700; color: var(--ct); font-variant-numeric: tabular-nums; }
+.legend dt { font-size: 10.5px; line-height: 12px; color: var(--label-2); white-space: nowrap; }
+
+/* Power sparkline */
+.spark { display: block; width: 100%; height: 26px; margin-top: auto; overflow: visible; }
+.spark-fill { fill: url(#spark-grad); }
+.spark-line { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+/* Car gauge and server ring */
+.vis-row { display: flex; align-items: center; gap: 10px; margin-top: auto; }
+.gauge { position: relative; width: 60px; height: 60px; flex: none; }
+.gauge svg { display: block; width: 100%; height: 100%; }
+.g-trk, .g-val { fill: none; stroke-width: 6.5; stroke-linecap: round; }
+.g-trk { stroke: var(--fill-3); }
+.g-val { stroke: var(--c); }
+.g-num {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--rounded); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.g-lbl { position: absolute; left: 0; right: 0; bottom: 1px; text-align: center; font-size: 10px; color: var(--label-2); }
+.gauge-fuel .g-num { padding-bottom: 6px; }
+
+/* Security */
+.sec { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.sec .num { color: var(--red); }
+.sec-lbl { font-size: var(--fs-sub); line-height: 1.2; font-weight: 600; }
+
+/* Today */
+.today { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 8px; }
+.tasks { display: grid; align-content: start; gap: 2px; }
+.task { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 4px; align-items: center; min-height: 30px; }
+.check {
+  appearance: none; border: 0; background: none; padding: 0;
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+}
+.check > span { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--label-2); }
+.check:hover > span { box-shadow: inset 0 0 0 1.5px var(--c); }
+.check[aria-checked="true"] > span { background: var(--c); box-shadow: none; }
+.check[aria-checked="true"] > span::after {
+  content: ""; width: 8px; height: 4px; margin-top: -2px;
+  border: solid #fff; border-width: 0 0 2px 2px; transform: rotate(-45deg);
+}
+.task-t { font-size: var(--fs-body); line-height: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.task-d { margin-top: 1px; font-size: var(--fs-cap); line-height: 13px; color: var(--label-2); }
+.task-d.is-due { color: var(--red-t); font-weight: 600; }
+.check[aria-checked="true"] + div .task-t { color: var(--label-2); text-decoration: line-through; }
+.events { display: grid; align-content: start; gap: 10px; padding-left: 14px; border-left: .5px solid var(--sep); }
+.ev { display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 8px; }
+.ev .ico { width: 16px; height: 16px; margin-top: 0; color: var(--ct); stroke-width: 1.9; }
+.ev-t { font-size: var(--fs-body); line-height: 16px; font-weight: 600; }
+.ev-d { margin-top: 1px; font-size: var(--fs-sub); line-height: 15px; color: var(--label-2); }
+
+/* Money */
+.money-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; margin-top: 8px; }
+.money-top .big { margin-top: 0; }
+.mbar { display: flex; gap: 2px; height: 10px; margin-top: 10px; border-radius: 5px; background: var(--fill-3); overflow: hidden; }
+.mbar > i { display: block; height: 100%; background: var(--c); }
+.mlegend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: auto; font-size: var(--fs-sub); color: var(--label-2); }
+.mlegend li { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.mlegend .dot { width: 7px; height: 7px; }
+.mlegend b { font-weight: 600; color: var(--label); font-variant-numeric: tabular-nums; }
+
+/* Services */
+.strip-s { display: flex; gap: 3px; height: 14px; margin-top: auto; }
+.strip-s i { flex: 1; border-radius: 2px; background: var(--green); }
+
+/* Recent */
+.recent { display: grid; gap: 3px; margin-top: 8px; }
+.recent li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; column-gap: 8px; align-items: center; min-height: 21px; font-size: var(--fs-body); }
+.recent .ico { width: 15px; height: 15px; color: var(--ct); stroke-width: 1.9; }
+.r-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r-time { font-size: var(--fs-sub); color: var(--label-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* =========================================================
+   Sidebar (the tab bar expanded) and the plan sheet
+   ========================================================= */
+.side {
+  position: absolute; top: 56px; left: 10px; bottom: 10px; z-index: 20; width: 232px;
+  padding: 8px; overflow-y: auto; scrollbar-width: none;
+  border-radius: 16px; background: var(--panel);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6);
+  box-shadow: 0 0 0 .5px var(--sep), 0 12px 40px rgba(0,0,0,.18);
+}
+.side[hidden] { display: none; }
+.side-nav a {
+  display: flex; align-items: center; gap: 9px; height: 28px; padding: 0 8px;
+  border-radius: 8px; font-size: 13px; color: var(--label);
+}
+.side-nav a .ico { width: 16px; height: 16px; color: var(--ct); }
+.side-nav a:hover { background: var(--fill-4); }
+.side-nav a[aria-current="page"] { background: var(--fill-3); font-weight: 600; }
+.side-h { padding: 10px 8px 4px; font-size: 11px; font-weight: 600; color: var(--label-2); }
+.side-sep { height: .5px; margin: 8px; background: var(--sep); }
+.cnt { margin-left: auto; font-size: 12px; color: var(--label-2); font-variant-numeric: tabular-nums; }
+
+.scrim { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: var(--scrim); }
+.scrim[hidden] { display: none; }
+.sheet {
+  width: 520px; display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 16px; background: var(--grouped);
+  box-shadow: 0 0 0 .5px var(--sep), 0 24px 60px rgba(0,0,0,.28);
+}
+.sheet-bar { display: grid; grid-template-columns: 90px minmax(0, 1fr) 90px; align-items: center; padding: 10px 12px; border-bottom: .5px solid var(--sep); }
+.sheet-bar .txt-btn { justify-self: start; font-size: 13px; }
+.sheet-title { text-align: center; font-size: 13px; font-weight: 600; line-height: 1.3; }
+.sheet-body { padding: 16px 20px 4px; }
+.sheet-sec { padding: 0 12px 6px; font-size: 12px; color: var(--label-2); }
+.plan { border-radius: 12px; background: var(--cell); }
+.plan li { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 12px; align-items: center; min-height: 44px; padding: 8px 14px; font-size: 13px; }
+.plan li + li::before { content: ""; position: absolute; top: 0; left: 48px; right: 0; border-top: .5px solid var(--sep); }
+.step {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--purple) 15%, transparent); color: var(--purple-t);
+  font-family: var(--rounded); font-size: 12px; font-weight: 700;
+}
+.plan-sub { display: block; margin-top: 1px; font-size: 12px; color: var(--label-2); }
+.estimate { display: flex; align-items: center; gap: 6px; padding: 10px 12px 0; font-size: 12px; color: var(--label-2); }
+.estimate .ico { width: 14px; height: 14px; }
+.sheet-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 20px 18px; }
+.btn {
+  appearance: none; border: 0; height: 32px; padding: 0 16px; border-radius: 999px;
+  background: var(--fill-3); color: var(--label); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { background: var(--fill-2); }
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: color-mix(in srgb, var(--blue) 86%, #000); }
+
+/* =========================================================
+   iPhone
+   ========================================================= */
+.iphone {
+  width: 412px; padding: 11px; border-radius: 66px;
+  background: #1D1D1F; box-shadow: 0 0 0 1.5px #48484A, 0 16px 36px rgba(0,0,0,.22);
+}
+.screen { position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 55px; background: var(--bg); isolation: isolate; }
+.p-scroll { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 54px 0 104px; }
+.p-scroll::-webkit-scrollbar { display: none; }
+.p-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 6px 16px 14px; }
+.p-title { font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: .011em; }
+.p-sub { margin-top: 1px; font-size: 15px; line-height: 20px; color: var(--label-2); letter-spacing: -.015em; }
+.p-actions { display: flex; gap: 8px; margin-top: 3px; }
+.p-btn {
+  position: relative; appearance: none; border: 0; width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--fill-3); color: var(--blue); cursor: pointer;
+}
+.p-btn::after { content: ""; position: absolute; inset: -4px; }
+.p-btn .ico { width: 19px; height: 19px; stroke-width: 2.1; }
+.p-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 0 16px; }
+
+/* Phone widget sizes: small is square, medium and large span the width */
+.iphone .w { padding: 14px; }
+.iphone .w-s { aspect-ratio: 1 / 1; }
+.iphone .w-m, .iphone .w-l { grid-column: 1 / -1; grid-row: auto; }
+.iphone .w-m { min-height: 172px; }
+.iphone .cap { height: 32px; padding: 0 14px; font-size: 14px; }
+.iphone .cap::after { content: ""; position: absolute; left: 0; right: 0; top: -6px; bottom: -6px; }
+.iphone .need-ico { width: 30px; height: 30px; }
+.iphone .need { padding: 10px 0; }
+.iphone .need-actions { gap: 8px; margin-top: 9px; }
+.iphone .ms-list { grid-template-columns: 7px auto minmax(0, 1fr) auto; row-gap: 12px; }
+.iphone .ms-dot { grid-row: 1; }
+.iphone .ms-name { grid-column: 2 / 4; grid-row: 1; }
+.iphone .ms-time { grid-column: 4; grid-row: 1; }
+.iphone .ms-stage { grid-column: 2; grid-row: 2; }
+.iphone .ms-bar { grid-column: 3 / 5; grid-row: 2; }
+.iphone .rings { width: 80px; height: 80px; }
+.iphone .usage { gap: 10px; }
+.iphone .legend dd { font-size: 16px; }
+.iphone .gauge { width: 54px; height: 54px; }
+.iphone .g-num { font-size: 14px; }
+.iphone .vis-row .sub { font-size: 12px; }
+.iphone .today { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.iphone .task { grid-template-columns: 44px minmax(0, 1fr); column-gap: 0; min-height: 44px; margin-left: -8px; }
+.iphone .check { width: 44px; height: 44px; }
+.iphone .check > span { width: 22px; height: 22px; }
+.iphone .task-t { line-height: 19px; }
+.iphone .task-d { line-height: 16px; }
+.iphone .tasks { gap: 0; }
+.iphone .events { padding: 10px 0 0; border-left: 0; border-top: .5px solid var(--sep); gap: 10px; }
+.iphone .ev { grid-template-columns: 28px minmax(0, 1fr); column-gap: 8px; }
+.iphone .ev .ico { width: 18px; height: 18px; justify-self: center; margin-top: 1px; }
+.iphone .ev-t { line-height: 19px; }
+.iphone .ev-d { line-height: 17px; }
+.iphone .recent { gap: 6px; }
+.iphone .recent li { font-size: 14px; min-height: 24px; }
+.iphone .r-t { white-space: normal; }
+.iphone .mlegend { gap: 4px 14px; }
+
+/* Status bar, Dynamic Island, tab bar */
+.sb { position: absolute; top: 0; left: 0; right: 0; height: 54px; z-index: 6; color: var(--label); pointer-events: none; }
+.sb-time {
+  position: absolute; top: 18px; left: 0; width: 132px; text-align: center;
+  font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+}
+.island { position: absolute; top: 11px; left: 50%; width: 126px; height: 37px; margin-left: -63px; border-radius: 19px; background: #000; }
+.sb-icons { position: absolute; top: 18px; right: 0; width: 132px; height: 22px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.sb-icons svg { display: block; fill: currentColor; }
+
+.tabbar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; height: 83px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0 2px 34px;
+  background: var(--bar); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow: 0 -.5px 0 var(--sep);
+}
+.tab {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: 3px; padding-top: 6px; min-height: 49px;
+  color: var(--gray); font-size: 10px; line-height: 12px; font-weight: 500; letter-spacing: .01em;
+}
+.tab .ico { width: 26px; height: 26px; stroke-width: 1.7; }
+.tab[aria-current="page"] { color: var(--blue); }
+.tab[aria-current="page"] .ico { fill: currentColor; }
+.tab-ico { position: relative; }
+.tab .badge { position: absolute; top: -3px; left: 17px; min-width: 18px; height: 18px; border-radius: 9px; font-size: 12px; padding: 0 5px; }
+.home-ind { position: absolute; left: 50%; bottom: 8px; z-index: 7; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: var(--label); }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="anaya-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5E5CE6"/>
+      <stop offset="0.55" stop-color="#0A84FF"/>
+      <stop offset="1" stop-color="#40C8E0"/>
+    </linearGradient>
+    <linearGradient id="spark-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFCC00" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#FFCC00" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <symbol id="anaya-mark" viewBox="0 0 24 24"><path d="M6 19 12 5l6 14" stroke-width="2.4"/><path d="M8.6 13.4h6.8" stroke-width="2.4"/><circle cx="18.6" cy="5.6" r="2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3.5 13.5 6 5.9A2 2 0 0 1 7.9 4.5h8.2A2 2 0 0 1 18 5.9l2.5 7.6"/><path d="M3.5 13.5v4.5a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-4.5h-5a3.5 3.5 0 0 1-7 0z"/></symbol>
+  <symbol id="i-assistant" viewBox="0 0 24 24"><path d="M20.5 11.5a8 8 0 0 1-11.8 7L4 19.8l1.4-4.3a8 8 0 1 1 15.1-4z"/><path d="M12 7.8l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" stroke-width="1.4"/></symbol>
+  <symbol id="i-missions" viewBox="0 0 24 24"><path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+  <symbol id="i-reviews" viewBox="0 0 24 24"><path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/><path d="m9 13.6 2 2 4-4.2"/></symbol>
+  <symbol id="i-security" viewBox="0 0 24 24"><path d="M12 3.5 5 6.2v5.3c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6.2z"/><path d="m9.2 12.1 2 2 3.6-3.9"/></symbol>
+  <symbol id="i-tasks" viewBox="0 0 24 24"><path d="m4 7.2 1.6 1.6 3-3.1"/><path d="M11.5 7.2H20"/><path d="m4 15.2 1.6 1.6 3-3.1"/><path d="M11.5 15.2H20"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.6h17"/><path d="M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-notes" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.6" cy="9.4" r="2.5"/><path d="M15.6 14.1c2.6-.3 4.5 1.3 5 4.4"/></symbol>
+  <symbol id="i-money" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M7 14.5h3"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.6 7.2 8.4 6 8.4-6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.6 12 4l8 6.6"/><path d="M6 9.2v9.8a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19V9.2"/><path d="M10 20.5V15h4v5.5"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M13.2 3 5.6 13.6H12L10.8 21l7.6-10.6H12z"/></symbol>
+  <symbol id="i-internet" viewBox="0 0 24 24"><path d="M3.5 9.6a12 12 0 0 1 17 0"/><path d="M6.5 12.9a7.7 7.7 0 0 1 11 0"/><path d="M9.5 16.1a3.4 3.4 0 0 1 5 0"/><circle cx="12" cy="19.2" r="1.15" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M4.5 16.8v-4.1l2.1-5.1A2 2 0 0 1 8.5 6.3h7a2 2 0 0 1 1.9 1.3l2.1 5.1v4.1"/><path d="M4.5 12.7h15"/><path d="M4.5 16.8h15"/><path d="M6.2 16.8v2.2M17.8 16.8v2.2"/><circle cx="8" cy="14.8" r=".9" fill="currentColor" stroke="none"/><circle cx="16" cy="14.8" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="6.5" rx="2"/><rect x="3.5" y="13" width="17" height="6.5" rx="2"/><circle cx="7.2" cy="7.75" r="1" fill="currentColor" stroke="none"/><circle cx="7.2" cy="16.25" r="1" fill="currentColor" stroke="none"/><path d="M12 7.75h5M12 16.25h5"/></symbol>
+  <symbol id="i-backups" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></symbol>
+  <symbol id="i-services" viewBox="0 0 24 24"><path d="M3.5 12h3.6l2.2-5 3.8 10 2.4-5h5"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17.5 7H20M4 17h2.5M11 17h9"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="8.8" cy="17" r="2.2"/></symbol>
+  <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M9 4.5v15"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
+  <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-question" viewBox="0 0 24 24"><path d="M20.5 11.5a8 8 0 0 1-11.8 7L4 19.8l1.4-4.3a8 8 0 1 1 15.1-4z"/><path d="M10.2 9.6a1.9 1.9 0 1 1 2.6 1.8c-.6.3-.8.7-.8 1.3v.4"/><circle cx="12" cy="15.4" r=".95" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6.5" cy="6" r="2"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/><path d="M6.5 8v8"/><path d="M17.5 16v-5a3 3 0 0 0-3-3H11"/><path d="m13 6-2 2 2 2"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-4.9"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 16.5a7.5 7.5 0 1 1 15 0"/><path d="m12 16.5 3.6-4.6"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3.5 9h17M12 9v11"/><path d="M12 9c-1.5-3.5-5-4-5-1.5S10 9 12 9zm0 0c1.5-3.5 5-4 5-1.5S14 9 12 9z"/></symbol>
+</svg>
+
+<main class="page">
+  <div class="strip">
+    <div class="seg-group">
+      <span class="seg-label" id="lbl-appearance">Appearance</span>
+      <div class="seg" role="group" aria-labelledby="lbl-appearance">
+        <button type="button" data-set-scheme="system" aria-pressed="true">System</button>
+        <button type="button" data-set-scheme="light" aria-pressed="false">Light</button>
+        <button type="button" data-set-scheme="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+    <div class="seg-group">
+      <span class="seg-label" id="lbl-size">Size</span>
+      <div class="seg" role="group" aria-labelledby="lbl-size">
+        <button type="button" data-set-size="fit" aria-pressed="true">Fit</button>
+        <button type="button" data-set-size="actual" aria-pressed="false">Actual size</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Desktop ===================== -->
+  <div class="desk-wrap">
+    <div class="window mock" role="region" aria-label="Desktop window mockup">
+      <div class="tb">
+        <div class="tb-left">
+          <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+          <button type="button" class="tb-btn" id="sb-toggle" aria-label="Show sidebar" aria-expanded="false" aria-controls="d-side">
+            <svg class="ico" aria-hidden="true"><use href="#i-sidebar"/></svg>
+          </button>
+        </div>
+        <nav class="tabs" aria-label="Sections">
+          <a href="#" aria-current="page">Overview</a>
+          <a href="#">Inbox <span class="badge">3</span></a>
+          <a href="#">Missions</a>
+          <a href="#">Life</a>
+          <a href="#">Home</a>
+          <a href="#">Assistant</a>
+        </nav>
+        <div class="tb-right">
+          <button type="button" class="tb-circle" aria-label="Search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg></button>
+          <button type="button" class="tb-circle" aria-label="New"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        </div>
+      </div>
+
+      <div class="d-scroll">
+        <header class="d-head">
+          <div>
+            <h2 class="lt">Good evening</h2>
+            <p class="lt-sub">Monday, 8 December</p>
+          </div>
+          <button type="button" class="txt-btn">Edit</button>
+        </header>
+
+        <div class="board d-board" id="d-board">
+
+          <!-- Needs you: large -->
+          <section class="w w-l k-label" data-w="needs" aria-labelledby="d-needs-t">
+            <a class="w-head" href="#">
+              <svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>
+              <span class="w-title" id="d-needs-t">Needs you</span>
+              <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
+            <ul class="needs">
+              <li class="need k-purple">
+                <span class="need-ico" aria-hidden="true"><svg class="ico"><use href="#i-missions"/></svg></span>
+                <div>
+                  <p class="need-title">Approve the plan for “Add CSV export to invoices”</p>
+                  <p class="need-meta">acme/billing #142. 5 tasks, about 38 agent calls.</p>
+                  <div class="need-actions">
+                    <button type="button" class="cap cap-tint" data-open-sheet>Review plan</button>
+                    <button type="button" class="cap">Later</button>
+                  </div>
+                </div>
+              </li>
+              <li class="need k-blue">
+                <span class="need-ico" aria-hidden="true"><svg class="ico"><use href="#i-question"/></svg></span>
+                <div>
+                  <p class="need-title">Question about “Rate-limit the public API”</p>
+                  <p class="need-meta">“Should anonymous requests be limited per IP or per API key?”</p>
+                  <div class="need-actions"><button type="button" class="cap cap-tint">Reply</button></div>
+                </div>
+              </li>
+              <li class="need k-orange">
+                <span class="need-ico" aria-hidden="true"><svg class="ico"><use href="#i-reviews"/></svg></span>
+                <div>
+                  <p class="need-title">Review ready for PR #881 “Checkout redesign”</p>
+                  <p class="need-meta">acme/web. 4 findings, 1 high severity.</p>
+                  <div class="need-actions"><button type="button" class="cap cap-tint">Open review</button></div>
+                </div>
+              </li>
+            </ul>
+          </section>
+
+          <!-- Missions: medium -->
+          <section class="w w-m k-purple" data-w="missions" aria-labelledby="d-missions-t">
+            <a class="w-head" href="#">
+              <svg class="ico" aria-hidden="true"><use href="#i-missions"/></svg>
+              <span class="w-title" id="d-missions-t">Missions</span>
+              <span class="w-meta">3 active</span>
+              <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
+            <ul class="ms-list">
+              <li class="ms k-blue is-live">
+                <span class="ms-dot" aria-hidden="true"></span>
+                <span class="ms-name">Rate-limit the public API</span>
+                <span class="ms-stage">Building</span>
+                <span class="ms-time">47 min</span>
+                <span class="ms-bar" role="progressbar" aria-label="Rate-limit the public API" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60"><i style="--p:60%"></i></span>
+              </li>
+              <li class="ms k-teal is-live">
+                <span class="ms-dot" aria-hidden="true"></span>
+                <span class="ms-name">Fix flaky checkout tests</span>
+                <span class="ms-stage">Testing</span>
+                <span class="ms-time">1 hr 12 min</span>
+                <span class="ms-bar" role="progressbar" aria-label="Fix flaky checkout tests" aria-valuemin="0" aria-valuemax="100" aria-valuenow="85"><i style="--p:85%"></i></span>
+              </li>
+              <li class="ms k-orange">
+                <span class="ms-dot" aria-hidden="true"></span>
+                <span class="ms-name">Add CSV export to invoices</span>
+                <span class="ms-stage">Waiting for you</span>
+                <span class="ms-time">6 min</span>
+                <span class="ms-bar" role="progressbar" aria-label="Add CSV export to invoices" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20"><i style="--p:20%"></i></span>
+              </li>
+            </ul>
+          </section>
+
+          <!-- Claude usage: small, dark tile -->
+          <section class="w w-s w-usage k-pink" data-w="usage" aria-labelledby="d-usage-t">
+            <a class="w-head" href="#">
+              <svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg>
+              <span class="w-title" id="d-usage-t">Claude usage</span>
+              <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
+            <div class="usage">
+              <svg class="rings" viewBox="0 0 100 100" role="img" aria-label="Current session 62%, resets in 1 hr 48 min. This week, all models 41%, resets Thursday 10:00. This week, Opus 28%. Using API credit, $4.18 today.">
+                <g transform="rotate(-90 50 50)">
+                  <circle class="trk k-pink" cx="50" cy="50" r="44.5"/>
+                  <circle class="arc k-pink" cx="50" cy="50" r="44.5" pathLength="100" stroke-dasharray="62 100"/>
+                  <circle class="trk k-green" cx="50" cy="50" r="31.5"/>
+                  <circle class="arc k-green" cx="50" cy="50" r="31.5" pathLength="100" stroke-dasharray="41 100"/>
+                  <circle class="trk k-cyan" cx="50" cy="50" r="18.5"/>
+                  <circle class="arc k-cyan" cx="50" cy="50" r="18.5" pathLength="100" stroke-dasharray="28 100"/>
+                </g>
+              </svg>
+              <dl class="legend">
+                <div class="k-pink"><dt>Session</dt><dd>62%</dd></div>
+                <div class="k-green"><dt>This week</dt><dd>41%</dd></div>
+                <div class="k-cyan"><dt>Opus</dt><dd>28%</dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <!-- Power: small -->
+          <section class="w w-s k-yellow" data-w="power" aria-labelledby="d-power-t">
+            <a class="w-head" href="#">
+              <svg class="ico" aria-hidden="true"><use href="#i-power"/></svg>
+              <span class="w-title" id="d-power-t">Power</span>
+              <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
+            <p class="big"><span class="num">231</span><span class="unit">V</span></p>
+            <p class="line k-green"><span class="dot"></span>On grid</p>
+            <svg class="spark" viewBox="0 0 200 32" preserveAspectRatio="none" aria-hidden="true">
+              <polygon class="spark-fill" points="0,17 8.7,16 17.4,15 26.1,15 34.8,16 43.5,18 52.2,19 60.9,18 69.6,16 78.3,14 87,13 95.7,14 104.3,16 113,17 121.7,16 130.4,14 139.1,13 147.8,14 156.5,15 165.2,14 173.9,12 182.6,12 191.3,13 200,12 200,32 0,32"/>
+              <polyline class="spark-line" points="0,17 8.7,16 17.4,15 26.1,15 34.8,16 43.5,18 52.2,19 60.9,18 69.6,16 78.3,14 87,13 95.7,14 104.3,16 113,17 121.7,16 130.4,14 139.1,13 147.8,14 156.5,15 165.2,14 173.9,12 182.6,12 191.3,13 200,12"/>
+            </svg>
+          </section>
+
+          <!-- Today: medium -->
+          <section class="w w-m k-orange" data-w="today" aria-labelledby="d-today-t">
+            <a class="w-head" href="#">
+              <svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>
+              <span class="w-title" id="d-today-t">Today</span>
+              <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
+            <div class="today">
+              <ul class="tasks">
+                <li class="task">
+                  <button type="button" class="check" role="checkbox" aria-checked="false" aria-label="Renew car registration"><span></span></button>
+                  <div><p class="task-t">Renew car registration</p><p class="task-d is-due">Today</p></div>
+                </li>
+                <li class="task">
+                  <button type="button" class="check" role="checkbox" aria-checked="false" aria-label="Pay electricity bill"><span></span></button>
+                  <div><p class="task-t">Pay electricity bill</p><p class="task-d">Tomorrow</p></div>
+                </li>
+                <li class="task">
+                  <button type="button" class="check" role="checkbox" aria-checked="false" aria-label="Send invoice to Acme"><span></span></button>
+                  <div><p class="task-t">Send invoice to Acme</p><p class="task-d">Wednesday</p></div>
+                </li>
+              </ul>
+              <ul class="events">
+                <li class="ev">
+                  <svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>
+                  <div><p class="ev-t">Algorithms, assignment 6</p><p class="ev-d">Wednesday 11:59 PM, in 2 days</p></div>
+                </li>
+                <li class="ev">
+                  <svg class="ico" aria-hidden="true"><use href="#i-gift"/></svg>
+                  <div><p class="ev-t">Nadia’s birthday</p><p class="ev-d">Thursday</p></div>
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- Internet: small -->
+          <section class="w w-s k-blue" data-w="internet" aria-labelledby="d-internet-t">
+            <a class="w-head" href="#">
+              <svg class="ico" aria-hidden="true"><use href="#i-internet"/></svg>
+              <span class="w-title" id="d-internet-t">Internet</span>
+              <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
+            <p class="big"><span class="num">94</span><span class="unit">Mbps</span></p>
+            <p class="line k-green"><span class="dot"></span>Online</p>
+            <p class="sub">2 of 2 links up</p>
+          </section>
+
+          <!-- Car: small -->
+          <section class="w w-s k-indigo" data-w="car" aria-labelledby="d-car-t">
+            <a class="w-head" href="#">
+              <svg class="ico" aria-hidden="true"><use href="#i-car"/></svg>
+              <span class="w-title" id="d-car-t">Car</span>
+              <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
+            <p class="headline">Parked at home</p>
+            <div class="vis-row">
+              <div class="gauge gauge-fuel" role="img" aria-label="Fuel 62%">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <path class="g-trk" d="M9.48 45A26 26 0 1 1 54.52 45" pathLength="100"/>
+                  <path class="g-val" d="M9.48 45A26 26 0 1 1 54.52 45" pathLength="100" stroke-dasharray="62 100"/>
+                </svg>
+                <span class="g-num" aria-hidden="true">62%</span>
+                <span class="g-lbl" aria-hidden="true">Fuel</span>
+              </div>
+              <p class="sub">Registration renews in 9 days</p>
+            </div>
+          </section>
+
+          <!-- Security: small -->
+          <section class="w w-s k-red" data-w="security" aria-labelledby="d-security-t">
+            <a class="w-head" href="#">
+              <svg class="ico" aria-hidden="true"><use href="#i-security"/></svg>
+              <span class="w-title" id="d-security-t">Security</span>
+              <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
+            <div class="sec"><span class="num">2</span><span class="sec-lbl">critical<br>vulnerabilities</span></div>
+            <p class="sub">lodash and next in acme/web</p>
+            <p class="sub line k-green"><svg class="ico" aria-hidden="true"><use href="#i-check-circle"/></svg>No leaked secrets in 6 PRs</p>
+          </section>
+
+          <!-- Backups: small -->
+          <section class="w w-s k-teal" data-w="backups" aria-labelledby="d-backups-t">
+            <a class="w-head" href="#">
+              <svg class="ico" aria-hidden="true"><use href="#i-backups"/></svg>
+              <span class="w-title" id="d-backups-t">Backups</span>
+              <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
+            <p class="big"><span class="num">23</span><span class="unit">min ago</span></p>
+            <p class="line k-green"><svg class="ico" aria-hidden="true"><use href="#i-check-circle"/></svg>Copied to Google Drive</p>
+          </section>
+
+          <!-- Money: medium -->
+          <section class="w w-m k-green" data-w="money" aria-labelledby="d-money-t">
+            <a class="w-head" href="#">
+              <svg class="ico" aria-hidden="true"><use href="#i-money"/></svg>
+              <span class="w-title" id="d-money-t">Money</span>
+              <span class="w-meta">December</span>
+              <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
+            <div class="money-top">
+              <p class="big"><span class="num">৳18,240</span><span class="unit">of ৳30,000</span></p>
+              <button type="button" class="cap cap-tint k-orange">2 to review</button>
+            </div>
+            <div class="mbar" role="img" aria-label="61% of the budget spent: food ৳6,120, transport ৳3,980, bills ৳3,450, other ৳4,690">
+              <i class="k-orange" style="width:20.4%"></i><i class="k-blue" style="width:13.27%"></i><i class="k-purple" style="width:11.5%"></i><i class="k-gray" style="width:15.63%"></i>
+            </div>
+            <ul class="mlegend" aria-hidden="true">
+              <li class="k-orange"><span class="dot"></span>Food <b>৳6,120</b></li>
+              <li class="k-blue"><span class="dot"></span>Transport <b>৳3,980</b></li>
+              <li class="k-purple"><span class="dot"></span>Bills <b>৳3,450</b></li>
+              <li class="k-gray"><span class="dot"></span>Other <b>৳4,690</b></li>
+            </ul>
+          </section>
+
+          <!-- Server: small -->
+          <section class="w w-s k-gray" data-w="server" aria-labelledby="d-server-t">
+            <a class="w-head" href="#">
+              <svg class="ico" aria-hidden="true"><use href="#i-server"/></svg>
+              <span class="w-title" id="d-server-t">Server</span>
+              <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
+            <div class="vis-row">
+              <div class="gauge" role="img" aria-label="Storage 61% used">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <circle class="g-trk" cx="32" cy="32" r="27"/>
+                  <circle class="g-val" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="61 100" transform="rotate(-90 32 32)"/>
+                </svg>
+                <span class="g-num" aria-hidden="true">61%</span>
+              </div>
+              <div>
+                <p class="headline k-green" style="margin-top:0;display:flex;align-items:center;gap:6px"><span class="dot"></span>Healthy</p>
+                <p class="sub">Storage used</p>
+                <p class="sub">CPU 18%</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Services: small -->
+          <section class="w w-s k-gray" data-w="services" aria-labelledby="d-services-t">
+            <a class="w-head" href="#">
+              <svg class="ico" aria-hidden="true"><use href="#i-services"/></svg>
+              <span class="w-title" id="d-services-t">Services</span>
+              <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
+            <p class="big"><span class="num">14</span><span class="unit">of 14</span></p>
+            <p class="line k-green"><span class="dot"></span>All up</p>
+            <div class="strip-s" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </section>
+
+          <!-- Recent: medium -->
+          <section class="w w-m k-gray" data-w="recent" aria-labelledby="d-recent-t">
+            <a class="w-head" href="#">
+              <svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>
+              <span class="w-title" id="d-recent-t">Recent</span>
+              <svg class="ico chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
+            <ul class="recent">
+              <li class="k-purple"><svg class="ico" aria-hidden="true"><use href="#i-branch"/></svg><span class="r-t">PR #880 merged into acme/api</span><span class="r-time">18 min ago</span></li>
+              <li class="k-teal"><svg class="ico" aria-hidden="true"><use href="#i-backups"/></svg><span class="r-t">Backup finished</span><span class="r-time">23 min ago</span></li>
+              <li class="k-orange"><svg class="ico" aria-hidden="true"><use href="#i-reviews"/></svg><span class="r-t">Review posted on PR #877</span><span class="r-time">1 hr ago</span></li>
+              <li class="k-yellow"><svg class="ico" aria-hidden="true"><use href="#i-power"/></svg><span class="r-t">Power restored after a 14 min outage</span><span class="r-time">Saturday</span></li>
+            </ul>
+          </section>
+        </div>
+      </div>
+
+      <!-- The tab bar expanded into a sidebar -->
+      <aside class="side" id="d-side" hidden aria-label="All sections">
+        <nav class="side-nav">
+          <a href="#" class="k-blue" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-overview"/></svg>Overview</a>
+          <a href="#" class="k-blue"><svg class="ico" aria-hidden="true"><use href="#i-inbox"/></svg>Inbox<span class="cnt">3</span></a>
+          <a href="#" class="k-blue"><svg class="ico" aria-hidden="true"><use href="#i-assistant"/></svg>Assistant</a>
+          <p class="side-h">Engineering</p>
+          <a href="#" class="k-purple"><svg class="ico" aria-hidden="true"><use href="#i-missions"/></svg>Missions<span class="cnt">3</span></a>
+          <a href="#" class="k-orange"><svg class="ico" aria-hidden="true"><use href="#i-reviews"/></svg>Reviews<span class="cnt">1</span></a>
+          <a href="#" class="k-red"><svg class="ico" aria-hidden="true"><use href="#i-security"/></svg>Security<span class="cnt">2</span></a>
+          <p class="side-h">Life</p>
+          <a href="#" class="k-orange"><svg class="ico" aria-hidden="true"><use href="#i-tasks"/></svg>Tasks<span class="cnt">4</span></a>
+          <a href="#" class="k-red"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Calendar</a>
+          <a href="#" class="k-yellow"><svg class="ico" aria-hidden="true"><use href="#i-notes"/></svg>Notes</a>
+          <a href="#" class="k-gray"><svg class="ico" aria-hidden="true"><use href="#i-people"/></svg>People</a>
+          <a href="#" class="k-green"><svg class="ico" aria-hidden="true"><use href="#i-money"/></svg>Money</a>
+          <a href="#" class="k-blue"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>Mail<span class="cnt">5</span></a>
+          <p class="side-h">Home</p>
+          <a href="#" class="k-yellow"><svg class="ico" aria-hidden="true"><use href="#i-power"/></svg>Power</a>
+          <a href="#" class="k-blue"><svg class="ico" aria-hidden="true"><use href="#i-internet"/></svg>Internet</a>
+          <a href="#" class="k-indigo"><svg class="ico" aria-hidden="true"><use href="#i-car"/></svg>Car</a>
+          <a href="#" class="k-gray"><svg class="ico" aria-hidden="true"><use href="#i-server"/></svg>Server</a>
+          <a href="#" class="k-teal"><svg class="ico" aria-hidden="true"><use href="#i-backups"/></svg>Backups</a>
+          <div class="side-sep" role="separator"></div>
+          <a href="#" class="k-gray"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a>
+        </nav>
+      </aside>
+
+      <!-- iPadOS-style form sheet -->
+      <div class="scrim" id="d-sheet" hidden>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">
+          <div class="sheet-bar">
+            <button type="button" class="txt-btn" id="sheet-cancel" data-close-sheet>Cancel</button>
+            <h3 class="sheet-title" id="sheet-t">Plan for “Add CSV export to invoices”</h3>
+            <span aria-hidden="true"></span>
+          </div>
+          <div class="sheet-body">
+            <p class="sheet-sec">5 tasks in acme/billing #142</p>
+            <ol class="plan">
+              <li><span class="step" aria-hidden="true">1</span><span>Add an export endpoint for invoices<span class="plan-sub">acme/billing</span></span></li>
+              <li><span class="step" aria-hidden="true">2</span><span>Stream rows as CSV with a header row</span></li>
+              <li><span class="step" aria-hidden="true">3</span><span>Add date range and status filters</span></li>
+              <li><span class="step" aria-hidden="true">4</span><span>Add an Export button to the invoices page</span></li>
+              <li><span class="step" aria-hidden="true">5</span><span>Tests for large exports and empty results</span></li>
+            </ol>
+            <p class="estimate"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>Estimated 38 agent calls, about 2 hours.</p>
+          </div>
+          <div class="sheet-foot">
+            <button type="button" class="btn" data-close-sheet>Ask for changes</button>
+            <button type="button" class="btn btn-primary" data-close-sheet>Approve and start</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Phone + notes ===================== -->
+  <div class="below">
+    <div class="phone-wrap">
+      <div class="iphone mock" role="region" aria-label="iPhone mockup">
+        <div class="screen">
+          <div class="p-scroll">
+            <header class="p-head">
+              <div>
+                <h2 class="p-title">Good evening</h2>
+                <p class="p-sub">Monday, 8 December</p>
+              </div>
+              <div class="p-actions">
+                <button type="button" class="p-btn" aria-label="Search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg></button>
+                <button type="button" class="p-btn" aria-label="New"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
+              </div>
+            </header>
+            <!-- Filled from the desktop widgets by the script below, in phone order -->
+            <div class="board p-board" id="p-board"></div>
+          </div>
+
+          <div class="sb" aria-hidden="true">
+            <span class="sb-time">8:40</span>
+            <span class="island"></span>
+            <span class="sb-icons">
+              <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="7.5" width="3" height="4.5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+              <svg width="16" height="12" viewBox="0 0 16 12" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M1.6 4.3a9 9 0 0 1 12.8 0"/><path d="M4.2 7a5.3 5.3 0 0 1 7.6 0"/><circle cx="8" cy="10" r="1.3" style="fill:currentColor;stroke:none"/></svg>
+              <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" style="fill:none;stroke:currentColor;opacity:.4"/><rect x="2" y="2" width="17" height="9" rx="2.2"/><path d="M25 4.3v4.4c.9-.3 1.5-1.2 1.5-2.2S25.9 4.6 25 4.3z" style="opacity:.4"/></svg>
+            </span>
+          </div>
+
+          <nav class="tabbar" aria-label="Tabs">
+            <a href="#" class="tab" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-overview"/></svg><span>Overview</span></a>
+            <a href="#" class="tab"><span class="tab-ico"><svg class="ico" aria-hidden="true"><use href="#i-inbox"/></svg><span class="badge">3</span></span><span>Inbox</span></a>
+            <a href="#" class="tab"><svg class="ico" aria-hidden="true"><use href="#i-missions"/></svg><span>Missions</span></a>
+            <a href="#" class="tab"><svg class="ico" aria-hidden="true"><use href="#i-assistant"/></svg><span>Assistant</span></a>
+            <a href="#" class="tab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/><use href="#i-ellipsis" transform="translate(3.6 3.6) scale(.7)"/></svg><span>More</span></a>
+          </nav>
+          <span class="home-ind" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes" aria-labelledby="notes-t">
+      <h2 id="notes-t">Option C: Widgets</h2>
+      <p class="lede">Anaya the way Apple builds Home, Health and Fitness. The overview is a board of glanceable widgets.</p>
+      <ul>
+        <li>Three widget sizes, each with one honest number. Click a widget to open its full view.</li>
+        <li>No sidebar. A floating tab bar sits up top and expands into a sidebar when you want every section.</li>
+        <li>Each area keeps one color everywhere: missions purple, money green, power yellow, security red.</li>
+        <li>Claude usage gets Activity-style rings on a dark tile, so it’s the one thing you remember.</li>
+      </ul>
+      <p class="trade">Trade-off: less dense than a list. Long lists live one click in.</p>
+    </aside>
+  </div>
+</main>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const page = $('.page');
+  const deskWrap = $('.desk-wrap');
+  const win = $('.window');
+  const phoneWrap = $('.phone-wrap');
+  const phone = $('.iphone');
+
+  // Phone board: the same widgets as the desktop, in a phone-first order.
+  const order = ['needs', 'usage', 'power', 'missions', 'today', 'internet', 'car', 'money', 'security', 'backups', 'recent', 'server', 'services'];
+  const dBoard = $('#d-board');
+  const pBoard = $('#p-board');
+  const toPhoneId = (v) => v.replace(/^d-/, 'p-');
+  for (const key of order) {
+    const src = dBoard.querySelector(`[data-w="${key}"]`);
+    if (!src) continue;
+    const el = src.cloneNode(true);
+    [el, ...el.querySelectorAll('[id], [aria-labelledby]')].forEach((n) => {
+      if (n.id) n.id = toPhoneId(n.id);
+      const by = n.getAttribute('aria-labelledby');
+      if (by) n.setAttribute('aria-labelledby', by.split(/\s+/).map(toPhoneId).join(' '));
+    });
+    el.querySelectorAll('[data-open-sheet]').forEach((n) => n.removeAttribute('data-open-sheet'));
+    pBoard.append(el);
+  }
+
+  // Size: Fit scales both frames to the column; Actual size shows them 1:1.
+  let fit = true;
+  let lastW = -1;
+  const PHONE_W = 412;
+  const floorZoom = (z) => String(Math.floor(z * 10000) / 10000);
+  function layout() {
+    const dcs = getComputedStyle(deskWrap);
+    const inner = deskWrap.clientWidth - parseFloat(dcs.paddingLeft) - parseFloat(dcs.paddingRight);
+    win.style.zoom = fit ? floorZoom(Math.min(1, inner / 1024)) : '1';
+    const stacked = page.clientWidth <= 600;
+    const pcs = getComputedStyle(phoneWrap);
+    const pInner = stacked ? page.clientWidth - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight) : PHONE_W * 0.78;
+    phone.style.zoom = fit ? floorZoom(Math.min(0.78, pInner / PHONE_W)) : '1';
+  }
+  new ResizeObserver((entries) => {
+    const w = Math.round(entries[0].contentRect.width);
+    if (w === lastW) return;
+    lastW = w;
+    requestAnimationFrame(layout);
+  }).observe(page);
+  layout();
+
+  $$('[data-set-size]').forEach((btn) => btn.addEventListener('click', () => {
+    fit = btn.dataset.setSize === 'fit';
+    page.classList.toggle('actual', !fit);
+    $$('[data-set-size]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    layout();
+  }));
+
+  // Appearance: System removes the override so color-scheme: light dark follows the host.
+  $$('[data-set-scheme]').forEach((btn) => btn.addEventListener('click', () => {
+    const v = btn.dataset.setScheme;
+    $$('.mock').forEach((m) => { if (v === 'system') delete m.dataset.scheme; else m.dataset.scheme = v; });
+    $$('[data-set-scheme]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+  }));
+
+  // Sidebar: the tab bar expanded.
+  const sbBtn = $('#sb-toggle');
+  const side = $('#d-side');
+  const setSide = (open) => {
+    side.hidden = !open;
+    sbBtn.setAttribute('aria-expanded', String(open));
+    sbBtn.setAttribute('aria-label', open ? 'Hide sidebar' : 'Show sidebar');
+  };
+  sbBtn.addEventListener('click', () => setSide(side.hidden));
+
+  // Plan sheet.
+  const scrim = $('#d-sheet');
+  const behind = [$('.tb', win), $('.d-scroll', win), side];
+  let opener = null;
+  const openSheet = (from) => {
+    opener = from;
+    scrim.hidden = false;
+    behind.forEach((n) => { n.inert = true; });
+    $('#sheet-cancel').focus();
+  };
+  const closeSheet = () => {
+    scrim.hidden = true;
+    behind.forEach((n) => { n.inert = false; });
+    if (opener) opener.focus();
+  };
+  scrim.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const f = $$('button', scrim);
+    const first = f[0];
+    const last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (t.closest('.mock a[href="#"]')) e.preventDefault();
+    const chk = t.closest('.check');
+    if (chk) chk.setAttribute('aria-checked', String(chk.getAttribute('aria-checked') !== 'true'));
+    const opener = t.closest('[data-open-sheet]');
+    if (opener) openSheet(opener);
+    else if (t.closest('[data-close-sheet]') || t === scrim) closeSheet();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!scrim.hidden) closeSheet();
+    else if (!side.hidden) { setSide(false); sbBtn.focus(); }
+  });
+})();
+</script>
+</body>
+</html>

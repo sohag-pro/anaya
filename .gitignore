@@ -1,0 +1,27 @@
+# Private: the audit of the original app describes a personal setup. Kept local.
+/docs/audit/
+
+# Claude Code: project skills are shared, personal settings stay local
+.claude/settings.local.json
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS and editor files
+.DS_Store
+.idea/
+*.swp
+
+# Dependencies and build output
+node_modules/
+/target/
+dist/
+/public/build/
+*.log
+
+# Test artifacts
+/coverage/
+/playwright-report/
+/test-results/
