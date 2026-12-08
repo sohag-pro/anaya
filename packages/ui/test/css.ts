@@ -52,6 +52,7 @@ export async function emulateMedia(features: Record<string, string>): Promise<vo
   });
 }
 
+// Chromium rejects maxTouchPoints 0, so "off" sends 1 with touch disabled.
 export async function emulateTouch(on: boolean): Promise<void> {
   await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: on, maxTouchPoints: on ? 5 : 1 });
 }
