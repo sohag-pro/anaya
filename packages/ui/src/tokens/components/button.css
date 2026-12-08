@@ -1,0 +1,56 @@
+@layer tokens {
+  :root {
+    /* Every button */
+    --button-radius: var(--radius-control);
+    --button-height-sm: var(--control-height-sm);
+    --button-height-md: var(--control-height-md);
+    --button-height-lg: var(--control-height-lg);
+    --button-padding-inline-sm: var(--ref-space-10);
+    --button-padding-inline-md: var(--ref-space-12);
+    --button-padding-inline-lg: var(--ref-space-16);
+    --button-gap: var(--gap-xs);
+    --button-font: var(--type-callout);
+    --button-tracking: var(--type-callout-tracking);
+    --button-icon-size: var(--icon-sm);
+    --button-hover-layer: var(--hover-layer);
+    --button-disabled-opacity: 0.4;
+    --button-hit-inset-sm: min(0px, calc((var(--button-height-sm) - var(--hit-min)) / 2));
+    --button-hit-inset-md: min(0px, calc((var(--button-height-md) - var(--hit-min)) / 2));
+    --button-hit-inset-lg: min(0px, calc((var(--button-height-lg) - var(--hit-min)) / 2));
+    --button-forced-outline: var(--forced-outline);
+
+    /* Primary: solid accent, the one main action in a view */
+    --button-primary-radius: var(--button-radius);
+    --button-primary-bg: var(--accent-solid);
+    --button-primary-fg: var(--accent-on);
+    --button-primary-shadow: var(--shadow-solid);
+
+    /* Tinted: card actions such as "Review plan" */
+    --button-tinted-radius: var(--button-radius);
+    --button-tinted-bg: var(--accent-tint);
+    --button-tinted-fg: var(--accent-ink);
+
+    /* Secondary: plain capsule on glass, such as "Later" */
+    --button-secondary-radius: var(--button-radius);
+    --button-secondary-bg: var(--material-inset);
+    --button-secondary-fg: var(--text-primary);
+    --button-secondary-shadow: var(--shadow-control);
+
+    /* Plain: text only */
+    --button-plain-radius: var(--button-radius);
+    --button-plain-bg: transparent;
+    --button-plain-fg: var(--accent-ink);
+
+    /* Glass: Surface clear paints the background, blur and shadow */
+    --button-glass-radius: var(--button-radius);
+    --button-glass-fg: var(--text-primary);
+
+    /* Critical tone */
+    --button-critical-primary-bg: var(--tone-critical-solid);
+    --button-critical-primary-fg: var(--text-on-solid);
+    --button-critical-primary-shadow: var(--shadow-solid-critical);
+    --button-critical-tinted-bg: var(--tone-critical-tint);
+    --button-critical-tinted-fg: var(--tone-critical-ink);
+    --button-critical-fg: var(--tone-critical-ink);
+  }
+}

@@ -16,3 +16,5 @@ export { Text, textColors, textVariants } from './components/Text/Text';
 export type { TextColor, TextVariant } from './components/Text/Text';
 export { Surface, materials } from './components/Surface/Surface';
 export type { Material } from './components/Surface/Surface';
+export { Button, buttonOptions } from './components/Button/Button';
+export type { ButtonProps, ButtonSize, ButtonTone, ButtonVariant } from './components/Button/Button';

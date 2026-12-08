@@ -1,0 +1,247 @@
+import { expect, test, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
+import { render } from 'vitest-browser-react';
+import { expectNoAxeViolations } from '../../../test/a11y';
+import { emulateMedia, resolve } from '../../../test/css';
+import { applySettings } from '../../settings';
+import { combinations } from '../../gallery';
+import { Button, buttonOptions } from './Button';
+
+function find(selector: string): HTMLElement {
+  const el = document.querySelector<HTMLElement>(selector);
+  if (!el) throw new Error(`No element for ${selector}`);
+  return el;
+}
+
+function settings(textSize: 'smaller' | 'default' | 'largest') {
+  applySettings({
+    appearance: 'light',
+    accent: 'blue',
+    textSize,
+    reduceTransparency: false,
+    increaseContrast: false,
+    reduceMotion: false,
+  });
+}
+
+test('the option lists hold the variants, sizes and tones', () => {
+  expect(buttonOptions).toEqual({
+    variant: ['primary', 'tinted', 'secondary', 'plain', 'glass'],
+    size: ['sm', 'md', 'lg'],
+    tone: ['accent', 'critical'],
+  });
+  expect(Button.options).toBe(buttonOptions);
+});
+
+test('a button without props is a secondary, medium, accent button', async () => {
+  await render(<Button>Later</Button>);
+  const el = find('button.a-button');
+  expect(el.dataset.variant).toBe('secondary');
+  expect(el.dataset.size).toBe('md');
+  expect(el.dataset.tone).toBe('accent');
+  expect(el.hasAttribute('data-icon-only')).toBe(false);
+});
+
+// [background, color, box-shadow] as token expressions
+type Paint = readonly [string, string, string];
+const accentInk = 'var(--accent-ink)';
+const criticalInk = 'var(--tone-critical-ink)';
+const paints: Record<string, Paint> = {
+  'primary/accent': ['var(--accent-solid)', 'var(--accent-on)', 'var(--shadow-solid)'],
+  'primary/critical': ['var(--tone-critical-solid)', 'var(--text-on-solid)', 'var(--shadow-solid-critical)'],
+  'tinted/accent': ['var(--accent-tint)', accentInk, 'none'],
+  'tinted/critical': ['var(--tone-critical-tint)', criticalInk, 'none'],
+  'secondary/accent': ['var(--material-inset)', 'var(--text-primary)', 'var(--shadow-control)'],
+  'secondary/critical': ['var(--material-inset)', criticalInk, 'var(--shadow-control)'],
+  'plain/accent': ['transparent', accentInk, 'none'],
+  'plain/critical': ['transparent', criticalInk, 'none'],
+  'glass/accent': ['var(--material-clear)', 'var(--text-primary)', 'var(--shadow-float)'],
+  'glass/critical': ['var(--material-clear)', criticalInk, 'var(--shadow-float)'],
+};
+
+test.each(combinations({ variant: buttonOptions.variant, tone: buttonOptions.tone }))(
+  '$variant/$tone paints its resolved tokens',
+  async ({ variant, tone }) => {
+    await render(
+      <Button variant={variant} tone={tone}>
+        Approve and start
+      </Button>,
+    );
+    const [bg, fg, shadow] = paints[`${variant}/${tone}`]!;
+    const style = getComputedStyle(find('.a-button'));
+    expect(style.backgroundColor).toBe(resolve(bg, 'background-color'));
+    expect(style.color).toBe(resolve(fg));
+    expect(style.boxShadow).toBe(resolve(shadow, 'box-shadow'));
+  },
+);
+
+test('primary on white is the solid blue', async () => {
+  await render(<Button variant="primary">Approve and start</Button>);
+  expect(getComputedStyle(find('.a-button')).backgroundColor).toBe('rgb(0, 111, 243)');
+});
+
+test('glass takes its blur from Surface clear', async () => {
+  await render(<Button variant="glass">Approve and start</Button>);
+  const el = find('.a-button');
+  expect(el.classList.contains('a-surface')).toBe(true);
+  expect(el.dataset.material).toBe('clear');
+  expect(getComputedStyle(el).backdropFilter).toBe(resolve('var(--material-filter)', 'backdrop-filter'));
+});
+
+test('a button is a capsule, 28px tall at 1280 and 36px at 390', async () => {
+  await render(<Button>Later</Button>);
+  const el = find('.a-button');
+  expect(getComputedStyle(el).borderRadius).toBe('9999px');
+  expect(el.getBoundingClientRect().height).toBe(28);
+  await page.viewport(390, 844);
+  expect(el.getBoundingClientRect().height).toBe(36);
+});
+
+test('hover adds a wash layer on top of the background', async () => {
+  await render(<Button variant="primary">Approve and start</Button>);
+  const el = find('.a-button');
+  expect(getComputedStyle(el).backgroundImage).toBe('none');
+  await userEvent.hover(el);
+  await expect.poll(() => getComputedStyle(el).backgroundImage).toBe(resolve('var(--hover-layer)', 'background-image'));
+});
+
+test('an icon-only button is square, names itself and shows a 15px icon', async () => {
+  await render(<Button icon="plus" label="New task" />);
+  const el = find('.a-button');
+  expect(el.getAttribute('aria-label')).toBe('New task');
+  expect(el.hasAttribute('data-icon-only')).toBe(true);
+  expect(el.querySelector('.a-button-label')).toBeNull();
+  const box = el.getBoundingClientRect();
+  expect(box.width).toBe(box.height);
+  expect(el.querySelector('svg')!.getBoundingClientRect().width).toBe(15);
+});
+
+test('a button with an icon puts it before the label', async () => {
+  await render(<Button icon="check">Approve</Button>);
+  const el = find('.a-button');
+  expect(el.hasAttribute('data-icon-only')).toBe(false);
+  expect(el.firstElementChild!.tagName.toLowerCase()).toBe('svg');
+  expect(find('.a-button-label').textContent).toBe('Approve');
+});
+
+test('Tab shows the focus ring, and Enter and Space each press once', async () => {
+  const onPress = vi.fn();
+  await render(<Button onPress={onPress}>Approve</Button>);
+  await userEvent.tab();
+  const el = find('.a-button');
+  expect(el.hasAttribute('data-focus-visible')).toBe(true);
+  const style = getComputedStyle(el);
+  expect(style.outlineStyle).toBe('solid');
+  expect(style.outlineWidth).toBe('3px');
+  expect(style.outlineColor).toBe(resolve('var(--accent-ink)'));
+  await userEvent.keyboard('{Enter}');
+  expect(onPress).toHaveBeenCalledTimes(1);
+  await userEvent.keyboard(' ');
+  expect(onPress).toHaveBeenCalledTimes(2);
+});
+
+test('while Space is held the button is pressed and scaled, and releasing presses it', async () => {
+  const onPress = vi.fn();
+  await render(<Button onPress={onPress}>Approve</Button>);
+  await userEvent.tab();
+  await userEvent.keyboard('{Space>}');
+  const el = find('.a-button');
+  expect(el.hasAttribute('data-pressed')).toBe(true);
+  await expect.poll(() => getComputedStyle(el).scale).toBe('0.97');
+  expect(onPress).not.toHaveBeenCalled();
+  await userEvent.keyboard('{/Space}');
+  expect(onPress).toHaveBeenCalledTimes(1);
+});
+
+test('a disabled button is dimmed and does not press', async () => {
+  const onPress = vi.fn();
+  await render(
+    <Button isDisabled onPress={onPress}>
+      Approve
+    </Button>,
+  );
+  const el = find('.a-button');
+  expect(el.hasAttribute('data-disabled')).toBe(true);
+  expect(getComputedStyle(el).opacity).toBe('0.4');
+  await userEvent.click(el, { force: true }).catch(() => undefined);
+  expect(onPress).not.toHaveBeenCalled();
+});
+
+test('at the largest text size a medium button is 35px tall and holds its label', async () => {
+  settings('largest');
+  await render(<Button>Approve and start</Button>);
+  const button = find('.a-button').getBoundingClientRect();
+  const label = find('.a-button-label').getBoundingClientRect();
+  expect(button.height).toBe(35);
+  expect(label.top).toBeGreaterThanOrEqual(button.top);
+  expect(label.bottom).toBeLessThanOrEqual(button.bottom);
+  expect(label.left).toBeGreaterThanOrEqual(button.left);
+  expect(label.right).toBeLessThanOrEqual(button.right);
+});
+
+test('at the smaller text size a small button is 22.5px tall and its hit area still reaches 24px', async () => {
+  settings('smaller');
+  await render(<Button size="sm">Later</Button>);
+  const el = find('.a-button');
+  expect(el.getBoundingClientRect().height).toBe(22.5);
+  const hit = getComputedStyle(el, '::after');
+  expect(hit.top).toBe('-0.75px');
+  expect(el.getBoundingClientRect().height - 2 * Number.parseFloat(hit.top)).toBe(24);
+});
+
+test('on a compact screen a small button is 32px tall and its hit area is 44px', async () => {
+  await page.viewport(390, 844);
+  await render(<Button size="sm">Later</Button>);
+  const el = find('.a-button');
+  expect(el.getBoundingClientRect().height).toBe(32);
+  const hit = getComputedStyle(el, '::after');
+  expect(hit.top).toBe('-6px');
+  expect(el.getBoundingClientRect().height - 2 * Number.parseFloat(hit.top)).toBe(44);
+});
+
+test('a long unbroken label is cut with an ellipsis inside the parent width', async () => {
+  await render(
+    <div style={{ inlineSize: '240px' }}>
+      <Button>{'A'.repeat(120)}</Button>
+    </div>,
+  );
+  expect(find('.a-button').getBoundingClientRect().width).toBeLessThanOrEqual(240);
+  const label = getComputedStyle(find('.a-button-label'));
+  expect(label.textOverflow).toBe('ellipsis');
+  expect(label.whiteSpace).toBe('nowrap');
+});
+
+test('in right-to-left text the icon sits right of the label', async () => {
+  await render(
+    <div dir="rtl">
+      <Button icon="check">Approve</Button>
+    </div>,
+  );
+  const icon = find('.a-button svg').getBoundingClientRect();
+  const label = find('.a-button-label').getBoundingClientRect();
+  expect(icon.left).toBeGreaterThanOrEqual(label.right);
+});
+
+test.each(buttonOptions.variant)('forced colors give a %s button a visible outline', async (variant) => {
+  await emulateMedia({ 'forced-colors': 'active' });
+  await render(<Button variant={variant}>Approve</Button>);
+  expect(getComputedStyle(find('.a-button')).outlineStyle).toBe('solid');
+});
+
+test('every combination passes axe', async () => {
+  const view = await render(
+    <div>
+      {combinations(buttonOptions).map(({ variant, size, tone }) => (
+        <Button key={`${variant}-${size}-${tone}`} variant={variant} size={size} tone={tone}>
+          Approve and start
+        </Button>
+      ))}
+    </div>,
+  );
+  await expectNoAxeViolations(view.container);
+});
+
+test('the icon-only form passes axe', async () => {
+  const view = await render(<Button icon="plus" label="New task" />);
+  await expectNoAxeViolations(view.container);
+});
