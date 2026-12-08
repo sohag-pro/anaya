@@ -1,0 +1,44 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project state
+
+Anaya is a self-hosted command center for one person. This repository rewrites the first version, a Laravel PHP app with a Livewire interface, on Laravel Rust with an Inertia single-page front end in React and TypeScript.
+
+The rewrite is at the design stage. There is no application code, so there are no build, lint or test commands yet. The repository holds the design system doc, an agent skill, HTML mockups, the logo and README screenshots.
+
+Don't scaffold the app or `packages/ui` until the owner has reviewed the "My calls" list in `docs/design/design-system.md` §15.2. After that, follow the build order in §14, which starts with the design system package.
+
+## Where things are
+
+- `docs/design/design-system.md`: the source of truth for every UI rule (draft). Token tiers §6.1, worked example §6.2, component catalog §7, module registry §8.2, quality gates §11, review checklist §12.6, build order §14, decisions §15.
+- `.claude/skills/anaya-design/SKILL.md`: the project skill for any UI task, mockups included. Use it; it points back to the design doc.
+- `docs/design/logo/`: logo files and their guidelines in `README.md`. Use the files and never redraw the logo.
+- `docs/design/mockups/round-1/`: the first three interface directions as static HTML. Option B, Liquid Glass, was chosen. These are reference pictures: never copy their CSS into the app.
+- `docs/images/`: README screenshots, captured from `option-b-glass.html` with headless Chrome.
+- `docs/audit/`: a private audit of the PHP app, ignored by git. Never commit it or copy its personal details into tracked files.
+
+## Planned architecture
+
+This comes from the design doc and is still a draft. Items marked "(my call)" there may change after the owner's review.
+
+- `packages/ui` (`@anaya/ui`) is a workspace package that holds every design token and component. Pages and patterns only compose components: no CSS, `className` or `style` in them.
+- Tokens come in tiers: ref (raw values), then system (meaning), then component, then private `--_` slots inside a component's stylesheet. Colors, shadows and gradients live only in `tokens/ref.css`, `tokens/system.css` and `tokens/themes/`. Every value changes in one place: primary button radius, for example, is `--button-primary-radius` in `packages/ui/src/tokens/components/button.css`.
+- React Aria Components is the behavior layer. `@anaya/ui` never imports Inertia; the app connects React Aria's `RouterProvider` to Inertia's router once, at the root.
+- One module registry, `resources/js/domain/modules.ts`, holds each module's UI name, icon, hue, sidebar group, route, badge source and enabled flag. The sidebar, tab bar, command palette and Settings all read it.
+- State colors come from `resources/js/domain/tones.ts`. Currency, dates, durations and percentages go through `resources/js/lib/format.ts`.
+- Domain compositions such as `NeedsYouCard` live in `resources/js/patterns/` and use only `@anaya/ui` components.
+- The Laravel Rust starter ships Tailwind. The design doc removes it (§4.2).
+
+## Laravel Rust
+
+Laravel Rust is in beta (0.2.0 in December 2026) and changes fast, and its Inertia adapter is in alpha. Check the current docs before relying on an API: https://laravel.com/rust/docs, with each page also available as Markdown at `https://laravel.com/rust/docs/0.x/<slug>.md`. The CLI is `laravel` and replaces artisan; `laravel new <name> --rust` creates an app.
+
+## Rules
+
+- Always make small commits: one logical change per commit, in Conventional Commits style (`docs: ...`, `fix(mockups): ...`).
+- The interface uses plain module names, never the PHP app's code names. The mapping is in design doc §5.12.
+- Anaya is open source. Keep personal hosts, names, emails and real data out of the repository; mockups and screenshots use fictional data.
+- Borrow Apple's style only. Never ship Apple fonts, SF Symbols, logos or other Apple assets.
+- Docs use plain sentences and sentence-case headings, with no em dashes.
