@@ -90,6 +90,7 @@
 
     &[data-icon-only] {
       inline-size: var(--_height);
+      min-inline-size: var(--_height);
       padding-inline: 0;
     }
 

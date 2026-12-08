@@ -245,3 +245,20 @@ test('the icon-only form passes axe', async () => {
   const view = await render(<Button icon="plus" label="New task" />);
   await expectNoAxeViolations(view.container);
 });
+
+test('an icon-only button stays a circle beside a long truncating sibling in a narrow flex row', async () => {
+  const style = document.createElement('style');
+  style.dataset.test = '';
+  style.textContent =
+    '[data-row] { display: flex; align-items: center; inline-size: 200px; } [data-grow] { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }';
+  document.head.append(style);
+  await render(
+    <div data-row>
+      <span data-grow>{'A long title that has to be cut short to fit the row '.repeat(4)}</span>
+      <Button icon="plus" label="New task" />
+    </div>,
+  );
+  const box = find('.a-button').getBoundingClientRect();
+  expect(box.height).toBe(28);
+  expect(box.width).toBe(box.height);
+});
