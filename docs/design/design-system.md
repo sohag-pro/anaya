@@ -671,7 +671,7 @@ The target catalog for version 1 of `@anaya/ui`. A component is built when a scr
 
 | Component | Purpose | Options |
 |---|---|---|
-| `Button` | Actions (R1) | `variant` (primary, tinted, secondary, plain, glass), `size` (sm, md, lg), `tone` (accent, critical), `icon`; icon-only form is a circle and requires `label` |
+| `Button` | Actions (R1). Tinted buttons are card actions. They sit on glass, never straight on the backdrop | `variant` (primary, tinted, secondary, plain, glass), `size` (sm, md, lg), `tone` (accent, critical), `icon`; icon-only form is a circle and requires `label` |
 | `ToggleButton` | On/off action | same as Button |
 | `Link` | Navigation inside text and "Show all" links (R1). The app wires RAC's `RouterProvider` to Inertia's router once at the root, so `Link` and menu items navigate without a reload while `@anaya/ui` never imports Inertia | `variant` (inline, standalone) |
 | `MenuTrigger` + `Menu` | "More" and context menus (R1 "⋯") | sections, shortcuts, destructive items |

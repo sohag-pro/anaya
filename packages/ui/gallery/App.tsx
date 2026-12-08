@@ -1,4 +1,4 @@
-import { accents, applySettings, Button, Page, Row, Stack, Text, textSizes, type UiSettings } from '@anaya/ui';
+import { accents, applySettings, Button, Card, Page, Row, Stack, Text, textSizes, type UiSettings } from '@anaya/ui';
 import { useEffect, useState } from 'react';
 import { ComponentPage } from './ComponentPage';
 import { entries } from './entries';
@@ -69,7 +69,8 @@ export function App() {
         <Text variant="large-title" as="h1">
           Gallery
         </Text>
-        <Stack gap="sm">
+        {/* The chosen settings show as tinted buttons, and tinted buttons sit on glass, so the controls sit on a card. */}
+        <Card>
           <Row gap="lg" wrap>
             <Choice label="Appearance" values={['system', 'light', 'dark']} current={state.appearance} onChoose={setting('appearance')} />
             <Choice label="Accent" values={accents} current={state.accent} onChoose={setting('accent')} />
@@ -83,22 +84,22 @@ export function App() {
             </Row>
             <Choice label="Size" values={['regular', 'compact'] as const} current={state.frame} onChoose={(frame) => change({ frame })} />
           </Row>
-        </Stack>
-        <nav aria-label="Components">
-          <Row gap="xs" wrap>
-            {entries.map((candidate) => (
-              <Button
-                key={candidate.name}
-                size="sm"
-                variant={candidate.name === state.component ? 'tinted' : 'plain'}
-                aria-pressed={candidate.name === state.component}
-                onPress={() => change({ component: candidate.name })}
-              >
-                {candidate.name}
-              </Button>
-            ))}
-          </Row>
-        </nav>
+          <nav aria-label="Components">
+            <Row gap="xs" wrap>
+              {entries.map((candidate) => (
+                <Button
+                  key={candidate.name}
+                  size="sm"
+                  variant={candidate.name === state.component ? 'tinted' : 'plain'}
+                  aria-pressed={candidate.name === state.component}
+                  onPress={() => change({ component: candidate.name })}
+                >
+                  {candidate.name}
+                </Button>
+              ))}
+            </Row>
+          </nav>
+        </Card>
         {state.frame === 'compact' ? <iframe title="Compact preview" src={frameSource} width={390} height={844} /> : page}
       </Stack>
     </Page>

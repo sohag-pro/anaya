@@ -25,7 +25,7 @@
     --button-primary-fg: var(--accent-on);
     --button-primary-shadow: var(--shadow-solid);
 
-    /* Tinted: card actions such as "Review plan" */
+    /* Tinted: card actions such as "Review plan". They sit on glass, never straight on the backdrop. */
     --button-tinted-radius: var(--button-radius);
     --button-tinted-bg: var(--accent-tint);
     --button-tinted-fg: var(--accent-ink);

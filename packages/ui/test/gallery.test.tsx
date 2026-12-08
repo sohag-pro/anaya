@@ -74,6 +74,36 @@ test.each(['light', 'dark'] as const)('every entry has no axe violations in %s',
   }
 });
 
+const glass = '.a-surface:is([data-material="clear"], [data-material="regular"], [data-material="thick"])';
+
+/** Tinted buttons sit on glass, never straight on the backdrop (§7.2). Returns the names of those that do not. */
+function tintedOffGlass(buttons: Element[]): string[] {
+  return buttons
+    .filter((button) => !button.parentElement?.closest(glass))
+    .map((button) => button.textContent || button.getAttribute('aria-label') || '(no name)');
+}
+
+const tintedButtons = () => [...document.querySelectorAll('.a-button[data-variant="tinted"]')];
+
+test('every tinted button in the entries sits on glass', async () => {
+  let count = 0;
+  for (const entry of entries) {
+    const view = await render(<ComponentPage entry={entry} />);
+    const tinted = tintedButtons();
+    count += tinted.length;
+    expect(tintedOffGlass(tinted), entry.name).toEqual([]);
+    await view.unmount();
+  }
+  expect(count).toBeGreaterThan(0);
+});
+
+test('every tinted button in the gallery chrome sits on glass', async () => {
+  await render(<App />);
+  const chrome = tintedButtons().filter((button) => !button.closest('[data-gallery-render]'));
+  expect(chrome.length).toBeGreaterThan(0);
+  expect(tintedOffGlass(chrome)).toEqual([]);
+});
+
 test('readState(writeState(s)) round-trips a non-default state', () => {
   const state: GalleryState = {
     component: 'Button',
