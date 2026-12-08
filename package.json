@@ -3,10 +3,23 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "workspaces": ["packages/*"],
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "gallery": "npm run dev -w @anaya/ui",
-    "test": "npm test -w @anaya/ui",
-    "typecheck": "npm run typecheck -w @anaya/ui"
+    "test": "npm run test:tools && npm test -w @anaya/ui",
+    "typecheck": "npm run typecheck -w @anaya/ui",
+    "lint:css": "stylelint \"packages/**/*.css\"",
+    "lint:ts": "oxlint packages",
+    "lint": "npm run lint:css && npm run lint:ts",
+    "test:tools": "node --test \"tools/**/*.test.mjs\""
+  },
+  "devDependencies": {
+    "oxlint": "1.97.0",
+    "postcss-value-parser": "4.2.0",
+    "stylelint": "18.2.0",
+    "stylelint-plugin-logical-css": "2.1.1",
+    "stylelint-value-no-unknown-custom-properties": "6.1.1"
   }
 }

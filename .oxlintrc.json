@@ -1,0 +1,29 @@
+{
+  "plugins": ["typescript", "react", "import"],
+  "categories": { "correctness": "error" },
+  "ignorePatterns": ["**/dist/**"],
+  "overrides": [
+    {
+      "files": ["packages/ui/gallery/**/*.{ts,tsx}", "packages/ui/src/**/*.gallery.tsx", "resources/js/**/*.{ts,tsx}", "tools/oxlint/fixtures/**/*.{ts,tsx}"],
+      "rules": {
+        "react/forbid-dom-props": ["error", { "forbid": ["className", "style"] }],
+        "react/forbid-component-props": ["error", { "forbid": ["className", "style"] }],
+        "react/forbid-elements": ["error", { "forbid": [
+          { "element": "button", "message": "Use Button from @anaya/ui." },
+          { "element": "input", "message": "Use a field from @anaya/ui." },
+          { "element": "select", "message": "Use Select from @anaya/ui." },
+          { "element": "textarea", "message": "Use TextArea from @anaya/ui." },
+          { "element": "dialog", "message": "Use Sheet or Alert from @anaya/ui." },
+          { "element": "svg", "message": "Use Icon from @anaya/ui." }
+        ] }],
+        "no-restricted-imports": ["error", {
+          "paths": [{ "name": "react-aria-components", "message": "Only @anaya/ui imports React Aria." }],
+          "patterns": [
+            { "group": ["@anaya/ui/**", "!@anaya/ui/styles.css", "!@anaya/ui/gallery"], "message": "Import components from @anaya/ui." },
+            { "group": ["**/src/**"], "message": "Import @anaya/ui by name, as the app does." }
+          ]
+        }]
+      }
+    }
+  ]
+}
