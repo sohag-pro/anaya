@@ -1,0 +1,387 @@
+import { userEvent } from 'vitest/browser';
+import { emulateMedia } from './css';
+
+export interface PropagationCase {
+  token: `--${string}`;
+  sentinel: string; // '7px', 'rgb(1, 2, 3)', '0 0 0 7px rgb(1, 2, 3)', 'italic 600 21px/1 serif'
+  component: string; // the gallery entry to render
+  select: string; // every match must show the sentinel
+  read: (el: Element) => string; // the computed value under test
+  expected: string;
+  unchanged?: string; // matches must keep the value they had before the sentinel
+  setup?: () => Promise<void>; // viewport, hover and the like
+}
+
+/** Component tokens that have no case, each with the reason. Expected to stay empty. */
+export const notTested: Record<`--${string}`, string> = {};
+
+type Token = `--${string}`;
+
+const style = (property: string) => (el: Element) => getComputedStyle(el).getPropertyValue(property);
+const pseudo = (property: string, which: '::before' | '::after') => (el: Element) =>
+  getComputedStyle(el, which).getPropertyValue(property);
+
+const color = 'rgb(1, 2, 3)';
+const length = '7px';
+const font = 'italic 600 21px/1 serif';
+const shadow = `0 0 0 7px ${color}`;
+const shadowComputed = `${color} 0px 0px 0px 7px`;
+const gradient = `linear-gradient(${color}, ${color})`;
+const forcedOutline = `7px solid ${color}`;
+
+const forcedColors = () => emulateMedia({ 'forced-colors': 'active' });
+
+/** Hovers the first rendered button and waits for React Aria to mark it. */
+const hoverFirstButton = async () => {
+  const button = document.querySelector('[data-gallery-render] .a-button');
+  if (!button) throw new Error('no button to hover');
+  await userEvent.hover(button);
+  await waitForHover(button);
+};
+async function waitForHover(button: Element): Promise<void> {
+  for (let i = 0; i < 50; i++) {
+    if (button.hasAttribute('data-hovered')) return;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  throw new Error('the button never reported hover');
+}
+
+/** Puts a child with the inset radius in every Surface that is not inset, so its computed radius shows --radius-inset. */
+const addInsetProbes = async () => {
+  for (const surface of document.querySelectorAll('[data-gallery-render] .a-surface:not([data-material="inset"])')) {
+    const probe = document.createElement('div');
+    probe.dataset.probe = '';
+    probe.style.borderRadius = 'var(--radius-inset)';
+    surface.append(probe);
+  }
+};
+
+const insetProbe = (el: Element) => getComputedStyle(el.querySelector('[data-probe]')!).borderTopLeftRadius;
+
+const radius = (token: Token, component: string, select: string, unchanged?: string): PropagationCase => ({
+  token,
+  sentinel: length,
+  component,
+  select,
+  read: style('border-top-left-radius'),
+  expected: length,
+  unchanged,
+});
+
+const layout: PropagationCase[] = [
+  { token: '--page-max-inline-size', sentinel: length, component: 'Page', select: '.a-page', read: style('max-inline-size'), expected: length },
+  { token: '--page-padding-inline', sentinel: length, component: 'Page', select: '.a-page', read: style('padding-inline-start'), expected: length },
+  { token: '--page-padding-start', sentinel: length, component: 'Page', select: '.a-page', read: style('padding-block-start'), expected: length },
+  { token: '--page-padding-end', sentinel: length, component: 'Page', select: '.a-page', read: style('padding-block-end'), expected: length },
+  {
+    token: '--stack-gap',
+    sentinel: length,
+    component: 'Stack',
+    select: '.a-stack[data-gap="md"]',
+    read: style('row-gap'),
+    expected: length,
+    unchanged: '.a-stack:not([data-gap="md"])',
+  },
+  {
+    token: '--row-gap',
+    sentinel: length,
+    component: 'Row',
+    select: '.a-row[data-gap="sm"]',
+    read: style('column-gap'),
+    expected: length,
+    unchanged: '.a-row:not([data-gap="sm"])',
+  },
+  { token: '--grid-gap', sentinel: length, component: 'Grid', select: '.a-grid[data-gap="grid"]', read: style('column-gap'), expected: length },
+  ...(['sm', 'md', 'lg'] as const).map(
+    (min): PropagationCase => ({
+      token: `--grid-min-${min}`,
+      // The grid reads the token through its --_min slot. Track counts would also move with the page's own
+      // Grid min="lg", which lays out the gallery cells, so the slot is the stable thing to read.
+      sentinel: '100000px',
+      component: 'Grid',
+      select: `.a-grid[data-min="${min}"]`,
+      read: style('--_min'),
+      expected: '100000px',
+      unchanged: `.a-grid:not([data-min="${min}"])`,
+    }),
+  ),
+  { token: '--columns-gap', sentinel: length, component: 'Columns', select: '.a-columns', read: style('column-gap'), expected: length },
+  { token: '--columns-min', sentinel: length, component: 'Columns', select: '.a-columns-column', read: style('min-inline-size'), expected: `min(100%, ${length})` },
+];
+
+const icon: PropagationCase[] = [
+  ...(['xs', 'sm', 'md', 'lg', 'xl'] as const).map(
+    (size): PropagationCase => ({
+      token: `--icon-size-${size}`,
+      sentinel: length,
+      component: 'Icon',
+      select: `.a-icon[data-size="${size}"]`,
+      read: style('inline-size'),
+      expected: length,
+      unchanged: `.a-icon[data-size]:not([data-size="${size}"])`,
+    }),
+  ),
+  { token: '--icon-stroke-width', sentinel: length, component: 'Icon', select: '.a-icon', read: style('stroke-width'), expected: length },
+  {
+    // Reached through the "All glyphs" extra, whose icons have no size.
+    token: '--icon-context-size',
+    sentinel: length,
+    component: 'Icon',
+    select: '.a-icon:not([data-size])',
+    read: style('inline-size'),
+    expected: length,
+    unchanged: '.a-icon[data-size]',
+  },
+];
+
+const textVariants = [
+  'large-title',
+  'title-1',
+  'title-2',
+  'title-3',
+  'headline',
+  'body',
+  'callout',
+  'subheadline',
+  'footnote',
+  'caption',
+  'caption-2',
+] as const;
+
+const text: PropagationCase[] = textVariants.flatMap((variant): PropagationCase[] => [
+  {
+    token: `--text-${variant}-font`,
+    sentinel: font,
+    component: 'Text',
+    select: `.a-text[data-variant="${variant}"]`,
+    read: style('font-size'),
+    expected: '21px',
+    unchanged: `.a-text:not([data-variant="${variant}"])`,
+  },
+  {
+    token: `--text-${variant}-tracking`,
+    sentinel: length,
+    component: 'Text',
+    select: `.a-text[data-variant="${variant}"]`,
+    read: style('letter-spacing'),
+    expected: length,
+    unchanged: `.a-text:not([data-variant="${variant}"])`,
+  },
+]);
+
+const materials = ['clear', 'regular', 'thick', 'inset', 'solid'] as const;
+
+const surface: PropagationCase[] = [
+  {
+    // Inset Surfaces stand alone here, so they fall back to --surface-radius (ruling R13).
+    token: '--surface-radius',
+    sentinel: length,
+    component: 'Surface',
+    select: '.a-surface',
+    read: style('border-top-left-radius'),
+    expected: length,
+  },
+  {
+    // Measured through a probe, because --radius-inset is a max() the browser leaves unevaluated.
+    token: '--surface-nest-inset',
+    // radius-card is 22px at the test viewport, so 22 - 10 leaves 12.
+    sentinel: '10px',
+    component: 'Surface',
+    select: '.a-surface:not([data-material="inset"])',
+    read: insetProbe,
+    expected: '12px',
+    setup: addInsetProbes,
+  },
+  {
+    token: '--surface-rim',
+    sentinel: gradient,
+    component: 'Surface',
+    select: '.a-surface:not([data-material="inset"])',
+    read: pseudo('background-image', '::before'),
+    expected: gradient,
+  },
+  {
+    token: '--surface-rim-mask',
+    sentinel: gradient,
+    component: 'Surface',
+    select: '.a-surface:not([data-material="inset"])',
+    read: pseudo('mask-image', '::before'),
+    expected: gradient,
+  },
+  {
+    token: '--surface-rim-width',
+    sentinel: length,
+    component: 'Surface',
+    select: '.a-surface:not([data-material="inset"])',
+    read: pseudo('padding-top', '::before'),
+    expected: length,
+  },
+  {
+    token: '--surface-forced-outline',
+    sentinel: forcedOutline,
+    component: 'Surface',
+    select: '.a-surface',
+    read: style('outline-width'),
+    expected: length,
+    setup: forcedColors,
+  },
+  ...materials.flatMap((material): PropagationCase[] => {
+    const own = `.a-surface[data-material="${material}"]`;
+    const others = `.a-surface:not([data-material="${material}"])`;
+    return [
+      { token: `--surface-${material}-bg`, sentinel: color, component: 'Surface', select: own, read: style('background-color'), expected: color, unchanged: others },
+      { token: `--surface-${material}-filter`, sentinel: 'blur(7px)', component: 'Surface', select: own, read: style('backdrop-filter'), expected: 'blur(7px)', unchanged: others },
+      { token: `--surface-${material}-shadow`, sentinel: shadow, component: 'Surface', select: own, read: style('box-shadow'), expected: shadowComputed, unchanged: others },
+    ];
+  }),
+];
+
+const accent = '[data-tone="accent"]';
+const critical = '[data-tone="critical"]';
+const variantOf = (variant: string, tone = '') => `.a-button[data-variant="${variant}"]${tone}`;
+const other = (variant: string) => `.a-button:not([data-variant="${variant}"])`;
+
+const button: PropagationCase[] = [
+  radius('--button-radius', 'Button', '.a-button'),
+  radius('--radius-control', 'Button', '.a-button'),
+  radius('--button-primary-radius', 'Button', variantOf('primary'), other('primary')),
+  radius('--button-tinted-radius', 'Button', variantOf('tinted'), other('tinted')),
+  radius('--button-secondary-radius', 'Button', variantOf('secondary'), other('secondary')),
+  radius('--button-plain-radius', 'Button', variantOf('plain'), other('plain')),
+  radius('--button-glass-radius', 'Button', variantOf('glass'), other('glass')),
+  ...(['sm', 'md', 'lg'] as const).flatMap((size): PropagationCase[] => {
+    const own = `.a-button[data-size="${size}"]`;
+    const others = `.a-button:not([data-size="${size}"])`;
+    return [
+      { token: `--button-height-${size}`, sentinel: '41px', component: 'Button', select: own, read: style('block-size'), expected: '41px', unchanged: others },
+      {
+        token: `--button-padding-inline-${size}`,
+        sentinel: length,
+        component: 'Button',
+        select: `${own}:not([data-icon-only])`,
+        read: style('padding-inline-start'),
+        expected: length,
+        unchanged: `.a-button:not([data-icon-only]):not([data-size="${size}"])`,
+      },
+      {
+        token: `--button-hit-inset-${size}`,
+        sentinel: length,
+        component: 'Button',
+        select: own,
+        read: pseudo('top', '::after'),
+        expected: length,
+        unchanged: others,
+      },
+    ];
+  }),
+  { token: '--button-gap', sentinel: length, component: 'Button', select: '.a-button', read: style('column-gap'), expected: length },
+  { token: '--button-font', sentinel: font, component: 'Button', select: '.a-button', read: style('font-size'), expected: '21px' },
+  { token: '--button-tracking', sentinel: length, component: 'Button', select: '.a-button', read: style('letter-spacing'), expected: length },
+  { token: '--button-icon-size', sentinel: length, component: 'Button', select: '.a-button .a-icon', read: style('inline-size'), expected: length },
+  {
+    token: '--button-hover-layer',
+    sentinel: gradient,
+    component: 'Button',
+    select: '.a-button[data-hovered]',
+    read: style('background-image'),
+    expected: gradient,
+    unchanged: '.a-button:not([data-hovered])',
+    setup: hoverFirstButton,
+  },
+  {
+    token: '--button-disabled-opacity',
+    sentinel: '0.7',
+    component: 'Button',
+    select: '.a-button[data-disabled]',
+    read: style('opacity'),
+    expected: '0.7',
+    unchanged: '.a-button:not([data-disabled])',
+  },
+  {
+    token: '--button-forced-outline',
+    sentinel: forcedOutline,
+    component: 'Button',
+    select: '.a-button',
+    read: style('outline-width'),
+    expected: length,
+    setup: forcedColors,
+  },
+  // Primary
+  {
+    token: '--button-primary-bg',
+    sentinel: color,
+    component: 'Button',
+    select: variantOf('primary', accent),
+    read: style('background-color'),
+    expected: color,
+    unchanged: variantOf('primary', critical),
+  },
+  { token: '--button-primary-fg', sentinel: color, component: 'Button', select: variantOf('primary', accent), read: style('color'), expected: color, unchanged: variantOf('primary', critical) },
+  { token: '--button-primary-shadow', sentinel: shadow, component: 'Button', select: variantOf('primary', accent), read: style('box-shadow'), expected: shadowComputed, unchanged: variantOf('primary', critical) },
+  { token: '--accent-solid', sentinel: color, component: 'Button', select: variantOf('primary', accent), read: style('background-color'), expected: color, unchanged: critical },
+  // Tinted
+  { token: '--button-tinted-bg', sentinel: color, component: 'Button', select: variantOf('tinted', accent), read: style('background-color'), expected: color, unchanged: variantOf('tinted', critical) },
+  { token: '--button-tinted-fg', sentinel: color, component: 'Button', select: variantOf('tinted', accent), read: style('color'), expected: color, unchanged: variantOf('tinted', critical) },
+  {
+    token: '--accent-ink',
+    sentinel: color,
+    component: 'Button',
+    select: `${variantOf('tinted', accent)}, ${variantOf('plain', accent)}`,
+    read: style('color'),
+    expected: color,
+  },
+  // Secondary
+  { token: '--button-secondary-bg', sentinel: color, component: 'Button', select: variantOf('secondary'), read: style('background-color'), expected: color, unchanged: other('secondary') },
+  { token: '--button-secondary-fg', sentinel: color, component: 'Button', select: variantOf('secondary', accent), read: style('color'), expected: color, unchanged: variantOf('secondary', critical) },
+  { token: '--button-secondary-shadow', sentinel: shadow, component: 'Button', select: variantOf('secondary'), read: style('box-shadow'), expected: shadowComputed, unchanged: other('secondary') },
+  // Plain
+  { token: '--button-plain-bg', sentinel: color, component: 'Button', select: variantOf('plain'), read: style('background-color'), expected: color, unchanged: other('plain') },
+  { token: '--button-plain-fg', sentinel: color, component: 'Button', select: variantOf('plain', accent), read: style('color'), expected: color, unchanged: variantOf('plain', critical) },
+  // Glass
+  { token: '--button-glass-fg', sentinel: color, component: 'Button', select: variantOf('glass', accent), read: style('color'), expected: color, unchanged: variantOf('glass', critical) },
+  // Critical tone
+  { token: '--button-critical-primary-bg', sentinel: color, component: 'Button', select: variantOf('primary', critical), read: style('background-color'), expected: color, unchanged: variantOf('primary', accent) },
+  { token: '--button-critical-primary-fg', sentinel: color, component: 'Button', select: variantOf('primary', critical), read: style('color'), expected: color, unchanged: variantOf('primary', accent) },
+  { token: '--button-critical-primary-shadow', sentinel: shadow, component: 'Button', select: variantOf('primary', critical), read: style('box-shadow'), expected: shadowComputed, unchanged: variantOf('primary', accent) },
+  { token: '--button-critical-tinted-bg', sentinel: color, component: 'Button', select: variantOf('tinted', critical), read: style('background-color'), expected: color, unchanged: variantOf('tinted', accent) },
+  { token: '--button-critical-tinted-fg', sentinel: color, component: 'Button', select: variantOf('tinted', critical), read: style('color'), expected: color, unchanged: variantOf('tinted', accent) },
+  {
+    token: '--button-critical-fg',
+    sentinel: color,
+    component: 'Button',
+    select: [`secondary`, 'plain', 'glass'].map((v) => variantOf(v, critical)).join(', '),
+    read: style('color'),
+    expected: color,
+    unchanged: [`secondary`, 'plain', 'glass'].map((v) => variantOf(v, accent)).join(', '),
+  },
+];
+
+const card: PropagationCase[] = [
+  radius('--card-radius', 'Card', '.a-card'),
+  { token: '--card-padding', sentinel: length, component: 'Card', select: '.a-card', read: style('padding-top'), expected: length },
+  { token: '--card-gap', sentinel: length, component: 'Card', select: '.a-card', read: style('row-gap'), expected: length },
+  { token: '--card-header-gap', sentinel: length, component: 'Card', select: '.a-card-header', read: style('column-gap'), expected: length },
+  { token: '--card-title-font', sentinel: font, component: 'Card', select: '.a-card-header-title', read: style('font-size'), expected: '21px', unchanged: '.a-card-header-subtitle' },
+  { token: '--card-title-tracking', sentinel: length, component: 'Card', select: '.a-card-header-title', read: style('letter-spacing'), expected: length, unchanged: '.a-card-header-subtitle' },
+  { token: '--card-title-color', sentinel: color, component: 'Card', select: '.a-card-header-title', read: style('color'), expected: color, unchanged: '.a-card-header-subtitle' },
+  { token: '--card-subtitle-font', sentinel: font, component: 'Card', select: '.a-card-header-subtitle', read: style('font-size'), expected: '21px', unchanged: '.a-card-header-title' },
+  { token: '--card-subtitle-tracking', sentinel: length, component: 'Card', select: '.a-card-header-subtitle', read: style('letter-spacing'), expected: length, unchanged: '.a-card-header-title' },
+  { token: '--card-subtitle-color', sentinel: color, component: 'Card', select: '.a-card-header-subtitle', read: style('color'), expected: color, unchanged: '.a-card-header-title' },
+  // System tokens the Card reads
+  { token: '--material-regular', sentinel: color, component: 'Card', select: '.a-card', read: style('background-color'), expected: color },
+];
+
+// System tokens that the spec's required rows name, beside the component rows.
+const system: PropagationCase[] = [
+  {
+    token: '--type-body',
+    sentinel: 'italic 400 21px/1 serif',
+    component: 'Text',
+    select: '.a-text[data-variant="body"]',
+    read: style('font-size'),
+    expected: '21px',
+    unchanged: '.a-text[data-variant="headline"]',
+  },
+];
+
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...system];
