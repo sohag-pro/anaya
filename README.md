@@ -62,7 +62,7 @@ Anaya also reaches you on WhatsApp, so you can answer it from your phone. All of
 
 ## Status and roadmap
 
-The rewrite is at the design stage. There is no application code yet, so there is nothing to install or run.
+The rewrite is at the design stage. There is no application yet, so there is nothing to install or run. The design system package has a component gallery: run `npm install`, then `npm run gallery`.
 
 The first version is a Laravel PHP app with a Livewire interface. This repository moves it to Laravel Rust with an Inertia single-page front end, renames every module in plain words, and gives it a new interface.
 
@@ -70,7 +70,7 @@ The first version is a Laravel PHP app with a Livewire interface. This repositor
 - [x] Interface direction: Liquid Glass, chosen from three mockups
 - [x] Design system, first draft
 - [x] Logo
-- [ ] Design system package: tokens, core components and a component gallery
+- [x] Design system package: tokens, core components and a component gallery
 - [ ] App shell and the Overview screen
 - [ ] A gallery screen for each module
 - [ ] The application on Laravel Rust
@@ -103,6 +103,7 @@ docs/design/mockups/round-1/   first interface directions
 docs/design/logo/              logo files and guidelines
 docs/design/logo/round-1/      first logo directions
 docs/images/                   images for this README
+packages/ui/                   @anaya/ui, the design system package and its gallery
 ```
 
 ## Working with AI agents

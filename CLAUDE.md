@@ -6,7 +6,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Anaya is a self-hosted command center for one person. This repository rewrites the first version, a Laravel PHP app with a Livewire interface, on Laravel Rust with an Inertia single-page front end in React and TypeScript.
 
-The rewrite is at the design stage. There is no application code, so there are no build, lint or test commands yet. The repository holds the design system doc, an agent skill, HTML mockups, the logo and README screenshots.
+The rewrite is at the design stage, and the design system package is built. `packages/ui` (`@anaya/ui`) holds the tokens, the core components and a component gallery, as a standalone npm workspace with no backend. There is no Laravel Rust app yet, so there is nothing to build or run for the product itself. The repository also holds the design system doc, an agent skill, HTML mockups, the logo and README screenshots.
+
+## Commands
+
+Run every command from the repository root.
+
+- `npm install`: installs the workspace dependencies.
+- `npx playwright install chromium`: installs the browser the component tests run in.
+- `npm run gallery`: starts the component gallery in the Vite dev server.
+- `npm test`: runs the tool tests and the `@anaya/ui` tests.
+- `npm run lint`: runs Stylelint on the CSS and Oxlint on the TypeScript.
+- `npm run typecheck`: type-checks `@anaya/ui`.
+- `npm run icons -w @anaya/ui`: rebuilds the icon set.
+- `npm run icons:check`: checks that the icon set is up to date.
+
+CI runs the checks, the tests and `npm run build -w @anaya/ui` on every pull request and every push to `main`.
 
 The owner approved the design doc, including every call in §15.2, on 2026-12-08. Follow the build order in §14: the design system package and its gallery come first (steps 1 to 3) as a standalone npm workspace with no backend. The Laravel Rust app is scaffolded at step 4. Implementation plans live in `docs/superpowers/plans/`.
 
