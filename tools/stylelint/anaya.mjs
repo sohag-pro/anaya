@@ -13,7 +13,7 @@ const LENGTH_UNITS = new Set([
 const TOP_LEVEL_AT_RULES = new Set(['layer', 'import', 'custom-media', 'charset']);
 
 // Builds a plugin. `possible` is the Stylelint option validator for the primary option.
-function ruleOf(name, messages, possible, rule) {
+function ruleOf(name, messages, possible, rule, { primaryOptionArray = false } = {}) {
   const ruleName = `anaya/${name}`;
   const ruleMessages = utils.ruleMessages(ruleName, messages);
   const wrapped = (primary) => (root, result) => {
@@ -22,6 +22,7 @@ function ruleOf(name, messages, possible, rule) {
   };
   wrapped.ruleName = ruleName;
   wrapped.messages = ruleMessages;
+  wrapped.primaryOptionArray = primaryOptionArray;
   return createPlugin(ruleName, wrapped);
 }
 
@@ -64,7 +65,6 @@ const noBareNumbers = ruleOf('no-bare-numbers', { found: (n) => `Unexpected unit
 });
 
 const scaleLiterals = ruleOf('scale-literals', { found: (prop, v) => `Unexpected literal ${v} in ${prop}: use a token from the scale` }, (value) => Array.isArray(value) && value.every((p) => typeof p === 'string'), (root, result, primary, ruleName, messages) => {
-  // Stylelint reads a top-level array as [primary, secondary], so the config wraps the list: [[...]].
   const patterns = primary.map((p) => new RegExp(p));
   root.walkDecls(/^--/, (decl) => {
     if (!patterns.some((re) => re.test(decl.prop))) return;
@@ -76,6 +76,6 @@ const scaleLiterals = ruleOf('scale-literals', { found: (prop, v) => `Unexpected
       utils.report({ message: messages.found(decl.prop, node.value), node: decl, word: node.value, result, ruleName });
     });
   });
-});
+}, { primaryOptionArray: true });
 
 export default [layered, noRefTokens, noBareNumbers, scaleLiterals];
