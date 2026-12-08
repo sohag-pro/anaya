@@ -200,20 +200,20 @@ Starting values. Hues are the Apple system colors used in round 1. Inks and soli
 
 | Hue | Hue light | Hue dark | Ink light | Ink dark | Solid |
 |---|---|---|---|---|---|
-| blue | #007AFF | #0A84FF | #005BC2 | #96C3FE | #006FF3 |
-| green | #34C759 | #30D158 | #006E27 | #50E96F | #018917 |
-| orange | #FF9500 | #FF9F0A | #8D5002 | #FFB767 | #BE5900 |
-| red | #FF3B30 | #FF453A | #C10207 | #FFA99C | #E71916 |
-| purple | #AF52DE | #BF5AF2 | #8F2EBB | #E0ABFF | #A749D5 |
+| blue | #007AFF | #0A84FF | #0056BA | #A4CCFF | #006FF3 |
+| green | #34C759 | #30D158 | #006925 | #59F176 | #018917 |
+| orange | #FF9500 | #FF9F0A | #874C00 | #FFC587 | #BE5900 |
+| red | #FF3B30 | #FF453A | #B90005 | #FFAB9E | #E71916 |
+| purple | #AF52DE | #BF5AF2 | #8A28B6 | #E3B4FF | #A749D5 |
 | teal | #30B0C7 | #40C8E0 | #026879 | #5DE0F8 | #008298 |
 | indigo | #5856D6 | #5E5CE6 | #504CCC | #A9B2FF | #5856D6 |
-| yellow | #FFCC00 | #FFD60A | #755C01 | #FFD60A | hue, black label |
-| pink | #FF2D55 | #FF375F | #BF0036 | #FFA8AD | #E90044 |
+| yellow | #FFCC00 | #FFD60A | #6F5700 | #FFD82C | hue, black label |
+| pink | #FF2D55 | #FF375F | #B60033 | #FFA8AD | #E90044 |
 | mint | #00C7BE | #63E6E2 | #016A65 | #68EBE7 | #03847D |
 | brown | #A2845E | #AC8E68 | #765934 | #DBBC93 | #8D704A |
-| gray | #8E8E93 | #8E8E93 | #5E5E63 | #C1C1C6 | #757579 |
+| gray | #8E8E93 | #8E8E93 | #5A5A5F | #CBCBD0 | #757579 |
 
-The contrast test checks every material, the inset material, the selected row and the bare backdrop. It also models the glass's backdrop saturation, applying `saturate(175%)` to each backdrop color in gamma sRGB and in linear light before compositing; the values above pass it.
+The contrast test checks every material, the inset material, the selected row and the bare backdrop, and each button label under the hover wash. It also models the glass's backdrop saturation, applying `saturate(175%)` to each backdrop color in gamma sRGB and in linear light before compositing; the values above pass it.
 
 **Accent.** One set of five tokens: `--accent` (hue), `--accent-ink`, `--accent-solid`, `--accent-on` (label color on the solid: `--ref-white`, or `--ref-black` for Yellow), `--accent-tint`. The default accent, blue, is defined in `tokens/system.css`; the other choices are `data-accent` blocks in `tokens/themes/accent.css`. Settings offers Blue, Purple, Pink, Red, Orange, Yellow, Green and Graphite (gray), each of which points the five tokens at that hue's forms.
 

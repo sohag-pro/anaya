@@ -98,6 +98,26 @@ function tinted(tint: Rgba, bases: Surface[], label: string): Surface[] {
   return bases.map((b) => ({ name: `${label} over ${b.name}`, color: composite(tint, b.color) }));
 }
 
+/**
+ * The color a hovered button paints over its background, read from --button-hover-layer. Buttons paint no
+ * pressed layer, because pressing only scales them, and a pointer press is also a hover.
+ */
+function readWash(): Rgba {
+  const image = resolve('var(--button-hover-layer)', 'background-image');
+  const stops = [...image.matchAll(/rgba?\([^)]*\)|color\([^)]*\)/g)].map((match) => match[0]);
+  if (stops.length === 0 || stops.some((stop) => stop !== stops[0])) {
+    throw new Error(`--button-hover-layer must paint one flat color, got "${image}"`);
+  }
+  const wash = parseColor(stops[0]!);
+  if (wash.a === 0) throw new Error('--button-hover-layer paints a fully transparent color');
+  return wash;
+}
+
+/** The hover wash composited over each surface, as a new surface list. */
+function washed(wash: Rgba, surfaces: Surface[]): Surface[] {
+  return surfaces.map((s) => ({ name: `hovered ${s.name}`, color: composite(wash, s.color) }));
+}
+
 const base: UiSettings = {
   appearance: 'light',
   accent: 'blue',
@@ -175,6 +195,41 @@ describe('contrast gate', () => {
         );
 
         check(failures, prefix, '--field-border', read('--field-border'), materials, 3);
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
+  // Each button label over the hover wash. Buttons sit on the backdrop, on glass and on inset fills; the selected
+  // row is a list state with its own hover fill, so it is no base here. The secondary and glass backgrounds are the
+  // inset and clear surfaces. Tinted buttons sit on glass, never on the backdrop (ruling R18).
+  test('button labels pass on every surface when hovered', () => {
+    const failures: string[] = [];
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const [mode, flags] of Object.entries(modes)) {
+        const prefix = `${appearance} ${mode} hovered`;
+        applySettings({ ...base, appearance, ...flags });
+        const wash = readWash();
+        const s = buildSurfaces(mode === 'default' ? readSaturation() : null);
+        const glass = [...s.clear, ...s.regular, ...s.thick, ...s.inset];
+        const bases = [...s.backdrop, ...glass];
+        const solid = (token: string): Surface[] => [{ name: token, color: readOpaque(token) }];
+
+        // Secondary and glass labels, and the critical label on secondary, plain and glass buttons
+        check(failures, prefix, '--text-primary', read('--text-primary'), washed(wash, bases), 4.5);
+        const critical = read('--tone-critical-ink');
+        check(failures, prefix, '--tone-critical-ink', critical, washed(wash, bases), 4.5);
+        check(failures, prefix, '--tone-critical-ink (tint)', critical, washed(wash, tinted(read('--tone-critical-tint'), glass, 'tint')), 4.5);
+        check(failures, prefix, '--text-on-solid (critical)', read('--text-on-solid'), washed(wash, solid('--tone-critical-solid')), 4.5);
+
+        for (const accent of accents) {
+          applySettings({ ...base, appearance, accent, ...flags });
+          const accentPrefix = `${prefix} accent ${accent}`;
+          const ink = read('--accent-ink');
+          check(failures, accentPrefix, '--accent-ink', ink, washed(wash, bases), 4.5);
+          check(failures, accentPrefix, '--accent-ink (tint)', ink, washed(wash, tinted(read('--accent-tint'), glass, 'tint')), 4.5);
+          check(failures, accentPrefix, '--accent-on', read('--accent-on'), washed(wash, solid('--accent-solid')), 4.5);
+        }
       }
     }
     expect(failures).toEqual([]);
