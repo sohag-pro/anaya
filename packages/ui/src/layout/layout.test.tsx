@@ -3,7 +3,7 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { expectNoAxeViolations } from '../../test/a11y';
 import { resolve } from '../../test/css';
-import { Columns, Grid, Page, Row, Stack } from '../index';
+import { Card, CardHeader, Columns, Grid, Page, Row, Stack } from '../index';
 
 const items = ['One', 'Two', 'Three', 'Four'].map((text) => <span key={text}>{text}</span>);
 
@@ -96,11 +96,17 @@ test('base styles set body type, color, root size, backdrop and the focus ring',
 
 test('layout does not scroll sideways at 320px (WCAG 1.4.10)', async () => {
   await page.viewport(320, 640);
+  // The lg minimum, 20rem, is wider than the 288px content box, so only the grid's min(100%, …) guard keeps it in.
   await render(
     <Page>
       <Stack>
         <Columns>{items.slice(0, 2)}</Columns>
-        <Grid>{items}</Grid>
+        <Grid min="lg">
+          <Card>
+            <CardHeader title={'Donaudampfschifffahrtsgesellschaft'.repeat(4)} />
+          </Card>
+          {items}
+        </Grid>
       </Stack>
     </Page>,
   );
