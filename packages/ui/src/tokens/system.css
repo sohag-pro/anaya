@@ -109,7 +109,7 @@
     --separator: light-dark(rgb(60 60 67 / 0.14), rgb(255 255 255 / 0.09));
     --hairline: light-dark(rgb(0 0 0 / 0.07), rgb(0 0 0 / 0.4));
     --field-border: #858589;
-    --selection-fill: light-dark(rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.15));
+    --selection-fill: light-dark(rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.1));
     --hover-fill: light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.07));
     --hover-layer: linear-gradient(var(--fill-quaternary) 0 0);
 
