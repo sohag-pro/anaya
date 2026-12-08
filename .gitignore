@@ -25,6 +25,7 @@ dist/
 /coverage/
 /playwright-report/
 /test-results/
+.vitest/
 
 # Visual regression output
 __screenshots__/
