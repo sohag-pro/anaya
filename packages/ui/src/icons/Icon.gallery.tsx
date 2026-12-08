@@ -16,7 +16,7 @@ export default [
           <Row gap="lg" wrap>
             {iconNames.map((name) => (
               <Stack key={name} gap="2xs" align="center">
-                <Icon name={name} size="lg" />
+                <Icon name={name} />
                 <span>{name}</span>
               </Stack>
             ))}
