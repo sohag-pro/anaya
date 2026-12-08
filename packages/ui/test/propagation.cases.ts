@@ -95,13 +95,14 @@ const layout: PropagationCase[] = [
   ...(['sm', 'md', 'lg'] as const).map(
     (min): PropagationCase => ({
       token: `--grid-min-${min}`,
-      // The grid reads the token through its --_min slot. Track counts would also move with the page's own
-      // Grid min="lg", which lays out the gallery cells, so the slot is the stable thing to read.
-      sentinel: '100000px',
+      // 25% leaves exactly 3 tracks in any grid whose minimum it sets. The page's own Grid min="lg" lays out
+      // the gallery cells, so the lg case's unchanged set holds only because that chrome already has 3 columns
+      // at the 1280px test viewport.
+      sentinel: '25%',
       component: 'Grid',
       select: `.a-grid[data-min="${min}"]`,
-      read: style('--_min'),
-      expected: '100000px',
+      read: (el) => String(getComputedStyle(el).gridTemplateColumns.split(' ').length),
+      expected: '3',
       unchanged: `.a-grid:not([data-min="${min}"])`,
     }),
   ),
