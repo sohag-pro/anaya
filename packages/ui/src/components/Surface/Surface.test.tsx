@@ -88,6 +88,32 @@ test('a child reads the inset radius, 22px inside a standalone surface', async (
   expect(getComputedStyle(find('.a-test-probe')).borderTopLeftRadius).toBe('22px');
 });
 
+test('an inset surface inside a container takes the container inset radius', async () => {
+  const style = document.createElement('style');
+  style.dataset.test = '';
+  style.textContent = '@layer components { .a-test-card { --nest-inset: 14px; } }';
+  document.head.append(style);
+  await render(
+    <div className="a-surface a-test-card" data-material="regular">
+      <Surface material="inset">
+        <div className="a-test-probe" style={{ borderRadius: 'var(--radius-inset)' }}>
+          Probe
+        </div>
+      </Surface>
+      <Surface material="regular">Regular</Surface>
+    </div>,
+  );
+  const tile = find('.a-test-card > [data-material="inset"]');
+  expect(getComputedStyle(tile).borderTopLeftRadius).toBe('8px');
+  expect(getComputedStyle(find('.a-test-probe')).borderTopLeftRadius).toBe('8px');
+  expect(getComputedStyle(find('.a-test-card > [data-material="regular"]')).borderTopLeftRadius).toBe('22px');
+});
+
+test('a standalone inset surface keeps the surface radius', async () => {
+  await render(<Surface material="inset">Content</Surface>);
+  expect(getComputedStyle(find('.a-surface')).borderTopLeftRadius).toBe('22px');
+});
+
 test('a container class on the same element does not override the material', async () => {
   const style = document.createElement('style');
   style.dataset.test = '';
