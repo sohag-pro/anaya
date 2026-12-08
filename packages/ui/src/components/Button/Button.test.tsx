@@ -179,24 +179,59 @@ test('at the largest text size a medium button is 35px tall and holds its label'
   expect(label.right).toBeLessThanOrEqual(button.right);
 });
 
+/**
+ * Whether a pointer `distance` px out from the middle of each edge lands on `el`. Chromium hit-tests a point as
+ * the 1px square below and right of it, so above and left of a box a point lands up to 1px early. The misses
+ * below are checked 1.25px past the hit area for that reason.
+ */
+function hitsBeyond(el: HTMLElement, distance: number): Record<'top' | 'bottom' | 'left' | 'right', boolean> {
+  const box = el.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const lands = (px: number, py: number) => document.elementFromPoint(px, py) === el;
+  return {
+    top: lands(x, box.top - distance),
+    bottom: lands(x, box.bottom + distance),
+    left: lands(box.left - distance, y),
+    right: lands(box.right + distance, y),
+  };
+}
+
+const everyEdge = { top: true, bottom: true, left: true, right: true };
+const noEdge = { top: false, bottom: false, left: false, right: false };
+
 test('at the smaller text size a small button is 22.5px tall and its hit area still reaches 24px', async () => {
   settings('smaller');
-  await render(<Button size="sm">Later</Button>);
+  await render(
+    <div style={{ padding: '16px' }}>
+      <Button size="sm">Later</Button>
+    </div>,
+  );
   const el = find('.a-button');
   expect(el.getBoundingClientRect().height).toBe(22.5);
   const hit = getComputedStyle(el, '::after');
   expect(hit.top).toBe('-0.75px');
   expect(el.getBoundingClientRect().height - 2 * Number.parseFloat(hit.top)).toBe(24);
+  // The hit area reaches 0.75px past each edge.
+  expect(hitsBeyond(el, 0.5)).toEqual(everyEdge);
+  expect(hitsBeyond(el, 2)).toEqual(noEdge);
 });
 
 test('on a compact screen a small button is 32px tall and its hit area is 44px', async () => {
   await page.viewport(390, 844);
-  await render(<Button size="sm">Later</Button>);
+  await render(
+    <div style={{ padding: '16px' }}>
+      <Button size="sm">Later</Button>
+    </div>,
+  );
   const el = find('.a-button');
   expect(el.getBoundingClientRect().height).toBe(32);
   const hit = getComputedStyle(el, '::after');
   expect(hit.top).toBe('-6px');
   expect(el.getBoundingClientRect().height - 2 * Number.parseFloat(hit.top)).toBe(44);
+  // The hit area reaches 6px past each edge.
+  expect(hitsBeyond(el, 5.5)).toEqual(everyEdge);
+  expect(hitsBeyond(el, 7.25)).toEqual(noEdge);
 });
 
 test('a long unbroken label is cut with an ellipsis inside the parent width', async () => {
