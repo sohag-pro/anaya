@@ -40,5 +40,6 @@
 
   .a-card-header-actions {
     flex: none;
+    max-inline-size: var(--card-header-actions-max);
   }
 }

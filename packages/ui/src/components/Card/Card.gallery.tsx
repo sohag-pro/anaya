@@ -36,6 +36,18 @@ export default [
           </Card>
         ),
       },
+      {
+        label: 'Long action',
+        render: () => (
+          <Card>
+            <CardHeader
+              title="Weekly review"
+              subtitle="12 tasks are open"
+              actions={<Button>Approve and start the weekly review of every open task</Button>}
+            />
+          </Card>
+        ),
+      },
     ],
   }),
 ];

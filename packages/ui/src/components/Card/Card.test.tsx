@@ -133,6 +133,22 @@ test('a long unbroken title does not widen the card', async () => {
   expect(card.getBoundingClientRect().width).toBe(320);
 });
 
+test('a long action label is cut with an ellipsis and the title keeps its column', async () => {
+  await render(
+    <div style={{ inlineSize: '320px' }}>
+      <Card>
+        <CardHeader title="Needs you" actions={<Button>Approve and start the weekly review of every open task</Button>} />
+      </Card>
+    </div>,
+  );
+  const card = find('.a-card');
+  expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+  expect(find('.a-card-header-title').getBoundingClientRect().width).toBeGreaterThan(0);
+  const label = find('.a-button-label');
+  expect(getComputedStyle(label).textOverflow).toBe('ellipsis');
+  expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+});
+
 test('in right-to-left text the actions sit left of the heading', async () => {
   await render(
     <div dir="rtl">
