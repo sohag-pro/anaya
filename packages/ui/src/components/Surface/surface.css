@@ -6,13 +6,16 @@
     --nest-inset: var(--surface-nest-inset);
   }
 
-  /* A tile or list inside a card is concentric with it, so inset inherits the
-     container's inset radius and uses it as its own corner radius. */
-  .a-surface[data-material="inset"] {
+  /* A tile or list inside a card is concentric with it, so an inset surface
+     inside another surface inherits the container's inset radius and uses it as
+     its own corner radius. A standalone inset surface computes its inset radius
+     like any other surface. The extra specificity only meets the --radius-inset
+     rule below, never the material blocks. */
+  .a-surface .a-surface[data-material="inset"] {
     --radius-inset: inherit;
   }
 
-  :where(.a-surface[data-material="inset"]) {
+  :where(.a-surface .a-surface[data-material="inset"]) {
     border-radius: var(--radius-inset, var(--surface-radius));
   }
 

@@ -114,6 +114,17 @@ test('a standalone inset surface keeps the surface radius', async () => {
   expect(getComputedStyle(find('.a-surface')).borderTopLeftRadius).toBe('22px');
 });
 
+test('a child of a standalone inset surface reads the inset radius as the surface radius', async () => {
+  await render(
+    <Surface material="inset">
+      <div className="a-test-probe" style={{ borderRadius: 'var(--radius-inset)' }}>
+        Probe
+      </div>
+    </Surface>,
+  );
+  expect(getComputedStyle(find('.a-test-probe')).borderTopLeftRadius).toBe('22px');
+});
+
 test('a container class on the same element does not override the material', async () => {
   const style = document.createElement('style');
   style.dataset.test = '';
