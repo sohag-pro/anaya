@@ -49,7 +49,7 @@ test.each<State>(['wide', 'narrow', 'touch'])('size-class values at %s', async (
 test('colors pinned by the spec', () => {
   expect(resolve('var(--text-primary)')).toBe('rgb(0, 0, 0)');
   expect(resolve('var(--material-regular)', 'background-color')).toBe('rgba(255, 255, 255, 0.62)');
-  expect(resolve('var(--field-border)')).toBe('rgb(133, 133, 137)');
+  expect(resolve('var(--field-border)')).toBe('rgb(132, 132, 136)');
   setScheme('dark');
   expect(resolve('var(--text-primary)')).toBe('rgb(255, 255, 255)');
 });

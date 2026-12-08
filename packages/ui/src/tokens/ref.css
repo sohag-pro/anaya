@@ -9,17 +9,17 @@
     --ref-blue-light: #007AFF;
     --ref-blue-dark: #0A84FF;
     --ref-blue-ink-light: #005BC2;
-    --ref-blue-ink-dark: #94C2FF;
+    --ref-blue-ink-dark: #96C3FE;
     --ref-blue-solid: #006FF3;
     --ref-green-light: #34C759;
     --ref-green-dark: #30D158;
     --ref-green-ink-light: #006E27;
-    --ref-green-ink-dark: #4AE46A;
+    --ref-green-ink-dark: #50E96F;
     --ref-green-solid: #018917;
     --ref-orange-light: #FF9500;
     --ref-orange-dark: #FF9F0A;
     --ref-orange-ink-light: #8D5002;
-    --ref-orange-ink-dark: #FFB35D;
+    --ref-orange-ink-dark: #FFB767;
     --ref-orange-solid: #BE5900;
     --ref-red-light: #FF3B30;
     --ref-red-dark: #FF453A;
@@ -34,12 +34,12 @@
     --ref-teal-light: #30B0C7;
     --ref-teal-dark: #40C8E0;
     --ref-teal-ink-light: #026879;
-    --ref-teal-ink-dark: #58DBF3;
+    --ref-teal-ink-dark: #5DE0F8;
     --ref-teal-solid: #008298;
     --ref-indigo-light: #5856D6;
     --ref-indigo-dark: #5E5CE6;
     --ref-indigo-ink-light: #504CCC;
-    --ref-indigo-ink-dark: #A4ADFF;
+    --ref-indigo-ink-dark: #A9B2FF;
     --ref-indigo-solid: #5856D6;
     --ref-yellow-light: #FFCC00;
     --ref-yellow-dark: #FFD60A;
@@ -53,17 +53,17 @@
     --ref-mint-light: #00C7BE;
     --ref-mint-dark: #63E6E2;
     --ref-mint-ink-light: #016A65;
-    --ref-mint-ink-dark: #63E6E2;
+    --ref-mint-ink-dark: #68EBE7;
     --ref-mint-solid: #03847D;
     --ref-brown-light: #A2845E;
     --ref-brown-dark: #AC8E68;
     --ref-brown-ink-light: #765934;
-    --ref-brown-ink-dark: #D7B890;
+    --ref-brown-ink-dark: #DBBC93;
     --ref-brown-solid: #8D704A;
     --ref-gray-light: #8E8E93;
     --ref-gray-dark: #8E8E93;
     --ref-gray-ink-light: #5E5E63;
-    --ref-gray-ink-dark: #BFBFC4;
+    --ref-gray-ink-dark: #C1C1C6;
     --ref-gray-solid: #757579;
 
     /* Backdrop blobs and base (§5.5) */

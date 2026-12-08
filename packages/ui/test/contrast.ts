@@ -27,6 +27,30 @@ export function composite(fg: Rgba, bg: Rgba): Rgba {
   };
 }
 
+function encodeChannel(channel: number): number {
+  const c = channel <= 0.0031308 ? channel * 12.92 : 1.055 * channel ** (1 / 2.4) - 0.055;
+  return c * 255;
+}
+
+const clamp = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v));
+
+/**
+ * The Filter Effects `saturate(amount)` matrix applied to an opaque color. Browsers differ on the color
+ * space the matrix runs in, so `space` picks gamma-encoded sRGB (`srgb`) or linear light (`linear`).
+ */
+export function saturate(c: Rgba, amount: number, space: 'srgb' | 'linear'): Rgba {
+  const s = amount;
+  const m = [
+    [0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s],
+    [0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s],
+    [0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s],
+  ];
+  const input = space === 'srgb' ? [c.r / 255, c.g / 255, c.b / 255] : [linear(c.r), linear(c.g), linear(c.b)];
+  const out = m.map((row) => clamp(row[0]! * input[0]! + row[1]! * input[1]! + row[2]! * input[2]!, 0, 1));
+  const [r, g, b] = space === 'srgb' ? out.map((v) => v * 255) : out.map((v) => encodeChannel(v));
+  return { r: r!, g: g!, b: b!, a: c.a };
+}
+
 function parseHex(hex: string): Rgba {
   const text = hex.replace('#', '');
   const full = text.length === 3 ? [...text].map((ch) => ch + ch).join('') : text;
