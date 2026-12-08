@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft for owner review, 2026-12-08 |
+| Status | Approved by the owner, 2026-12-08 |
 | Applies to | Every screen, component, mockup and theme in the Anaya rebuild |
 | Visual reference | Round 1, Option B: `docs/design/mockups/round-1/option-b-glass.html` |
 | Related | Audit of the PHP app: `docs/audit/2026-12-08-anaya-php-audit.md` (kept local, not in the repository). Agent skill: `.claude/skills/anaya-design/SKILL.md`. Logo: `docs/design/logo/README.md` |
@@ -952,10 +952,11 @@ Steps 1 to 3 need no backend and can start once this document is approved.
 - Scope buckets from the audit.
 - Logo: Peak, chosen from five directions on 2026-12-08 (§5.13).
 - License: MIT (2026-12-08).
+- Build order: the design system package and its gallery come first (steps 1 to 3). The Laravel Rust app is scaffolded at step 4, when the framework is closer to stable (2026-12-08).
 
-### 15.2 My calls (please review)
+### 15.2 My calls (approved by the owner, 2026-12-08)
 
-Items 1 to 7 shape the foundation: changing them after build step 1 means rework. The rest are token values or small rules that can change later at low cost.
+The owner approved all of these on 2026-12-08. Items 1 to 7 shape the foundation: changing them after build step 1 means rework. The rest are token values or small rules that can change later at low cost.
 
 1. CSS-first design system over Tailwind with cva or CSS-in-JS (§4.2).
 2. Three token tiers plus private slots, with component tokens on `:root` (§6.1).

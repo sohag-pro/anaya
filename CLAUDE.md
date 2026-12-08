@@ -8,7 +8,7 @@ Anaya is a self-hosted command center for one person. This repository rewrites t
 
 The rewrite is at the design stage. There is no application code, so there are no build, lint or test commands yet. The repository holds the design system doc, an agent skill, HTML mockups, the logo and README screenshots.
 
-Don't scaffold the app or `packages/ui` until the owner has reviewed the "My calls" list in `docs/design/design-system.md` §15.2. After that, follow the build order in §14, which starts with the design system package.
+The owner approved the design doc, including every call in §15.2, on 2026-12-08. Follow the build order in §14: the design system package and its gallery come first (steps 1 to 3) as a standalone npm workspace with no backend. The Laravel Rust app is scaffolded at step 4. Implementation plans live in `docs/superpowers/plans/`.
 
 ## Where things are
 
