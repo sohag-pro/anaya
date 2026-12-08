@@ -1,0 +1,22 @@
+@import './toolchain-media.css';
+
+@layer components {
+  .a-probe {
+    font-size: 13px;
+    color: light-dark(rgb(0 92 195), rgb(140 190 255));
+
+    @media (--compact-metrics) {
+      font-size: 17px;
+    }
+  }
+}
+
+@layer themes {
+  :root {
+    color-scheme: light dark;
+  }
+
+  :root:has(meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "anaya",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "gallery": "npm run dev -w @anaya/ui",
+    "test": "npm test -w @anaya/ui",
+    "typecheck": "npm run typecheck -w @anaya/ui"
+  }
+}
