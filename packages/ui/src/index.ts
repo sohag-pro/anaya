@@ -10,3 +10,7 @@ export { Icon, iconSizes } from './icons/Icon';
 export type { IconSize } from './icons/Icon';
 export { iconNames } from './icons/names';
 export type { IconName } from './icons/names';
+export { tones } from './tones';
+export type { Tone } from './tones';
+export { Text, textColors, textVariants } from './components/Text/Text';
+export type { TextColor, TextVariant } from './components/Text/Text';

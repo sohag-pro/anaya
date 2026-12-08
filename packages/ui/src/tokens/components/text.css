@@ -1,0 +1,26 @@
+@layer tokens {
+  :root {
+    --text-large-title-font: var(--type-large-title);
+    --text-large-title-tracking: var(--type-large-title-tracking);
+    --text-title-1-font: var(--type-title-1);
+    --text-title-1-tracking: var(--type-title-1-tracking);
+    --text-title-2-font: var(--type-title-2);
+    --text-title-2-tracking: var(--type-title-2-tracking);
+    --text-title-3-font: var(--type-title-3);
+    --text-title-3-tracking: var(--type-title-3-tracking);
+    --text-headline-font: var(--type-headline);
+    --text-headline-tracking: var(--type-headline-tracking);
+    --text-body-font: var(--type-body);
+    --text-body-tracking: var(--type-body-tracking);
+    --text-callout-font: var(--type-callout);
+    --text-callout-tracking: var(--type-callout-tracking);
+    --text-subheadline-font: var(--type-subheadline);
+    --text-subheadline-tracking: var(--type-subheadline-tracking);
+    --text-footnote-font: var(--type-footnote);
+    --text-footnote-tracking: var(--type-footnote-tracking);
+    --text-caption-font: var(--type-caption);
+    --text-caption-tracking: var(--type-caption-tracking);
+    --text-caption-2-font: var(--type-caption-2);
+    --text-caption-2-tracking: var(--type-caption-2-tracking);
+  }
+}

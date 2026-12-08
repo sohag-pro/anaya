@@ -6,6 +6,7 @@
 @import "./tokens/system.css";
 @import "./tokens/components/layout.css";
 @import "./tokens/components/icon.css";
+@import "./tokens/components/text.css";
 @import "./tokens/themes/appearance.css";
 @import "./tokens/themes/accent.css";
 @import "./tokens/themes/text-size.css";
@@ -16,3 +17,4 @@
 @import "./styles/base.css";
 @import "./styles/layout.css";
 @import "./icons/icon.css";
+@import "./components/Text/text.css";
