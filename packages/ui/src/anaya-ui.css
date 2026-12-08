@@ -5,6 +5,7 @@
 @import "./tokens/ref.css";
 @import "./tokens/system.css";
 @import "./tokens/components/layout.css";
+@import "./tokens/components/icon.css";
 @import "./tokens/themes/appearance.css";
 @import "./tokens/themes/accent.css";
 @import "./tokens/themes/text-size.css";
@@ -14,3 +15,4 @@
 @import "./styles/reset.css";
 @import "./styles/base.css";
 @import "./styles/layout.css";
+@import "./icons/icon.css";

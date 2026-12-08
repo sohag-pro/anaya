@@ -14,5 +14,9 @@ export default defineConfig({
     transformer: 'lightningcss',
     lightningcss: { targets: browserslistToTargets(browserslist(browsers)), drafts: { customMedia: true } },
   },
-  build: { cssMinify: 'lightningcss', outDir: '../dist/gallery', emptyOutDir: true },
+  build: {
+    cssMinify: 'lightningcss', outDir: '../dist/gallery', emptyOutDir: true,
+    // <use> does not load data: URLs, so the sprite must stay a file.
+    assetsInlineLimit: (file: string) => (file.endsWith('.svg') ? false : undefined),
+  },
 });

@@ -6,3 +6,7 @@ export { Stack } from './layout/Stack';
 export { Row } from './layout/Row';
 export { Grid } from './layout/Grid';
 export { Columns } from './layout/Columns';
+export { Icon, iconSizes } from './icons/Icon';
+export type { IconSize } from './icons/Icon';
+export { iconNames } from './icons/names';
+export type { IconName } from './icons/names';

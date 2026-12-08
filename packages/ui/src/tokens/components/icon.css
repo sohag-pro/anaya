@@ -1,0 +1,13 @@
+@layer tokens {
+  :root {
+    --icon-size-xs: var(--icon-xs);
+    --icon-size-sm: var(--icon-sm);
+    --icon-size-md: var(--icon-md);
+    --icon-size-lg: var(--icon-lg);
+    --icon-size-xl: var(--icon-xl);
+    --icon-stroke-width: var(--icon-stroke);
+
+    /* The size an Icon without a size prop takes. Containers such as Button set it from their own token. */
+    --icon-context-size: var(--icon-size-md);
+  }
+}

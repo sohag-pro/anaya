@@ -1,0 +1,20 @@
+@layer components {
+  .a-icon[data-size="xs"] { --_size: var(--icon-size-xs); }
+  .a-icon[data-size="sm"] { --_size: var(--icon-size-sm); }
+  .a-icon[data-size="md"] { --_size: var(--icon-size-md); }
+  .a-icon[data-size="lg"] { --_size: var(--icon-size-lg); }
+  .a-icon[data-size="xl"] { --_size: var(--icon-size-xl); }
+
+  .a-icon {
+    --_size: var(--icon-context-size);
+
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--icon-stroke-width);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
