@@ -1,0 +1,292 @@
+/* System tokens: roles (§5.2 to §5.9, §5.11). Regular values are the defaults; two blocks at the end switch size classes (§9.1). */
+@layer tokens {
+  :root {
+    /* Fonts (§5.6). San Francisco files are never shipped. */
+    --font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", "Inter", system-ui, sans-serif;
+    --font-mono: ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+
+    /* Hue forms (§5.5) */
+    --hue-blue: light-dark(var(--ref-blue-light), var(--ref-blue-dark));
+    --ink-blue: light-dark(var(--ref-blue-ink-light), var(--ref-blue-ink-dark));
+    --solid-blue: var(--ref-blue-solid);
+    --tint-blue: light-dark(color-mix(in srgb, var(--ref-blue-light) 10%, transparent), color-mix(in srgb, var(--ref-blue-dark) 20%, transparent));
+    --hue-green: light-dark(var(--ref-green-light), var(--ref-green-dark));
+    --ink-green: light-dark(var(--ref-green-ink-light), var(--ref-green-ink-dark));
+    --solid-green: var(--ref-green-solid);
+    --tint-green: light-dark(color-mix(in srgb, var(--ref-green-light) 10%, transparent), color-mix(in srgb, var(--ref-green-dark) 20%, transparent));
+    --hue-orange: light-dark(var(--ref-orange-light), var(--ref-orange-dark));
+    --ink-orange: light-dark(var(--ref-orange-ink-light), var(--ref-orange-ink-dark));
+    --solid-orange: var(--ref-orange-solid);
+    --tint-orange: light-dark(color-mix(in srgb, var(--ref-orange-light) 10%, transparent), color-mix(in srgb, var(--ref-orange-dark) 20%, transparent));
+    --hue-red: light-dark(var(--ref-red-light), var(--ref-red-dark));
+    --ink-red: light-dark(var(--ref-red-ink-light), var(--ref-red-ink-dark));
+    --solid-red: var(--ref-red-solid);
+    --tint-red: light-dark(color-mix(in srgb, var(--ref-red-light) 10%, transparent), color-mix(in srgb, var(--ref-red-dark) 20%, transparent));
+    --hue-purple: light-dark(var(--ref-purple-light), var(--ref-purple-dark));
+    --ink-purple: light-dark(var(--ref-purple-ink-light), var(--ref-purple-ink-dark));
+    --solid-purple: var(--ref-purple-solid);
+    --tint-purple: light-dark(color-mix(in srgb, var(--ref-purple-light) 10%, transparent), color-mix(in srgb, var(--ref-purple-dark) 20%, transparent));
+    --hue-teal: light-dark(var(--ref-teal-light), var(--ref-teal-dark));
+    --ink-teal: light-dark(var(--ref-teal-ink-light), var(--ref-teal-ink-dark));
+    --solid-teal: var(--ref-teal-solid);
+    --tint-teal: light-dark(color-mix(in srgb, var(--ref-teal-light) 10%, transparent), color-mix(in srgb, var(--ref-teal-dark) 20%, transparent));
+    --hue-indigo: light-dark(var(--ref-indigo-light), var(--ref-indigo-dark));
+    --ink-indigo: light-dark(var(--ref-indigo-ink-light), var(--ref-indigo-ink-dark));
+    --solid-indigo: var(--ref-indigo-solid);
+    --tint-indigo: light-dark(color-mix(in srgb, var(--ref-indigo-light) 10%, transparent), color-mix(in srgb, var(--ref-indigo-dark) 20%, transparent));
+    --hue-yellow: light-dark(var(--ref-yellow-light), var(--ref-yellow-dark));
+    --ink-yellow: light-dark(var(--ref-yellow-ink-light), var(--ref-yellow-ink-dark));
+    --solid-yellow: var(--hue-yellow);
+    --tint-yellow: light-dark(color-mix(in srgb, var(--ref-yellow-light) 10%, transparent), color-mix(in srgb, var(--ref-yellow-dark) 20%, transparent));
+    --hue-pink: light-dark(var(--ref-pink-light), var(--ref-pink-dark));
+    --ink-pink: light-dark(var(--ref-pink-ink-light), var(--ref-pink-ink-dark));
+    --solid-pink: var(--ref-pink-solid);
+    --tint-pink: light-dark(color-mix(in srgb, var(--ref-pink-light) 10%, transparent), color-mix(in srgb, var(--ref-pink-dark) 20%, transparent));
+    --hue-mint: light-dark(var(--ref-mint-light), var(--ref-mint-dark));
+    --ink-mint: light-dark(var(--ref-mint-ink-light), var(--ref-mint-ink-dark));
+    --solid-mint: var(--ref-mint-solid);
+    --tint-mint: light-dark(color-mix(in srgb, var(--ref-mint-light) 10%, transparent), color-mix(in srgb, var(--ref-mint-dark) 20%, transparent));
+    --hue-brown: light-dark(var(--ref-brown-light), var(--ref-brown-dark));
+    --ink-brown: light-dark(var(--ref-brown-ink-light), var(--ref-brown-ink-dark));
+    --solid-brown: var(--ref-brown-solid);
+    --tint-brown: light-dark(color-mix(in srgb, var(--ref-brown-light) 10%, transparent), color-mix(in srgb, var(--ref-brown-dark) 20%, transparent));
+    --hue-gray: light-dark(var(--ref-gray-light), var(--ref-gray-dark));
+    --ink-gray: light-dark(var(--ref-gray-ink-light), var(--ref-gray-ink-dark));
+    --solid-gray: var(--ref-gray-solid);
+    --tint-gray: light-dark(color-mix(in srgb, var(--ref-gray-light) 10%, transparent), color-mix(in srgb, var(--ref-gray-dark) 20%, transparent));
+
+    /* Accent: blue by default; tokens/themes/accent.css points these at other hues */
+    --accent: var(--hue-blue);
+    --accent-ink: var(--ink-blue);
+    --accent-solid: var(--solid-blue);
+    --accent-on: var(--ref-white);
+    --accent-tint: var(--tint-blue);
+
+    /* Tones carry meaning (§5.5) */
+    --tone-neutral-hue: var(--hue-gray);
+    --tone-neutral-ink: var(--ink-gray);
+    --tone-neutral-solid: var(--solid-gray);
+    --tone-neutral-tint: var(--tint-gray);
+    --tone-info-hue: var(--hue-blue);
+    --tone-info-ink: var(--ink-blue);
+    --tone-info-solid: var(--solid-blue);
+    --tone-info-tint: var(--tint-blue);
+    --tone-success-hue: var(--hue-green);
+    --tone-success-ink: var(--ink-green);
+    --tone-success-solid: var(--solid-green);
+    --tone-success-tint: var(--tint-green);
+    --tone-warning-hue: var(--hue-orange);
+    --tone-warning-ink: var(--ink-orange);
+    --tone-warning-solid: var(--solid-orange);
+    --tone-warning-tint: var(--tint-orange);
+    --tone-critical-hue: var(--hue-red);
+    --tone-critical-ink: var(--ink-red);
+    --tone-critical-solid: var(--solid-red);
+    --tone-critical-tint: var(--tint-red);
+
+    /* Chart palette (§5.11): one place to reorder */
+    --chart-1: var(--hue-blue);
+    --chart-2: var(--hue-teal);
+    --chart-3: var(--hue-purple);
+    --chart-4: var(--hue-orange);
+    --chart-5: var(--hue-green);
+    --chart-6: var(--hue-pink);
+    --chart-7: var(--hue-indigo);
+    --chart-8: var(--hue-yellow);
+
+    /* Text (§5.5) */
+    --text-primary: light-dark(var(--ref-black), var(--ref-white));
+    --text-secondary: light-dark(rgb(60 60 67 / 0.8), rgb(235 235 245 / 0.72));
+    --text-tertiary: light-dark(rgb(60 60 67 / 0.46), rgb(235 235 245 / 0.42));
+    --text-on-solid: var(--ref-white);
+    --text-link: var(--accent-ink);
+
+    /* Fills, lines, selection and hover (§5.5) */
+    --fill-primary: light-dark(rgb(120 120 128 / 0.2), rgb(120 120 128 / 0.36));
+    --fill-secondary: light-dark(rgb(120 120 128 / 0.16), rgb(120 120 128 / 0.32));
+    --fill-tertiary: light-dark(rgb(120 120 128 / 0.12), rgb(120 120 128 / 0.24));
+    --fill-quaternary: light-dark(rgb(120 120 128 / 0.08), rgb(120 120 128 / 0.18));
+    --separator: light-dark(rgb(60 60 67 / 0.14), rgb(255 255 255 / 0.09));
+    --hairline: light-dark(rgb(0 0 0 / 0.07), rgb(0 0 0 / 0.4));
+    --field-border: #858589;
+    --selection-fill: light-dark(rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.15));
+    --hover-fill: light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.07));
+    --hover-layer: linear-gradient(var(--fill-quaternary) 0 0);
+
+    /* Materials (§5.3). Solid versions are the glass color at 97% (Decision 10). */
+    --material-clear: light-dark(rgb(255 255 255 / 0.4), rgb(38 42 74 / 0.36));
+    --material-regular: light-dark(rgb(255 255 255 / 0.62), rgb(27 30 54 / 0.58));
+    --material-thick: light-dark(rgb(250 251 255 / 0.86), rgb(30 33 58 / 0.86));
+    --material-inset: light-dark(rgb(255 255 255 / 0.52), rgb(255 255 255 / 0.06));
+    --material-clear-solid: light-dark(rgb(255 255 255 / 0.97), rgb(38 42 74 / 0.97));
+    --material-regular-solid: light-dark(rgb(255 255 255 / 0.97), rgb(27 30 54 / 0.97));
+    --material-thick-solid: light-dark(rgb(250 251 255 / 0.97), rgb(30 33 58 / 0.97));
+    --material-blur: 24px;
+    --material-blur-thick: 40px;
+    --material-saturate: 175%;
+    --material-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
+    --material-filter-thick: blur(var(--material-blur-thick)) saturate(var(--material-saturate));
+    --scrim: light-dark(rgb(205 214 238 / 0.3), rgb(0 0 0 / 0.4));
+    --scrim-blur: 8px;
+
+    /* Rim light (§5.3) */
+    --rim-hi: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.34));
+    --rim-mid: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.12));
+    --rim-lo: light-dark(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.04));
+    --rim-gradient: linear-gradient(170deg, var(--rim-hi), var(--rim-lo) 34%, var(--rim-lo) 68%, var(--rim-mid));
+    --rim-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+
+    /* Backdrop (§5.5) */
+    --backdrop-base: light-dark(var(--ref-backdrop-base-light), var(--ref-backdrop-base-dark));
+    --backdrop-1: light-dark(var(--ref-backdrop-1-light), var(--ref-backdrop-1-dark));
+    --backdrop-2: light-dark(var(--ref-backdrop-2-light), var(--ref-backdrop-2-dark));
+    --backdrop-3: light-dark(var(--ref-backdrop-3-light), var(--ref-backdrop-3-dark));
+    --backdrop-4: light-dark(var(--ref-backdrop-4-light), var(--ref-backdrop-4-dark));
+    --backdrop:
+      radial-gradient(62% 72% at 8% 4%, var(--backdrop-1) 0%, transparent 64%),
+      radial-gradient(52% 62% at 96% 6%, var(--backdrop-2) 0%, transparent 62%),
+      radial-gradient(70% 70% at 86% 104%, var(--backdrop-3) 0%, transparent 64%),
+      radial-gradient(58% 58% at 12% 102%, var(--backdrop-4) 0%, transparent 62%),
+      var(--backdrop-base);
+
+    /* Brand (§5.5): the logo and nothing else */
+    --brand-gradient: linear-gradient(140deg, var(--ref-indigo-dark), var(--ref-blue-dark) 55%, var(--ref-teal-dark));
+
+    /* Elevation (§5.8) */
+    --shadow-color: light-dark(rgb(40 52 110 / 0.24), rgb(0 0 0 / 0.55));
+    --shadow-glass: 0 0 0 0.5px var(--hairline), 0 10px 28px -16px var(--shadow-color);
+    --shadow-float: 0 0 0 0.5px var(--hairline), 0 12px 32px -14px var(--shadow-color), 0 2px 6px -2px var(--shadow-color);
+    --shadow-sheet: 0 0 0 0.5px var(--hairline), 0 30px 80px -20px rgb(0 0 0 / 0.55);
+    --shadow-control: 0 0 0 0.5px var(--hairline), inset 0 0.5px 0 var(--rim-hi);
+    --shadow-solid: inset 0 0.5px 0 rgb(255 255 255 / 0.45), 0 4px 12px -4px color-mix(in srgb, var(--accent) 55%, transparent);
+    --shadow-solid-critical: inset 0 0.5px 0 rgb(255 255 255 / 0.45), 0 4px 12px -4px color-mix(in srgb, var(--hue-red) 55%, transparent);
+
+    /* Motion (§5.9) */
+    --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+    --ease-live: cubic-bezier(0.2, 0.6, 0.3, 1);
+    --duration-press: 120ms;
+    --duration-fast: 150ms;
+    --duration-base: 240ms;
+    --duration-slow: 400ms;
+    --duration-live: 2400ms;
+    --press-scale: 0.97;
+
+    /* Focus and forced colors (§10) */
+    --focus-ring: 3px solid var(--accent-ink);
+    --focus-ring-offset: 2px;
+    --forced-outline: 1px solid CanvasText;
+
+    /* Z layers (§5.2) */
+    --z-content: 0;
+    --z-chrome: 100;
+    --z-overlay: 200;
+    --z-modal: 300;
+    --z-notice: 400;
+
+    /* Spacing roles (§5.7) */
+    --gap-2xs: var(--ref-space-2);
+    --gap-xs: var(--ref-space-4);
+    --gap-sm: var(--ref-space-8);
+    --gap-md: var(--ref-space-12);
+    --gap-lg: var(--ref-space-16);
+    --gap-xl: var(--ref-space-24);
+    --gap-2xl: var(--ref-space-32);
+    --page-inset-inline: var(--ref-space-24);
+    --page-inset-start: var(--ref-space-20);
+    --page-inset-end: var(--ref-space-32);
+    --gap-section: var(--ref-space-14);
+    --gap-grid: var(--ref-space-12);
+
+    /* Radii (§5.4). --radius-inset is computed on each Surface. */
+    --radius-sheet: var(--ref-radius-26);
+    --radius-card: var(--ref-radius-22);
+    --radius-panel: var(--ref-radius-18);
+    --radius-row: var(--ref-radius-10);
+    --radius-control: var(--ref-radius-capsule);
+    --radius-indicator: var(--ref-radius-3);
+    --radius-min: var(--ref-radius-4);
+
+    /* Sizes (§5.7). Control heights and icons in rem, hit area in px. */
+    --control-height-sm: 1.5rem;
+    --control-height-md: 1.75rem;
+    --control-height-lg: 2rem;
+    --hit-min: 24px;
+    --icon-xs: 0.8125rem;
+    --icon-sm: 0.9375rem;
+    --icon-md: 1rem;
+    --icon-lg: 1.25rem;
+    --icon-xl: 1.5rem;
+    --icon-stroke: 1.75;
+    --symbol-sm: 1.5rem;
+    --symbol-md: 1.75rem;
+    --symbol-lg: 2rem;
+    --symbol-xl: 2.25rem;
+    --content-max: 1280px;
+
+    /* Type (§5.6). Regular sizes; the compact-metrics block below switches them. */
+    --type-large-title: 700 var(--ref-font-size-30)/var(--ref-line-height-36) var(--font-sans);
+    --type-large-title-tracking: -0.012em;
+    --type-title-1: 700 var(--ref-font-size-24)/var(--ref-line-height-30) var(--font-sans);
+    --type-title-1-tracking: -0.012em;
+    --type-title-2: 700 var(--ref-font-size-17)/var(--ref-line-height-22) var(--font-sans);
+    --type-title-2-tracking: -0.01em;
+    --type-title-3: 600 var(--ref-font-size-15)/var(--ref-line-height-20) var(--font-sans);
+    --type-title-3-tracking: -0.005em;
+    --type-headline: 600 var(--ref-font-size-13)/var(--ref-line-height-17) var(--font-sans);
+    --type-headline-tracking: 0;
+    --type-body: 400 var(--ref-font-size-13)/var(--ref-line-height-17_5) var(--font-sans);
+    --type-body-tracking: 0;
+    --type-callout: 500 var(--ref-font-size-12_5)/var(--ref-line-height-16) var(--font-sans);
+    --type-callout-tracking: 0;
+    --type-subheadline: 400 var(--ref-font-size-12)/var(--ref-line-height-16) var(--font-sans);
+    --type-subheadline-tracking: 0;
+    --type-footnote: 400 var(--ref-font-size-11_5)/var(--ref-line-height-15) var(--font-sans);
+    --type-footnote-tracking: 0;
+    --type-caption: 600 var(--ref-font-size-11)/var(--ref-line-height-14) var(--font-sans);
+    --type-caption-tracking: 0;
+    --type-caption-2: 600 var(--ref-font-size-10)/var(--ref-line-height-12) var(--font-sans);
+    --type-caption-2-tracking: 0;
+
+    /* Layout switch: compact width only */
+    @media (--compact) {
+      --radius-card: var(--ref-radius-26);
+      --page-inset-inline: var(--ref-space-16);
+      --page-inset-start: var(--ref-space-8);
+      --page-inset-end: var(--ref-space-120);
+      --gap-section: var(--ref-space-24);
+      --gap-grid: var(--ref-space-10);
+      --content-max: none;
+    }
+
+    /* Metrics switch: compact width, and touch screens at any width */
+    @media (--compact-metrics) {
+      --type-large-title: 700 var(--ref-font-size-34)/var(--ref-line-height-41) var(--font-sans);
+      --type-large-title-tracking: 0.005em;
+      --type-title-1: 700 var(--ref-font-size-28)/var(--ref-line-height-34) var(--font-sans);
+      --type-title-1-tracking: 0;
+      --type-title-2: 700 var(--ref-font-size-20)/var(--ref-line-height-25) var(--font-sans);
+      --type-title-2-tracking: 0;
+      --type-title-3: 600 var(--ref-font-size-17)/var(--ref-line-height-22) var(--font-sans);
+      --type-title-3-tracking: -0.01em;
+      --type-headline: 600 var(--ref-font-size-15)/var(--ref-line-height-20) var(--font-sans);
+      --type-headline-tracking: -0.01em;
+      --type-body: 400 var(--ref-font-size-17)/var(--ref-line-height-22) var(--font-sans);
+      --type-body-tracking: 0;
+      --type-callout: 500 var(--ref-font-size-15)/var(--ref-line-height-20) var(--font-sans);
+      --type-callout-tracking: 0;
+      --type-subheadline: 400 var(--ref-font-size-13)/var(--ref-line-height-18) var(--font-sans);
+      --type-subheadline-tracking: 0;
+      --type-footnote: 400 var(--ref-font-size-13)/var(--ref-line-height-18) var(--font-sans);
+      --type-footnote-tracking: 0;
+      --type-caption: 600 var(--ref-font-size-12)/var(--ref-line-height-15) var(--font-sans);
+      --type-caption-tracking: 0;
+      --type-caption-2: 600 var(--ref-font-size-10)/var(--ref-line-height-12) var(--font-sans);
+      --type-caption-2-tracking: 0;
+      --control-height-sm: 2rem;
+      --control-height-md: 2.25rem;
+      --control-height-lg: 2.75rem;
+      --hit-min: 44px;
+    }
+  }
+}

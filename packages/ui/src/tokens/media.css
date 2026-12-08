@@ -1,0 +1,6 @@
+/* Size classes and the touch axis (§9.1). The only place a breakpoint number appears. */
+@custom-media --compact (width < 700px);
+@custom-media --medium (700px <= width < 1100px);
+@custom-media --regular (width >= 1100px);
+@custom-media --touch (pointer: coarse);
+@custom-media --compact-metrics (--compact), (--touch);
