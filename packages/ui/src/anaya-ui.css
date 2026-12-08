@@ -9,6 +9,7 @@
 @import "./tokens/components/text.css";
 @import "./tokens/components/surface.css";
 @import "./tokens/components/button.css";
+@import "./tokens/components/card.css";
 @import "./tokens/themes/appearance.css";
 @import "./tokens/themes/accent.css";
 @import "./tokens/themes/text-size.css";
@@ -22,3 +23,4 @@
 @import "./components/Text/text.css";
 @import "./components/Surface/surface.css";
 @import "./components/Button/button.css";
+@import "./components/Card/card.css";

@@ -18,3 +18,7 @@ export { Surface, materials } from './components/Surface/Surface';
 export type { Material } from './components/Surface/Surface';
 export { Button, buttonOptions } from './components/Button/Button';
 export type { ButtonProps, ButtonSize, ButtonTone, ButtonVariant } from './components/Button/Button';
+export { Card } from './components/Card/Card';
+export type { CardProps } from './components/Card/Card';
+export { CardHeader } from './components/Card/CardHeader';
+export type { CardHeaderProps } from './components/Card/CardHeader';
