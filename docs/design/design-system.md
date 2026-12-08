@@ -200,18 +200,20 @@ Starting values. Hues are the Apple system colors used in round 1. Inks and soli
 
 | Hue | Hue light | Hue dark | Ink light | Ink dark | Solid |
 |---|---|---|---|---|---|
-| blue | #007AFF | #0A84FF | #005CC3 | #8CBEFF | #006FF3 |
-| green | #34C759 | #30D158 | #007329 | #4AE46A | #008B17 |
-| orange | #FF9500 | #FF9F0A | #925301 | #FFB35D | #BE5900 |
-| red | #FF3B30 | #FF453A | #C10207 | #FF9284 | #E71916 |
-| purple | #AF52DE | #BF5AF2 | #902FBC | #DC9FFF | #A749D5 |
-| teal | #30B0C7 | #40C8E0 | #036C7D | #58DBF3 | #008298 |
+| blue | #007AFF | #0A84FF | #005BC2 | #94C2FF | #006FF3 |
+| green | #34C759 | #30D158 | #006E27 | #4AE46A | #018917 |
+| orange | #FF9500 | #FF9F0A | #8D5002 | #FFB35D | #BE5900 |
+| red | #FF3B30 | #FF453A | #C10207 | #FFA99C | #E71916 |
+| purple | #AF52DE | #BF5AF2 | #8F2EBB | #E0ABFF | #A749D5 |
+| teal | #30B0C7 | #40C8E0 | #026879 | #58DBF3 | #008298 |
 | indigo | #5856D6 | #5E5CE6 | #504CCC | #A4ADFF | #5856D6 |
-| yellow | #FFCC00 | #FFD60A | #7C6202 | #FFD60A | hue, black label |
-| pink | #FF2D55 | #FF375F | #BF0036 | #FF8D96 | #E90044 |
-| mint | #00C7BE | #63E6E2 | #046F6A | #63E6E2 | #008780 |
-| brown | #A2845E | #AC8E68 | #795C37 | #D7B890 | #8D704A |
-| gray | #8E8E93 | #8E8E93 | #616166 | #BCBCC1 | #757579 |
+| yellow | #FFCC00 | #FFD60A | #755C01 | #FFD60A | hue, black label |
+| pink | #FF2D55 | #FF375F | #BF0036 | #FFA8AD | #E90044 |
+| mint | #00C7BE | #63E6E2 | #016A65 | #63E6E2 | #03847D |
+| brown | #A2845E | #AC8E68 | #765934 | #D7B890 | #8D704A |
+| gray | #8E8E93 | #8E8E93 | #5E5E63 | #BFBFC4 | #757579 |
+
+The contrast test checks every material, the inset material, the selected row and the bare backdrop; the values above pass it.
 
 **Accent.** One set of five tokens: `--accent` (hue), `--accent-ink`, `--accent-solid`, `--accent-on` (label color on the solid: `--ref-white`, or `--ref-black` for Yellow), `--accent-tint`. The default accent, blue, is defined in `tokens/system.css`; the other choices are `data-accent` blocks in `tokens/themes/accent.css`. Settings offers Blue, Purple, Pink, Red, Orange, Yellow, Green and Graphite (gray), each of which points the five tokens at that hue's forms.
 
@@ -231,7 +233,7 @@ Starting values. Hues are the Apple system colors used in round 1. Inks and soli
 
 **Lines:** `--separator` rgb(60 60 67 / .14) (dark: white at 9%); `--hairline` black at 7% (dark: black at 40%); `--field-border` #858589 in both modes (at least 3:1 on every material).
 
-**Selection and hover in chrome:** `--selection-fill` white at 82% (dark: white at 15%) with accent-ink label and icon; `--hover-fill` white at 40% (dark: white at 7%).
+**Selection and hover in chrome:** `--selection-fill` white at 82% (dark: white at 10%) with accent-ink label and icon; `--hover-fill` white at 40% (dark: white at 7%).
 
 **Backdrop:** `--backdrop` is the round-1 ambient gradient: four soft radial blobs (light: #C7DAFF, #E7D7FF, #C2EEE9, #D2E2FF on #EEF1F9; dark: #2A2E84, #42206F, #0A4C58, #13296B on #0A0D24).
 
