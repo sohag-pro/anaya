@@ -14,3 +14,5 @@ export { tones } from './tones';
 export type { Tone } from './tones';
 export { Text, textColors, textVariants } from './components/Text/Text';
 export type { TextColor, TextVariant } from './components/Text/Text';
+export { Surface, materials } from './components/Surface/Surface';
+export type { Material } from './components/Surface/Surface';
