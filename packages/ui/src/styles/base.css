@@ -1,0 +1,31 @@
+@layer base {
+  html {
+    background: var(--backdrop);
+    background-attachment: fixed;
+    min-block-size: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    font: var(--type-body);
+    letter-spacing: var(--type-body-tracking);
+    color: var(--text-primary);
+  }
+
+  :focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-mono);
+  }
+
+  pre {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+}

@@ -1,0 +1,16 @@
+@layer tokens {
+  :root {
+    --page-max-inline-size: var(--content-max);
+    --page-padding-inline: var(--page-inset-inline);
+    --page-padding-start: var(--page-inset-start);
+    --page-padding-end: var(--page-inset-end);
+    --stack-gap: var(--gap-md);
+    --row-gap: var(--gap-sm);
+    --grid-gap: var(--gap-grid);
+    --grid-min-sm: 10rem;
+    --grid-min-md: 15rem;
+    --grid-min-lg: 20rem;
+    --columns-gap: var(--gap-grid);
+    --columns-min: 18rem;
+  }
+}
