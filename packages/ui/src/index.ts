@@ -41,3 +41,7 @@ export { SidebarItem } from './components/Sidebar/SidebarItem';
 export type { SidebarItemProps } from './components/Sidebar/SidebarItem';
 export { createLiveRegion } from './live-region';
 export type { AnnounceFn, LiveRegion } from './live-region';
+export { Toolbar } from './components/Toolbar/Toolbar';
+export type { ToolbarProps } from './components/Toolbar/Toolbar';
+export { ToolbarGroup } from './components/Toolbar/ToolbarGroup';
+export type { ToolbarGroupProps } from './components/Toolbar/ToolbarGroup';

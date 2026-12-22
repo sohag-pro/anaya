@@ -15,6 +15,7 @@
 @import "./tokens/components/link.css" layer(tokens);
 @import "./tokens/components/app-shell.css" layer(tokens);
 @import "./tokens/components/sidebar.css" layer(tokens);
+@import "./tokens/components/toolbar.css" layer(tokens);
 @import "./tokens/themes/appearance.css" layer(themes);
 @import "./tokens/themes/accent.css" layer(themes);
 @import "./tokens/themes/text-size.css" layer(themes);
@@ -32,3 +33,4 @@
 @import "./components/Link/link.css" layer(components);
 @import "./components/AppShell/app-shell.css" layer(components);
 @import "./components/Sidebar/sidebar.css" layer(components);
+@import "./components/Toolbar/toolbar.css" layer(components);

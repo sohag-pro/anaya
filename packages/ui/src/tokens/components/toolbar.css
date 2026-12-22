@@ -1,0 +1,11 @@
+:root {
+  --toolbar-radius: var(--radius-control);
+  --toolbar-padding-block: var(--ref-space-4);
+  --toolbar-padding-inline: var(--ref-space-6);
+  --toolbar-gap: var(--gap-sm);
+  --toolbar-min-block-size: var(--control-height-lg);
+  /* Between the hairline and the controls of the group after it */
+  --toolbar-group-gap: var(--ref-space-10);
+  --toolbar-group-separator: var(--separator);
+  --toolbar-group-separator-width: 1px;
+}

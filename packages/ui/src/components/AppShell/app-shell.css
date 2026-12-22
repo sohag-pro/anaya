@@ -33,6 +33,15 @@
       "content"
       "tab-bar";
   }
+
+  /* A sidebar that renders nothing (closed at medium) frees its column and the page's start padding. */
+  &:has(> .a-app-shell-sidebar:empty) {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "toolbar"
+      "content"
+      "content";
+  }
 }
 
 /* The scroller fills the shell, so content passes under the floating chrome. */
@@ -50,7 +59,8 @@
   box-sizing: border-box;
   padding-inline-start: calc(var(--app-shell-inset) + var(--app-shell-sidebar-inline-size) + var(--app-shell-gap));
 
-  .a-app-shell[data-density="compact"] & {
+  .a-app-shell[data-density="compact"] &,
+  .a-app-shell:has(> .a-app-shell-sidebar:empty) & {
     padding-inline-start: 0;
   }
 }
@@ -66,6 +76,10 @@
 .a-app-shell-sidebar {
   grid-area: sidebar;
   border-radius: var(--radius-panel);
+
+  &:empty {
+    display: none;
+  }
 
   .a-app-shell[data-density="compact"] & {
     display: none;

@@ -1,0 +1,26 @@
+.a-toolbar {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: var(--toolbar-min-block-size);
+  max-inline-size: 100%;
+  padding: var(--toolbar-padding-block) var(--toolbar-padding-inline);
+  border-radius: var(--toolbar-radius);
+}
+
+.a-toolbar-group {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+
+  /* The row gap puts the hairline one gap after the group before it, and the group's controls start a group gap after it. */
+  & + & {
+    padding-inline-start: var(--toolbar-group-gap);
+    border-inline-start: var(--toolbar-group-separator-width) solid var(--toolbar-group-separator);
+  }
+}
+
+.a-toolbar > .a-row,
+.a-toolbar-group > .a-row {
+  column-gap: var(--toolbar-gap);
+}

@@ -511,6 +511,19 @@ const sidebar: PropagationCase[] = [
   { token: '--sidebar-item-label-lines', sentinel: '1', component: 'Sidebar', select: '.a-sidebar-item-label', read: style('-webkit-line-clamp'), expected: '1' },
 ];
 
+const secondGroup = '.a-toolbar-group + .a-toolbar-group';
+
+const toolbar: PropagationCase[] = [
+  radius('--toolbar-radius', 'Toolbar', '.a-toolbar'),
+  { token: '--toolbar-padding-block', sentinel: length, component: 'Toolbar', select: '.a-toolbar', read: style('padding-top'), expected: length },
+  { token: '--toolbar-padding-inline', sentinel: length, component: 'Toolbar', select: '.a-toolbar', read: style('padding-left'), expected: length },
+  { token: '--toolbar-gap', sentinel: length, component: 'Toolbar', select: '.a-toolbar > .a-row', read: style('column-gap'), expected: length },
+  { token: '--toolbar-min-block-size', sentinel: '70px', component: 'Toolbar', select: '.a-toolbar', read: style('min-height'), expected: '70px' },
+  { token: '--toolbar-group-gap', sentinel: length, component: 'Toolbar', select: secondGroup, read: style('padding-left'), expected: length },
+  { token: '--toolbar-group-separator', sentinel: color, component: 'Toolbar', select: secondGroup, read: style('border-left-color'), expected: color },
+  { token: '--toolbar-group-separator-width', sentinel: length, component: 'Toolbar', select: secondGroup, read: style('border-left-width'), expected: length },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -523,4 +536,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...system];
