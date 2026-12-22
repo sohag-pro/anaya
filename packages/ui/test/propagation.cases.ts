@@ -428,6 +428,31 @@ const card: PropagationCase[] = [
   { token: '--material-regular', sentinel: color, component: 'Card', select: '.a-card', read: style('background-color'), expected: color },
 ];
 
+const linkOwn = (variant: string) => `.a-link[data-variant="${variant}"]`;
+const linkOther = (variant: string) => `.a-link:not([data-variant="${variant}"])`;
+
+const link: PropagationCase[] = [
+  radius('--link-radius', 'Link', '.a-link'),
+  { token: '--link-gap', sentinel: length, component: 'Link', select: linkOwn('standalone'), read: style('column-gap'), expected: length },
+  { token: '--link-icon-size', sentinel: length, component: 'Link', select: '.a-link .a-icon', read: style('inline-size'), expected: length },
+  {
+    token: '--link-disabled-opacity',
+    sentinel: '0.7',
+    component: 'Link',
+    select: '.a-link[data-disabled]',
+    read: style('opacity'),
+    expected: '0.7',
+    unchanged: '.a-link:not([data-disabled])',
+  },
+  { token: '--link-font-inline', sentinel: font, component: 'Link', select: linkOwn('inline'), read: style('font-size'), expected: '21px', unchanged: linkOther('inline') },
+  { token: '--link-color-inline', sentinel: color, component: 'Link', select: linkOwn('inline'), read: style('color'), expected: color, unchanged: linkOther('inline') },
+  { token: '--text-link', sentinel: color, component: 'Link', select: linkOwn('inline'), read: style('color'), expected: color, unchanged: linkOther('inline') },
+  { token: '--link-underline', sentinel: length, component: 'Link', select: linkOwn('inline'), read: style('text-decoration-thickness'), expected: length },
+  { token: '--link-font-standalone', sentinel: font, component: 'Link', select: linkOwn('standalone'), read: style('font-size'), expected: '21px', unchanged: linkOther('standalone') },
+  { token: '--link-tracking-standalone', sentinel: length, component: 'Link', select: linkOwn('standalone'), read: style('letter-spacing'), expected: length, unchanged: linkOther('standalone') },
+  { token: '--link-color-standalone', sentinel: color, component: 'Link', select: linkOwn('standalone'), read: style('color'), expected: color, unchanged: linkOther('standalone') },
+];
+
 // System tokens that the spec's required rows name, beside the component rows.
 const system: PropagationCase[] = [
   {
@@ -441,4 +466,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...system];

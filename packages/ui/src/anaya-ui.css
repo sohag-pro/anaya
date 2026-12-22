@@ -12,6 +12,7 @@
 @import "./tokens/components/surface.css" layer(tokens);
 @import "./tokens/components/button.css" layer(tokens);
 @import "./tokens/components/card.css" layer(tokens);
+@import "./tokens/components/link.css" layer(tokens);
 @import "./tokens/themes/appearance.css" layer(themes);
 @import "./tokens/themes/accent.css" layer(themes);
 @import "./tokens/themes/text-size.css" layer(themes);
@@ -26,3 +27,4 @@
 @import "./components/Surface/surface.css" layer(components);
 @import "./components/Button/button.css" layer(components);
 @import "./components/Card/card.css" layer(components);
+@import "./components/Link/link.css" layer(components);

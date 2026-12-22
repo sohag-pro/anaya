@@ -1,0 +1,42 @@
+.a-link {
+  /* Private slots: the base rule reads only these */
+  --_font: var(--link-font-inline, inherit);
+  --_tracking: inherit;
+  --_color: var(--link-color-inline);
+  --_decoration: underline;
+  --icon-context-size: var(--link-icon-size);
+
+  display: inline;
+  border-radius: var(--link-radius);
+  color: var(--_color);
+  font: var(--_font);
+  letter-spacing: var(--_tracking);
+  text-decoration-line: var(--_decoration);
+  text-decoration-thickness: var(--link-underline);
+  cursor: pointer;
+
+  &[data-variant="standalone"] {
+    --_font: var(--link-font-standalone);
+    --_tracking: var(--link-tracking-standalone);
+    --_color: var(--link-color-standalone);
+    --_decoration: none;
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--link-gap);
+    max-inline-size: 100%;
+  }
+
+  &[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+  &[data-disabled] {
+    opacity: var(--link-disabled-opacity);
+    cursor: default;
+  }
+}
+
+.a-link-label {
+  min-inline-size: 0;
+}

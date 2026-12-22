@@ -1,4 +1,4 @@
-import { Button, Card, Columns, Icon, Row, Stack, Surface, Text, gaps, ratios } from '../src/index';
+import { Button, Card, Columns, Icon, Link, Row, Stack, Surface, Text, gaps, ratios } from '../src/index';
 import type { CardProps, GridProps, IconProps, Ratio, RowProps, StackProps, SurfaceProps, TextProps } from '../src/index';
 
 // @ts-expect-error unknown icon names fail the type check (§5.10)
@@ -17,6 +17,12 @@ import type { CardProps, GridProps, IconProps, Ratio, RowProps, StackProps, Surf
 <Button className="x">Go</Button>;
 // @ts-expect-error an icon-only button needs a non-empty label
 <Button icon="plus" label="" />;
+// @ts-expect-error a link needs children
+<Link href="#" />;
+// @ts-expect-error unknown link variants fail the type check
+<Link variant="button" href="#">x</Link>;
+// @ts-expect-error links take no className
+<Link className="x" href="#">x</Link>;
 // @ts-expect-error unknown gaps fail the type check
 <Stack gap="huge">x</Stack>;
 // @ts-expect-error unknown ratios fail the type check

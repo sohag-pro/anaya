@@ -27,3 +27,5 @@ export { Card } from './components/Card/Card';
 export type { CardProps } from './components/Card/Card';
 export { CardHeader } from './components/Card/CardHeader';
 export type { CardHeaderProps } from './components/Card/CardHeader';
+export { Link, linkOptions } from './components/Link/Link';
+export type { LinkProps, LinkVariant } from './components/Link/Link';

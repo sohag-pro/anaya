@@ -1,0 +1,17 @@
+:root {
+  /* Every link */
+  --link-radius: var(--ref-radius-4);
+  --link-gap: var(--gap-xs);
+  --link-icon-size: var(--icon-xs);
+  --link-disabled-opacity: 0.4;
+
+  /* Inline: a link inside running text keeps the text's own font and underlines */
+  --link-font-inline: inherit;
+  --link-color-inline: var(--text-link);
+  --link-underline: 1px;
+
+  /* Standalone: a link on its own line, such as "Show all", with a chevron after the label */
+  --link-font-standalone: var(--type-callout);
+  --link-tracking-standalone: var(--type-callout-tracking);
+  --link-color-standalone: var(--accent-ink);
+}
