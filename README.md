@@ -62,7 +62,7 @@ Anaya also reaches you on WhatsApp, so you can answer it from your phone. All of
 
 ## Status and roadmap
 
-The rewrite is at the design stage. There is no application yet, and the one thing to run is the design system's component gallery: run `npm install`, then `npm run gallery`.
+The rewrite is at the design stage. There is no application yet, and the one thing to run is the design system's component gallery: run `npm install`, then `npm run gallery`. The gallery also hosts the Overview screen from the first mockup round, rebuilt from real components with fictional data: press Overview, below the component names.
 
 The first version is a Laravel PHP app with a Livewire interface. This repository moves it to Laravel Rust with an Inertia single-page front end, renames every module in plain words, and gives it a new interface.
 
@@ -71,7 +71,7 @@ The first version is a Laravel PHP app with a Livewire interface. This repositor
 - [x] Design system, first draft
 - [x] Logo
 - [x] Design system package: tokens, core components and a component gallery
-- [ ] App shell and the Overview screen
+- [x] App shell and the Overview screen
 - [ ] A gallery screen for each module
 - [ ] The application on Laravel Rust
 - [ ] First release
@@ -85,6 +85,18 @@ Laravel Rust is in beta (version 0.2 in December 2026), so parts of the plan wil
 | Server | [Laravel Rust](https://laravel.com/rust), on Axum and Tokio |
 | Front end | [Inertia](https://inertiajs.com) with React, TypeScript and Vite |
 | Interface | `@anaya/ui`, the design system package in this repository |
+
+## Commands
+
+Run these from the repository root.
+
+| Command | What it does |
+|---|---|
+| `npm install` | Installs the workspace dependencies |
+| `npx playwright install chromium` | Installs the browser the tests run in |
+| `npm run gallery` | Starts the component gallery |
+| `npm test` | Runs the tool tests and the `@anaya/ui` tests, without the screenshot comparisons |
+| `npm run size:check -w @anaya/ui` | Builds the package and checks the stylesheet size budget |
 
 ## Design
 
