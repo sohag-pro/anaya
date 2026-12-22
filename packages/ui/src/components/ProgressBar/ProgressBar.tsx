@@ -21,7 +21,9 @@ export interface ProgressBarProps {
 /** A thin progress track. Without a tone or a hue it fills in the accent. */
 export function ProgressBar({ value, max = 1, label, tone, hue, live }: ProgressBarProps) {
   if (import.meta.env.DEV && tone && hue) console.warn('ProgressBar: both tone and hue set; hue takes precedence');
-  const percent = max > 0 ? Math.round(Math.min(Math.max(value / max, 0), 1) * 100) : 0;
+  const share = max > 0 ? Math.min(Math.max(value / max, 0), 1) * 100 : 0;
+  // Only the announcement rounds: a rounded paint would show 99.6 % as complete.
+  const percent = Math.round(share);
   const announce = useShellOptional()?.live;
   const source = live?.source;
   // The value at mount is not news, so only a later change speaks.
@@ -42,7 +44,7 @@ export function ProgressBar({ value, max = 1, label, tone, hue, live }: Progress
       data-tone={hue ? undefined : tone}
       data-hue={hue}
     >
-      <div className="a-progress-bar-value" style={{ '--_share': `${percent}%` } as CSSProperties} />
+      <div className="a-progress-bar-value" style={{ '--_share': `${share}%` } as CSSProperties} />
     </AriaProgressBar>
   );
 }

@@ -23,6 +23,7 @@
   inline-size: 100%;
   block-size: var(--meter-block-size);
   border-radius: var(--meter-radius);
+  background: var(--meter-track);
 }
 
 /* The basis is the segment's share of the total; shrinking in proportion to it makes room for the gaps */

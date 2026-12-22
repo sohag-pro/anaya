@@ -762,6 +762,7 @@ const progressBar: PropagationCase[] = [
 
 const meter: PropagationCase[] = [
   { token: '--meter-block-size', sentinel: length, component: 'Meter', select: '.a-meter', read: style('block-size'), expected: length },
+  { token: '--meter-track', sentinel: color, component: 'Meter', select: '.a-meter', read: style('background-color'), expected: color },
   { token: '--meter-gap', sentinel: length, component: 'Meter', select: '.a-meter', read: style('column-gap'), expected: length },
   { token: '--meter-radius', sentinel: length, component: 'Meter', select: '.a-meter', read: style('border-top-left-radius'), expected: length },
 ];

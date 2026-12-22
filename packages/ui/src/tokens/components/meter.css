@@ -1,6 +1,8 @@
 :root {
   /* §5.11: segmented budget bars are this tall, with this gap between segments */
   --meter-block-size: 8px;
+  /* Shows in the part of the bar the segments leave over, and in the gaps */
+  --meter-track: var(--fill-secondary);
   --meter-gap: var(--ref-space-2);
   --meter-radius: var(--radius-indicator);
 }

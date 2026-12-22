@@ -37,6 +37,13 @@ test('max scales the value, and a value past it fills the track', async () => {
   expect(share()).toBeCloseTo(1, 2);
 });
 
+test('a value just short of max does not paint as complete', async () => {
+  await render(<ProgressBar value={0.996} label="Upload" />);
+  const track = find('.a-progress-bar').getBoundingClientRect();
+  const value = find('.a-progress-bar-value').getBoundingClientRect();
+  expect(value.width).toBeCloseTo(track.width * 0.996, 1);
+});
+
 test('a tone paints its solid', async () => {
   await render(<ProgressBar value={0.5} tone="critical" label="Disk" />);
   expect(fill()).toBe(color('--tone-critical-solid'));
