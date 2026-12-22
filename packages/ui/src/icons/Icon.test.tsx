@@ -19,8 +19,9 @@ test('iconNames lists every source file, sorted', () => {
   const fromFiles = Object.keys(sources)
     .map((path) => path.replace('./svg/', '').replace('.svg', ''))
     .sort();
-  expect(iconNames).toHaveLength(38);
+  expect(iconNames).toHaveLength(39);
   expect(iconNames).toContain('missions');
+  expect(iconNames).toContain('close');
   expect(iconNames).toContain('chevron-right');
   expect([...iconNames]).toEqual(fromFiles);
 });
@@ -63,4 +64,9 @@ test('the sprite holds one symbol per name and keeps stroke="none"', async () =>
   const expected = Object.values(sources).reduce((sum, source) => sum + count(source), 0);
   expect(expected).toBeGreaterThan(0);
   expect(count(text)).toBe(expected);
+});
+
+test('the close icon renders a use that references #close', async () => {
+  await render(<Icon name="close" />);
+  expect(find('svg.a-icon use').getAttribute('href')).toMatch(/#close$/);
 });

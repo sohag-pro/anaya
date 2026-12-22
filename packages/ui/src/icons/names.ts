@@ -13,6 +13,7 @@ export const iconNames = [
   'chevron-right',
   'circle',
   'clock',
+  'close',
   'cloud',
   'ellipsis',
   'gauge',
