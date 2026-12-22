@@ -232,6 +232,20 @@
   --symbol-md: 1.75rem;
   --symbol-lg: 2rem;
   --symbol-xl: 2.25rem;
+
+  /* Symbol (§5.10): the hue gradient and the top highlight. Gradients live here, not in component tokens. */
+  --symbol-bg-blue: linear-gradient(140deg, var(--hue-blue), var(--solid-blue));
+  --symbol-bg-green: linear-gradient(140deg, var(--hue-green), var(--solid-green));
+  --symbol-bg-orange: linear-gradient(140deg, var(--hue-orange), var(--solid-orange));
+  --symbol-bg-red: linear-gradient(140deg, var(--hue-red), var(--solid-red));
+  --symbol-bg-purple: linear-gradient(140deg, var(--hue-purple), var(--solid-purple));
+  --symbol-bg-teal: linear-gradient(140deg, var(--hue-teal), var(--solid-teal));
+  --symbol-bg-indigo: linear-gradient(140deg, var(--hue-indigo), var(--solid-indigo));
+  --symbol-bg-yellow: linear-gradient(140deg, var(--hue-yellow), var(--solid-yellow));
+  --symbol-bg-pink: linear-gradient(140deg, var(--hue-pink), var(--solid-pink));
+  --symbol-bg-mint: linear-gradient(140deg, var(--hue-mint), var(--solid-mint));
+  --symbol-bg-gray: linear-gradient(140deg, var(--hue-gray), var(--solid-gray));
+  --shadow-symbol: inset 0 0.5px 0 rgb(255 255 255 / 0.3);
   --content-max: 1280px;
 
   /* Type (§5.6). Regular sizes; the compact-metrics block below switches them. */

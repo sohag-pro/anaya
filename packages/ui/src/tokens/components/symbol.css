@@ -1,0 +1,7 @@
+:root {
+  /* The corner radius is this share of the Symbol's size (§5.4), so it scales with every size */
+  --symbol-radius-ratio: 0.28;
+  --symbol-glyph-color: var(--ref-white);
+  --symbol-glyph-stroke: 1.5;
+  --symbol-shadow: var(--shadow-symbol);
+}

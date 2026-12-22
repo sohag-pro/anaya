@@ -61,3 +61,5 @@ export { Menu, MenuItem } from './components/Menu/Menu';
 export type { MenuProps, MenuItemProps } from './components/Menu/Menu';
 export { MenuTrigger } from './components/Menu/MenuTrigger';
 export type { MenuTriggerProps } from './components/Menu/MenuTrigger';
+export { Symbol, symbolHues, symbolShapes, symbolSizes } from './components/Symbol/Symbol';
+export type { SymbolHue, SymbolProps, SymbolShape, SymbolSize } from './components/Symbol/Symbol';

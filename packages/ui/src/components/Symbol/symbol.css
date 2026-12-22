@@ -1,0 +1,38 @@
+/* --radius-symbol is computed on each Symbol from its own size, like --radius-inset on a Surface. */
+.a-symbol[data-size="sm"] { --symbol-size: var(--symbol-sm); --icon-context-size: var(--icon-size-sm); }
+.a-symbol[data-size="md"] { --symbol-size: var(--symbol-md); --icon-context-size: var(--icon-size-md); }
+.a-symbol[data-size="lg"] { --symbol-size: var(--symbol-lg); --icon-context-size: var(--icon-size-lg); }
+.a-symbol[data-size="xl"] { --symbol-size: var(--symbol-xl); --icon-context-size: var(--icon-size-xl); }
+
+.a-symbol[data-hue="blue"] { --_bg: var(--symbol-bg-blue); }
+.a-symbol[data-hue="green"] { --_bg: var(--symbol-bg-green); }
+.a-symbol[data-hue="orange"] { --_bg: var(--symbol-bg-orange); }
+.a-symbol[data-hue="red"] { --_bg: var(--symbol-bg-red); }
+.a-symbol[data-hue="purple"] { --_bg: var(--symbol-bg-purple); }
+.a-symbol[data-hue="teal"] { --_bg: var(--symbol-bg-teal); }
+.a-symbol[data-hue="indigo"] { --_bg: var(--symbol-bg-indigo); }
+.a-symbol[data-hue="yellow"] { --_bg: var(--symbol-bg-yellow); }
+.a-symbol[data-hue="pink"] { --_bg: var(--symbol-bg-pink); }
+.a-symbol[data-hue="mint"] { --_bg: var(--symbol-bg-mint); }
+.a-symbol[data-hue="gray"] { --_bg: var(--symbol-bg-gray); }
+
+.a-symbol[data-shape="squircle"] { --_radius: var(--radius-symbol); }
+.a-symbol[data-shape="circle"] { --_radius: 50%; }
+
+.a-symbol {
+  --_bg: var(--symbol-bg-gray);
+  --radius-symbol: calc(var(--symbol-size) * var(--symbol-radius-ratio));
+  --icon-stroke-width: var(--symbol-glyph-stroke);
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--symbol-size);
+  block-size: var(--symbol-size);
+  border-radius: var(--_radius);
+  background: var(--_bg);
+  box-shadow: var(--symbol-shadow);
+  color: var(--symbol-glyph-color);
+}

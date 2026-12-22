@@ -22,6 +22,7 @@
 @import "./tokens/components/page-header.css" layer(tokens);
 @import "./tokens/components/sheet.css" layer(tokens);
 @import "./tokens/components/menu.css" layer(tokens);
+@import "./tokens/components/symbol.css" layer(tokens);
 @import "./tokens/themes/appearance.css" layer(themes);
 @import "./tokens/themes/accent.css" layer(themes);
 @import "./tokens/themes/text-size.css" layer(themes);
@@ -46,3 +47,4 @@
 @import "./components/PageHeader/page-header.css" layer(components);
 @import "./components/Sheet/sheet.css" layer(components);
 @import "./components/Menu/menu.css" layer(components);
+@import "./components/Symbol/symbol.css" layer(components);

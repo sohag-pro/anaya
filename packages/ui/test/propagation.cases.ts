@@ -652,6 +652,13 @@ const menu: PropagationCase[] = [
   { token: '--menu-item-disabled-opacity', sentinel: '0.7', component: 'Menu', select: `${menuItem}[data-disabled]`, read: style('opacity'), expected: '0.7', setup: disableMenuItem },
 ];
 
+const symbol: PropagationCase[] = [
+  { token: '--symbol-radius-ratio', sentinel: '0.5', component: 'Symbol', select: '.a-symbol[data-shape="squircle"][data-size="md"]', read: style('border-top-left-radius'), expected: '14px' },
+  { token: '--symbol-glyph-color', sentinel: color, component: 'Symbol', select: '.a-symbol', read: style('color'), expected: color },
+  { token: '--symbol-glyph-stroke', sentinel: '3', component: 'Symbol', select: '.a-symbol .a-icon', read: style('stroke-width'), expected: '3px' },
+  { token: '--symbol-shadow', sentinel: shadow, component: 'Symbol', select: '.a-symbol', read: style('box-shadow'), expected: shadowComputed },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -664,4 +671,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...system];
