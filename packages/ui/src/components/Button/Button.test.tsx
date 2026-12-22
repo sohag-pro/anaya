@@ -278,6 +278,15 @@ test.each(buttonOptions.variant)('forced colors give a %s button a visible outli
   expect(getComputedStyle(find('.a-button')).outlineStyle).toBe('solid');
 });
 
+test('a focused glass button keeps its 3px focus ring under forced colors', async () => {
+  await emulateMedia({ 'forced-colors': 'active' });
+  await render(<Button variant="glass">Approve</Button>);
+  await userEvent.tab();
+  const el = find('.a-button');
+  expect(el.hasAttribute('data-focus-visible')).toBe(true);
+  expect(getComputedStyle(el).outlineWidth).toBe('3px');
+});
+
 test('every combination passes axe', async () => {
   const view = await render(
     <div>

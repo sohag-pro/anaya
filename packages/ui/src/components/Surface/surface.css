@@ -65,9 +65,9 @@
 }
 
 @media (forced-colors: active) {
-  /* !important so no override, layered or not, removes the outline. */
+  /* !important so no override, layered or not, removes the outline. A focused glass button is also a surface, so the focus ring keeps its own rule. */
   /* stylelint-disable declaration-no-important -- the one sanctioned use: an accessibility guarantee under forced colors */
-  .a-surface {
+  .a-surface:not([data-focus-visible]) {
     outline: var(--surface-forced-outline) !important;
     /* stylelint-enable declaration-no-important */
   }
