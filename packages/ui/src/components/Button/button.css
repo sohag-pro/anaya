@@ -7,6 +7,7 @@
   --_height: var(--button-height-md);
   --_padding: var(--button-padding-inline-md);
   --_hit: var(--button-hit-inset-md);
+  --_hit-inline: var(--_hit);
   --_layer: none;
   --icon-context-size: var(--button-icon-size);
 
@@ -33,7 +34,8 @@
   &::after {
     content: "";
     position: absolute;
-    inset: var(--_hit);
+    inset-block: var(--_hit);
+    inset-inline: var(--_hit-inline);
   }
 
   &[data-size="sm"] {
@@ -45,6 +47,12 @@
     --_height: var(--button-height-lg);
     --_padding: var(--button-padding-inline-lg);
     --_hit: var(--button-hit-inset-lg);
+  }
+
+  /* In a controls row the hit area reaches at most half the gap, so neighbours never overlap */
+  .a-row[data-controls] > & {
+    /* stylelint-disable-next-line csstools/value-no-unknown-custom-properties -- the slot is set by the row, which holds the gap */
+    --_hit-inline: max(var(--_hit), calc(var(--button-neighbour-clearance) - var(--_neighbour-gap) * var(--button-neighbour-share)));
   }
 
   &[data-variant="primary"] {

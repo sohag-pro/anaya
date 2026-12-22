@@ -29,6 +29,33 @@ test('Stack as a list gets the list role', async () => {
   expect(find('.a-stack').getAttribute('role')).toBe('list');
 });
 
+test('Row with wrapAfter keeps items whole and wraps them with that gap between lines', async () => {
+  await render(
+    <div style={{ inlineSize: '120px' }}>
+      <Row wrapAfter="lg">
+        <span>First action</span>
+        <span>Second action</span>
+      </Row>
+    </div>,
+  );
+  const row = find('.a-row');
+  expect(getComputedStyle(row).flexWrap).toBe('wrap');
+  expect(getComputedStyle(row).rowGap).toBe('16px');
+  const [a, b] = [...row.children] as HTMLElement[];
+  expect(getComputedStyle(a!).minInlineSize).toBe('max-content');
+  expect(b!.getBoundingClientRect().top).toBeGreaterThan(a!.getBoundingClientRect().bottom);
+});
+
+test('Row controls lifts a small gap to the small step and sets data-controls', async () => {
+  await render(
+    <Row controls gap="2xs">
+      {items}
+    </Row>,
+  );
+  expect(find('.a-row').dataset.controls).toBe('true');
+  expect(getComputedStyle(find('.a-row')).columnGap).toBe('8px');
+});
+
 test('Row justifies and wraps', async () => {
   await render(
     <Row justify="between" wrap>

@@ -16,6 +16,9 @@
   --button-hit-inset-sm: min(0px, calc((var(--button-height-sm) - var(--hit-min)) / 2));
   --button-hit-inset-md: min(0px, calc((var(--button-height-md) - var(--hit-min)) / 2));
   --button-hit-inset-lg: min(0px, calc((var(--button-height-lg) - var(--hit-min)) / 2));
+  /* Beside another control each hit area reaches this share of the gap, less the clearance, so two never overlap */
+  --button-neighbour-share: 0.5;
+  --button-neighbour-clearance: 0.5px;
   --button-forced-outline: var(--forced-outline);
 
   /* Primary: solid accent, the one main action in a view */

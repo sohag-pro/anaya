@@ -2,9 +2,10 @@ import { expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { expectNoAxeViolations } from '../../../test/a11y';
-import { emulateMedia, resolve } from '../../../test/css';
+import { emulateMedia, emulateTouch, resolve } from '../../../test/css';
 import { applySettings } from '../../settings';
 import { combinations } from '../../gallery';
+import { Row } from '../../layout/Row';
 import { Button, buttonOptions } from './Button';
 
 function find(selector: string): HTMLElement {
@@ -247,6 +248,61 @@ test('on a compact screen a small button is 32px tall and its hit area is 44px',
   // The hit area reaches 6px past each edge.
   expect(hitsBeyond(el, 5.5)).toEqual(everyEdge);
   expect(hitsBeyond(el, 7.25)).toEqual(noEdge);
+});
+
+/** The element at the middle of `a`'s block axis, `dx` px right of `a`'s inline end edge (negative: inside). */
+function neighbourHits(first: HTMLElement, second: HTMLElement): readonly [Element | null, Element | null] {
+  const a = first.getBoundingClientRect();
+  const b = second.getBoundingClientRect();
+  return [
+    document.elementFromPoint(a.right + 0.5, a.top + a.height / 2),
+    document.elementFromPoint(b.left - 0.5, b.top + b.height / 2),
+  ];
+}
+
+test('neighbouring small buttons in a controls row do not share hit area on a compact screen', async () => {
+  await page.viewport(390, 844);
+  await render(
+    <Row controls gap="xs">
+      <Button size="sm">Later</Button>
+      <Button size="sm">Review</Button>
+    </Row>,
+  );
+  const [first, second] = [...document.querySelectorAll<HTMLElement>('.a-button')] as [HTMLElement, HTMLElement];
+  // The row lifts the gap to the small step.
+  expect(second.getBoundingClientRect().left - first.getBoundingClientRect().right).toBe(8);
+  const [nearFirst, nearSecond] = neighbourHits(first, second);
+  expect(nearFirst).toBe(first);
+  expect(nearSecond).toBe(second);
+  // The block axis keeps the full 44px target.
+  expect(getComputedStyle(first, '::after').top).toBe('-6px');
+});
+
+test('neighbouring small buttons in a controls row do not share hit area under a coarse pointer', async () => {
+  await page.viewport(1280, 800);
+  await emulateTouch(true);
+  await render(
+    <Row controls gap="xs">
+      <Button size="sm">Later</Button>
+      <Button size="sm">Review</Button>
+    </Row>,
+  );
+  const [first, second] = [...document.querySelectorAll<HTMLElement>('.a-button')] as [HTMLElement, HTMLElement];
+  const [nearFirst, nearSecond] = neighbourHits(first, second);
+  expect(nearFirst).toBe(first);
+  expect(nearSecond).toBe(second);
+});
+
+test('outside a controls row the hit area keeps its full inline reach', async () => {
+  await page.viewport(390, 844);
+  await render(
+    <div style={{ padding: '16px' }}>
+      <Button size="sm">Later</Button>
+    </div>,
+  );
+  const hit = getComputedStyle(find('.a-button'), '::after');
+  expect(hit.left).toBe('-6px');
+  expect(hit.right).toBe('-6px');
 });
 
 test('a long unbroken label is cut with an ellipsis inside the parent width', async () => {

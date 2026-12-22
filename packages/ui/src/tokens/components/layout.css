@@ -5,6 +5,7 @@
   --page-padding-end: var(--page-inset-end);
   --stack-gap: var(--gap-md);
   --row-gap: var(--gap-sm);
+  --row-controls-min-gap: var(--gap-sm);
   --grid-gap: var(--gap-grid);
   --grid-min-sm: 10rem;
   --grid-min-md: 15rem;

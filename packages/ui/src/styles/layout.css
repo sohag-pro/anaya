@@ -19,6 +19,16 @@
 :where(.a-stack, .a-row, .a-grid)[data-gap="section"] { --_gap: var(--gap-section); }
 :where(.a-stack, .a-row, .a-grid)[data-gap="grid"] { --_gap: var(--gap-grid); }
 
+:where(.a-row)[data-wrap-after="2xs"] { --_wrap-gap: var(--gap-2xs); }
+:where(.a-row)[data-wrap-after="xs"] { --_wrap-gap: var(--gap-xs); }
+:where(.a-row)[data-wrap-after="sm"] { --_wrap-gap: var(--gap-sm); }
+:where(.a-row)[data-wrap-after="md"] { --_wrap-gap: var(--gap-md); }
+:where(.a-row)[data-wrap-after="lg"] { --_wrap-gap: var(--gap-lg); }
+:where(.a-row)[data-wrap-after="xl"] { --_wrap-gap: var(--gap-xl); }
+:where(.a-row)[data-wrap-after="2xl"] { --_wrap-gap: var(--gap-2xl); }
+:where(.a-row)[data-wrap-after="section"] { --_wrap-gap: var(--gap-section); }
+:where(.a-row)[data-wrap-after="grid"] { --_wrap-gap: var(--gap-grid); }
+
 .a-stack[data-gap="md"] { --_gap: var(--stack-gap); }
 .a-row[data-gap="sm"] { --_gap: var(--row-gap); }
 .a-grid[data-gap="grid"] { --_gap: var(--grid-gap); }
@@ -50,6 +60,23 @@
 .a-row[data-justify="end"] { justify-content: flex-end; }
 .a-row[data-justify="between"] { justify-content: space-between; }
 .a-row[data-wrap="true"] { flex-wrap: wrap; }
+
+/* Neighbouring controls keep at least the small gap, and tell their buttons how much room the gap leaves. */
+.a-row[data-controls] {
+  --_neighbour-gap: var(--_gap);
+}
+.a-row[data-controls][data-gap="2xs"],
+.a-row[data-controls][data-gap="xs"] {
+  --_gap: var(--row-controls-min-gap);
+  --_neighbour-gap: var(--row-controls-min-gap);
+}
+
+/* wrapAfter: items stay whole, and the row wraps when they do not fit, with this gap between lines. */
+.a-row[data-wrap-after] {
+  flex-wrap: wrap;
+  row-gap: var(--_wrap-gap);
+}
+.a-row[data-wrap-after] > * { min-inline-size: max-content; }
 
 .a-grid {
   display: grid;

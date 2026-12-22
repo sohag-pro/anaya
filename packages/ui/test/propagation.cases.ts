@@ -1,4 +1,4 @@
-import { userEvent } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { emulateMedia } from './css';
 
 export interface PropagationCase {
@@ -68,7 +68,42 @@ const radius = (token: Token, component: string, select: string, unchanged?: str
   unchanged,
 });
 
+/** Marks every Row of the extra-small and smallest gaps as a controls row, as a page of buttons would. */
+const makeRowsControls = async () => {
+  for (const row of document.querySelectorAll('[data-gallery-render] .a-row[data-gap="xs"], [data-gallery-render] .a-row[data-gap="2xs"]')) {
+    row.setAttribute('data-controls', 'true');
+  }
+};
+
+/** Puts a controls row of two small buttons next to the gallery's own buttons. */
+const addControlsRow = async () => {
+  await page.viewport(390, 844); // compact, where a small button's hit area reaches 6px past its edge
+  const host = document.querySelector('[data-gallery-render]');
+  const source = host?.querySelector('.a-button');
+  if (!host || !source) throw new Error('no button to put in a controls row');
+  const row = document.createElement('div');
+  row.className = 'a-row';
+  row.dataset.gap = 'sm';
+  row.dataset.controls = 'true';
+  for (let i = 0; i < 2; i++) {
+    const button = source.cloneNode(true) as HTMLElement;
+    button.dataset.size = 'sm';
+    row.append(button);
+  }
+  host.append(row);
+};
+
 const layout: PropagationCase[] = [
+  {
+    token: '--row-controls-min-gap',
+    sentinel: length,
+    component: 'Row',
+    select: '.a-row[data-controls]',
+    read: style('column-gap'),
+    expected: length,
+    unchanged: '.a-row:not([data-controls])',
+    setup: makeRowsControls,
+  },
   { token: '--page-max-inline-size', sentinel: length, component: 'Page', select: '.a-page', read: style('max-inline-size'), expected: length },
   { token: '--page-padding-inline', sentinel: length, component: 'Page', select: '.a-page', read: style('padding-inline-start'), expected: length },
   { token: '--page-padding-start', sentinel: length, component: 'Page', select: '.a-page', read: style('padding-block-start'), expected: length },
@@ -275,6 +310,26 @@ const button: PropagationCase[] = [
       },
     ];
   }),
+  {
+    token: '--button-neighbour-clearance',
+    sentinel: length,
+    component: 'Button',
+    select: '.a-row[data-controls] > .a-button',
+    read: pseudo('left', '::after'),
+    // The row gap (8px) halved is 4px, so a 7px clearance puts the hit area 3px inside the button.
+    expected: '3px',
+    setup: addControlsRow,
+  },
+  {
+    token: '--button-neighbour-share',
+    sentinel: '0.25',
+    component: 'Button',
+    select: '.a-row[data-controls] > .a-button',
+    read: pseudo('left', '::after'),
+    // A quarter of the 8px gap is 2px, so the hit area sits 0.5px less 2px, 1.5px, outside the button.
+    expected: '-1.5px',
+    setup: addControlsRow,
+  },
   { token: '--button-gap', sentinel: length, component: 'Button', select: '.a-button', read: style('column-gap'), expected: length },
   { token: '--button-font', sentinel: font, component: 'Button', select: '.a-button', read: style('font-size'), expected: '21px' },
   { token: '--button-tracking', sentinel: length, component: 'Button', select: '.a-button', read: style('letter-spacing'), expected: length },
