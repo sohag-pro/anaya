@@ -81,3 +81,5 @@ export { Tile } from './components/Tile/Tile';
 export type { TileProps } from './components/Tile/Tile';
 export { Timeline } from './components/Timeline/Timeline';
 export type { TimelineEvent, TimelineProps } from './components/Timeline/Timeline';
+export { Carousel } from './components/Carousel/Carousel';
+export type { CarouselProps } from './components/Carousel/Carousel';

@@ -1,0 +1,46 @@
+.a-carousel {
+  --_gap: var(--carousel-gap);
+  --_item-min-inline-size: var(--carousel-item-min-inline-size);
+  /* The safe-area insets are physical, so both sides take the larger one. */
+  --_padding-inline: max(var(--carousel-padding-inline), env(safe-area-inset-left), env(safe-area-inset-right));
+  --_mask: var(--carousel-radius-mask);
+
+  min-inline-size: 0;
+}
+
+/* The mask would fade the track's own outline, so the ring is drawn around the whole row. */
+.a-carousel:has(> .a-carousel-track:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.a-carousel-track {
+  display: flex;
+  gap: var(--_gap);
+  margin: 0;
+  /* Room for a focus ring inside an item, which the scroller would otherwise clip */
+  padding-block: var(--gap-sm);
+  padding-inline: var(--_padding-inline);
+  /* For browsers without the logical property */
+  /* stylelint-disable-next-line logical-css/require-logical-properties */
+  overflow-x: auto;
+  overflow-inline: auto;
+  scroll-snap-type: inline mandatory;
+  /* Without this an item snaps to the edge of the row, past the padding */
+  scroll-padding-inline: var(--_padding-inline);
+  scrollbar-width: none;
+  outline: none;
+
+  /* Fades whatever reaches either edge: a fade, the solid middle and a fade. */
+  mask-image: var(--fade-inline-start), var(--fade-solid), var(--fade-inline-end);
+  mask-size: var(--_mask) 100%, calc(100% - var(--_mask) - var(--_mask)) 100%, var(--_mask) 100%;
+  mask-position: left, center, right;
+  mask-repeat: no-repeat;
+}
+
+.a-carousel-item {
+  display: grid;
+  flex: 0 0 var(--_item-min-inline-size);
+  min-inline-size: 0;
+  scroll-snap-align: start;
+}

@@ -1,0 +1,7 @@
+:root {
+  --carousel-gap: var(--gap-md);
+  --carousel-item-min-inline-size: 288px;
+  --carousel-padding-inline: var(--page-inset-inline);
+  /* How far in from each edge items fade out */
+  --carousel-radius-mask: 10px;
+}

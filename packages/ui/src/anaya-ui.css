@@ -31,6 +31,7 @@
 @import "./tokens/components/tile.css" layer(tokens);
 @import "./tokens/components/check-circle.css" layer(tokens);
 @import "./tokens/components/timeline.css" layer(tokens);
+@import "./tokens/components/carousel.css" layer(tokens);
 @import "./tokens/themes/appearance.css" layer(themes);
 @import "./tokens/themes/accent.css" layer(themes);
 @import "./tokens/themes/text-size.css" layer(themes);
@@ -64,3 +65,4 @@
 @import "./components/Tile/tile.css" layer(components);
 @import "./components/CheckCircle/check-circle.css" layer(components);
 @import "./components/Timeline/timeline.css" layer(components);
+@import "./components/Carousel/carousel.css" layer(components);

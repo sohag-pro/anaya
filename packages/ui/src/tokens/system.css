@@ -193,6 +193,10 @@
   --scroll-edge-mirror: var(--ref-mirror);
   --scroll-edge-fade: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%);
   --live-throttle: 10000ms;
+  /* The three parts of a row that fades at both ends (Carousel). Alpha only, as above. */
+  --fade-inline-start: linear-gradient(to right, transparent, #000);
+  --fade-solid: linear-gradient(#000, #000);
+  --fade-inline-end: linear-gradient(to left, transparent, #000);
 
   /* Spacing roles (§5.7) */
   --gap-2xs: var(--ref-space-2);

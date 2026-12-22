@@ -747,6 +747,13 @@ const timeline: PropagationCase[] = [
   { token: '--timeline-when-color', sentinel: color, component: 'Timeline', select: '.a-timeline-when', read: style('color'), expected: color },
 ];
 
+const carousel: PropagationCase[] = [
+  { token: '--carousel-gap', sentinel: length, component: 'Carousel', select: '.a-carousel-track', read: style('column-gap'), expected: length },
+  { token: '--carousel-item-min-inline-size', sentinel: length, component: 'Carousel', select: '.a-carousel-item', read: style('flex-basis'), expected: length },
+  { token: '--carousel-padding-inline', sentinel: '77px', component: 'Carousel', select: '.a-carousel-track', read: style('padding-inline-start'), expected: '77px' },
+  { token: '--carousel-radius-mask', sentinel: length, component: 'Carousel', select: '.a-carousel-track', read: (el) => getComputedStyle(el).maskSize.split(' ')[0]!, expected: length },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -759,4 +766,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...system];
