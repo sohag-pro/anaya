@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { expectNoAxeViolations } from '../../../test/a11y';
-import { resolve } from '../../../test/css';
+import { emulateMedia, resolve } from '../../../test/css';
 import { applySettings } from '../../settings';
 import { Dot } from './Dot';
 
@@ -14,7 +14,10 @@ function find(selector: string): HTMLElement {
 const settings = (reduceMotion: boolean) =>
   applySettings({ appearance: 'light', accent: 'blue', textSize: 'default', reduceTransparency: false, increaseContrast: false, reduceMotion });
 
-afterEach(() => settings(false));
+afterEach(async () => {
+  settings(false);
+  await emulateMedia({ 'forced-colors': 'none' });
+});
 
 test('a dot is an 8 pixel circle', async () => {
   await render(<Dot />);
@@ -91,4 +94,12 @@ test('axe finds no violations', async () => {
     </>,
   );
   await expectNoAxeViolations(view.container);
+});
+
+test('under forced colors the dot keeps a solid fill in the text color', async () => {
+  await emulateMedia({ 'forced-colors': 'active' });
+  await render(<Dot tone="success" />);
+  const style = getComputedStyle(find('.a-dot'));
+  expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+  expect(style.backgroundColor).toBe(resolve('CanvasText', 'background-color'));
 });

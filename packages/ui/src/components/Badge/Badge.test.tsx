@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { expectNoAxeViolations } from '../../../test/a11y';
-import { resolve } from '../../../test/css';
+import { emulateMedia, resolve } from '../../../test/css';
 import { Badge } from './Badge';
 
 function find(selector: string): HTMLElement {
@@ -56,4 +56,18 @@ test('axe finds no violations', async () => {
     </>,
   );
   await expectNoAxeViolations(view.container);
+});
+
+test('under forced colors the capsule is drawn by a border', async () => {
+  await emulateMedia({ 'forced-colors': 'active' });
+  await render(<Badge>5</Badge>);
+  const style = getComputedStyle(find('.a-badge'));
+  expect(style.borderTopStyle).toBe('solid');
+  expect(style.borderTopWidth).toBe('1px');
+  await emulateMedia({ 'forced-colors': 'none' });
+});
+
+test('the badge is the positioning context for its hidden text', async () => {
+  await render(<Badge>5</Badge>);
+  expect(getComputedStyle(find('.a-badge')).position).toBe('relative');
 });

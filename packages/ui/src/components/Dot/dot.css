@@ -37,3 +37,10 @@
 .a-dot[data-live] {
   animation: a-dot-pulse var(--dot-live-duration) var(--dot-live-easing) infinite;
 }
+
+@media (forced-colors: active) {
+  .a-dot {
+    forced-color-adjust: none;
+    background: var(--dot-forced-fill);
+  }
+}

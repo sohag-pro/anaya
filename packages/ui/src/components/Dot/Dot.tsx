@@ -17,6 +17,7 @@ export interface DotProps {
 
 /** A small status circle. */
 export function Dot({ tone, hue, live = false, label }: DotProps) {
+  // Belt and braces: the stylesheet already lets a hue win, and this keeps the markup honest too.
   if (import.meta.env.DEV && tone && hue) console.warn('Dot: both tone and hue set; hue takes precedence');
   return (
     <span

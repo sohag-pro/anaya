@@ -5,4 +5,6 @@
   --dot-live-opacity-low: 0.45;
   --dot-live-duration: var(--duration-live);
   --dot-live-easing: var(--ease-live);
+  /* Forced colors repaint backgrounds as Canvas, so the dot keeps a solid fill in the text color */
+  --dot-forced-fill: CanvasText;
 }

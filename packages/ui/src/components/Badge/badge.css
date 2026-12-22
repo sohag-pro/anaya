@@ -4,6 +4,7 @@
 .a-badge {
   --_bg: var(--badge-bg-neutral);
 
+  position: relative;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -28,4 +29,10 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .a-badge {
+    border: var(--badge-forced-border);
+  }
 }

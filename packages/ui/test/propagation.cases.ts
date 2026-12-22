@@ -666,6 +666,9 @@ const dot: PropagationCase[] = [
   { token: '--dot-live-easing', sentinel: 'linear', component: 'Dot', select: '.a-dot[data-live]', read: style('animation-timing-function'), expected: 'linear' },
 ];
 
+const dotForced: PropagationCase = { token: '--dot-forced-fill', sentinel: color, component: 'Dot', select: '.a-dot', read: style('background-color'), expected: color, setup: forcedColors };
+const badgeForced: PropagationCase = { token: '--badge-forced-border', sentinel: forcedOutline, component: 'Badge', select: '.a-badge', read: style('border-top-width'), expected: length, setup: forcedColors };
+
 const badge: PropagationCase[] = [
   { token: '--badge-min-size', sentinel: '77px', component: 'Badge', select: '.a-badge', read: style('min-inline-size'), expected: '77px' },
   { token: '--badge-padding-inline', sentinel: length, component: 'Badge', select: '.a-badge', read: style('padding-inline-start'), expected: length },
@@ -694,4 +697,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, ...badge, ...separator, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...system];

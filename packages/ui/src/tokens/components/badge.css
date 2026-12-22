@@ -7,4 +7,6 @@
   --badge-color: var(--text-on-solid);
   --badge-bg-neutral: var(--tone-neutral-solid);
   --badge-bg-critical: var(--tone-critical-solid);
+  /* Forced colors repaint backgrounds as Canvas, so the capsule is drawn by its border */
+  --badge-forced-border: var(--forced-outline);
 }
