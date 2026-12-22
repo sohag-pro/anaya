@@ -32,9 +32,20 @@ const LAYER_NAMES = new Set(['reset', 'tokens', 'base', 'layout', 'components', 
 const layered = ruleOf('layered', {
   unlayered: (what) => `Unexpected ${what} outside a layer`,
   badImport: (params) => `Unexpected @import ${params}: import with layer(<name>), where name is one of ${[...LAYER_NAMES].join(', ')}`,
+  strayLayer: () => 'Unexpected @layer: only anaya-ui.css declares layers, and each import supplies its own',
   badLayer: (name) => `Unexpected layer "${name}": the layer set is ${[...LAYER_NAMES].join(', ')}`,
 }, [true, false], (root, result, primary, ruleName, messages) => {
   if (!primary) return;
+  const file = root.source?.input.file ?? '';
+  if (!/(^|[\\/])anaya-ui\.css$/.test(file)) {
+    // Imported stylesheets take their layer from the @import, so a top-level @layer would nest as X.X (§6.4).
+    root.each((node) => {
+      if (node.type === 'atrule' && node.name.toLowerCase() === 'layer') {
+        utils.report({ message: messages.strayLayer(), node, result, ruleName });
+      }
+    });
+    return;
+  }
   root.each((node) => {
     if (node.type === 'comment') return;
     if (node.type === 'atrule' && node.name.toLowerCase() === 'import') {

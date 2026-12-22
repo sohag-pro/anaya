@@ -14,6 +14,8 @@ export default {
   plugins: [...anaya, 'stylelint-plugin-logical-css', 'stylelint-value-no-unknown-custom-properties'],
   ignoreFiles: ['**/node_modules/**', '**/dist/**', 'packages/ui/test/fixtures/**'],
   rules: {
+    // Entry file: layer declarations and layered imports. Every other file: no top-level @layer (§6.4).
+    'anaya/layered': true,
     'anaya/no-ref-tokens': true,
     'declaration-no-important': true,
     'selector-max-id': 0,
@@ -24,8 +26,6 @@ export default {
     'csstools/value-no-unknown-custom-properties': [true, { importFrom: globSync('packages/ui/src/tokens/**/*.css') }],
   },
   overrides: [
-    // Every imported stylesheet takes its layer from its @import in anaya-ui.css, so only the entry is checked (§6.4).
-    { files: ['packages/ui/src/anaya-ui.css'], rules: { 'anaya/layered': true } },
     {
       files: STRICT,
       rules: {
