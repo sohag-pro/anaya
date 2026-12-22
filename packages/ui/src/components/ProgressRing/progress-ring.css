@@ -1,0 +1,75 @@
+.a-progress-ring[data-tone="neutral"] { --_value: var(--tone-neutral-solid); }
+.a-progress-ring[data-tone="info"] { --_value: var(--tone-info-solid); }
+.a-progress-ring[data-tone="success"] { --_value: var(--tone-success-solid); }
+.a-progress-ring[data-tone="warning"] { --_value: var(--tone-warning-solid); }
+.a-progress-ring[data-tone="critical"] { --_value: var(--tone-critical-solid); }
+
+.a-progress-ring[data-hue="blue"] { --_value: var(--hue-blue); }
+.a-progress-ring[data-hue="green"] { --_value: var(--hue-green); }
+.a-progress-ring[data-hue="orange"] { --_value: var(--hue-orange); }
+.a-progress-ring[data-hue="red"] { --_value: var(--hue-red); }
+.a-progress-ring[data-hue="purple"] { --_value: var(--hue-purple); }
+.a-progress-ring[data-hue="teal"] { --_value: var(--hue-teal); }
+.a-progress-ring[data-hue="indigo"] { --_value: var(--hue-indigo); }
+.a-progress-ring[data-hue="yellow"] { --_value: var(--hue-yellow); }
+.a-progress-ring[data-hue="pink"] { --_value: var(--hue-pink); }
+.a-progress-ring[data-hue="mint"] { --_value: var(--hue-mint); }
+.a-progress-ring[data-hue="gray"] { --_value: var(--hue-gray); }
+
+.a-progress-ring {
+  --_size: var(--progress-ring-size);
+
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+
+  @media (--compact-metrics) {
+    --_size: var(--progress-ring-size-compact);
+  }
+}
+
+/* The ring and the caption share one cell, so the caption sits in the centre */
+.a-progress-ring > * {
+  grid-area: 1 / 1;
+}
+
+.a-progress-ring-svg {
+  /* The component sets the viewBox size inline */
+  --_box: 1;
+
+  inline-size: var(--_size);
+  block-size: var(--_size);
+}
+
+/* The radius leaves half the stroke inside the viewBox, where 50% is its half width and `--_box` its width */
+.a-progress-ring-track,
+.a-progress-ring-value {
+  r: calc(50% * (1 - var(--progress-ring-stroke) / var(--_box)));
+  stroke-width: var(--progress-ring-stroke);
+}
+
+.a-progress-ring-track {
+  stroke: var(--progress-ring-track);
+}
+
+.a-progress-ring-value {
+  stroke: var(--_value, var(--progress-ring-value));
+}
+
+.a-progress-ring-caption {
+  font: var(--type-title-3);
+  letter-spacing: var(--type-title-3-tracking);
+  /* After the font shorthand, which resets font-variant-numeric. */
+  font-variant-numeric: tabular-nums;
+  color: var(--progress-ring-caption-color);
+}
+
+@media (forced-colors: active) {
+  .a-progress-ring-track {
+    stroke: GrayText;
+  }
+
+  .a-progress-ring-value {
+    stroke: CanvasText;
+  }
+}

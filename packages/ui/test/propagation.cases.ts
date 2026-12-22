@@ -767,6 +767,19 @@ const meter: PropagationCase[] = [
   { token: '--meter-radius', sentinel: length, component: 'Meter', select: '.a-meter', read: style('border-top-left-radius'), expected: length },
 ];
 
+const progressRing: PropagationCase[] = [
+  { token: '--progress-ring-size', sentinel: length, component: 'ProgressRing', select: '.a-progress-ring-svg', read: style('inline-size'), expected: length, setup: regularViewport },
+  { token: '--progress-ring-size-compact', sentinel: length, component: 'ProgressRing', select: '.a-progress-ring-svg', read: style('inline-size'), expected: length, setup: compactViewport },
+  { token: '--progress-ring-stroke', sentinel: '3', component: 'ProgressRing', select: '.a-progress-ring-value', read: style('stroke-width'), expected: '3px' },
+  { token: '--progress-ring-track', sentinel: color, component: 'ProgressRing', select: '.a-progress-ring-track', read: style('stroke'), expected: color },
+  { token: '--progress-ring-value', sentinel: color, component: 'ProgressRing', select: '.a-progress-ring:not([data-tone], [data-hue]) .a-progress-ring-value', read: style('stroke'), expected: color },
+  { token: '--progress-ring-caption-color', sentinel: color, component: 'ProgressRing', select: '.a-progress-ring-caption', read: style('color'), expected: color },
+];
+
+const statusLabel: PropagationCase[] = [
+  { token: '--status-label-gap', sentinel: length, component: 'StatusLabel', select: '.a-status-label', read: style('column-gap'), expected: length },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -779,4 +792,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...system];

@@ -1,0 +1,11 @@
+/* §5.11: usage rings */
+:root {
+  --progress-ring-size: 64px;
+  --progress-ring-size-compact: 72px;
+  /* In the units of the ring's viewBox, so it scales with the ring */
+  --progress-ring-stroke: 7;
+  --progress-ring-track: var(--fill-secondary);
+  /* The arc when neither a tone nor a hue is set */
+  --progress-ring-value: var(--accent-solid);
+  --progress-ring-caption-color: var(--text-primary);
+}

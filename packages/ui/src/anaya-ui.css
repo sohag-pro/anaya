@@ -34,6 +34,8 @@
 @import "./tokens/components/carousel.css" layer(tokens);
 @import "./tokens/components/progress-bar.css" layer(tokens);
 @import "./tokens/components/meter.css" layer(tokens);
+@import "./tokens/components/progress-ring.css" layer(tokens);
+@import "./tokens/components/status-label.css" layer(tokens);
 @import "./tokens/themes/appearance.css" layer(themes);
 @import "./tokens/themes/accent.css" layer(themes);
 @import "./tokens/themes/text-size.css" layer(themes);
@@ -70,3 +72,5 @@
 @import "./components/Carousel/carousel.css" layer(components);
 @import "./components/ProgressBar/progress-bar.css" layer(components);
 @import "./components/Meter/meter.css" layer(components);
+@import "./components/ProgressRing/progress-ring.css" layer(components);
+@import "./components/StatusLabel/status-label.css" layer(components);

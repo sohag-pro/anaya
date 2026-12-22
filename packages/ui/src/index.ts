@@ -87,3 +87,7 @@ export { ProgressBar } from './components/ProgressBar/ProgressBar';
 export type { ProgressBarProps } from './components/ProgressBar/ProgressBar';
 export { Meter } from './components/Meter/Meter';
 export type { MeterProps, MeterSegment } from './components/Meter/Meter';
+export { ProgressRing } from './components/ProgressRing/ProgressRing';
+export type { ProgressRingProps } from './components/ProgressRing/ProgressRing';
+export { StatusLabel } from './components/StatusLabel/StatusLabel';
+export type { StatusLabelProps } from './components/StatusLabel/StatusLabel';
