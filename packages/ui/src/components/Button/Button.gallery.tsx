@@ -6,9 +6,9 @@ import { Button, buttonOptions, type ButtonVariant } from './Button';
 
 const variants = buttonOptions.variant;
 
-/** Tinted buttons are card actions, so they sit on a card. Every other variant sits on the backdrop. */
+/** Tinted and secondary buttons are card controls, so they sit on a card. Every other variant sits on the backdrop. */
 function placed(variant: ButtonVariant, button: ReactNode): ReactNode {
-  if (variant !== 'tinted') return button;
+  if (variant !== 'tinted' && variant !== 'secondary') return button;
   return (
     <Card>
       <Row>{button}</Row>
@@ -39,9 +39,9 @@ export default [
           </Row>
         ),
       },
-      { label: 'With an icon', render: () => <Button icon="check">Approve</Button> },
-      { label: 'Disabled', render: () => <Button isDisabled>Approve and start</Button> },
-      { label: 'Long label', render: () => <Button>{'Approve and start the weekly review of every open task'.repeat(3)}</Button> },
+      { label: 'With an icon', render: () => placed('secondary', <Button icon="check">Approve</Button>) },
+      { label: 'Disabled', render: () => placed('secondary', <Button isDisabled>Approve and start</Button>) },
+      { label: 'Long label', render: () => placed('secondary', <Button>{'Approve and start the weekly review of every open task'.repeat(3)}</Button>) },
     ],
   }),
 ];

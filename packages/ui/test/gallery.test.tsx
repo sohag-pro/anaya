@@ -76,32 +76,32 @@ test.each(['light', 'dark'] as const)('every entry has no axe violations in %s',
 
 const glass = '.a-surface:is([data-material="clear"], [data-material="regular"], [data-material="thick"])';
 
-/** Tinted buttons sit on glass, never straight on the backdrop (§7.2). Returns the names of those that do not. */
-function tintedOffGlass(buttons: Element[]): string[] {
+/** Tinted and secondary buttons sit on glass, never straight on the backdrop (§7.2). Returns the names of those that do not. */
+function offGlass(buttons: Element[]): string[] {
   return buttons
     .filter((button) => !button.parentElement?.closest(glass))
     .map((button) => button.textContent || button.getAttribute('aria-label') || '(no name)');
 }
 
-const tintedButtons = () => [...document.querySelectorAll('.a-button[data-variant="tinted"]')];
+const buttonsByVariant = (variant: string) => [...document.querySelectorAll(`.a-button[data-variant="${variant}"]`)];
 
-test('every tinted button in the entries sits on glass', async () => {
+test.each(['tinted', 'secondary'] as const)('every %s button in the entries sits on glass', async (variant) => {
   let count = 0;
   for (const entry of entries) {
     const view = await render(<ComponentPage entry={entry} />);
-    const tinted = tintedButtons();
-    count += tinted.length;
-    expect(tintedOffGlass(tinted), entry.name).toEqual([]);
+    const buttons = buttonsByVariant(variant);
+    count += buttons.length;
+    expect(offGlass(buttons), entry.name).toEqual([]);
     await view.unmount();
   }
   expect(count).toBeGreaterThan(0);
 });
 
-test('every tinted button in the gallery chrome sits on glass', async () => {
+test.each(['tinted', 'secondary'] as const)('every %s button in the gallery chrome sits on glass', async (variant) => {
   await render(<App />);
-  const chrome = tintedButtons().filter((button) => !button.closest('[data-gallery-render]'));
-  expect(chrome.length).toBeGreaterThan(0);
-  expect(tintedOffGlass(chrome)).toEqual([]);
+  const chrome = buttonsByVariant(variant).filter((button) => !button.closest('[data-gallery-render]'));
+  if (variant === 'tinted') expect(chrome.length).toBeGreaterThan(0);
+  expect(offGlass(chrome)).toEqual([]);
 });
 
 test('readState(writeState(s)) round-trips a non-default state', () => {

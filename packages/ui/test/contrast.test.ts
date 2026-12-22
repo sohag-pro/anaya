@@ -202,7 +202,7 @@ describe('contrast gate', () => {
 
   // Each button label over the hover wash. Buttons sit on the backdrop, on glass and on inset fills; the selected
   // row is a list state with its own hover fill, so it is no base here. The secondary and glass backgrounds are the
-  // inset and clear surfaces. Tinted buttons sit on glass, never on the backdrop (ruling R18).
+  // inset and clear surfaces. Tinted and secondary buttons sit on glass, never on the backdrop (rulings R18, R25).
   test('button labels pass on every surface when hovered', () => {
     const failures: string[] = [];
     for (const appearance of ['light', 'dark'] as const) {
@@ -212,13 +212,14 @@ describe('contrast gate', () => {
         const wash = readWash();
         const s = buildSurfaces(mode === 'default' ? readSaturation() : null);
         const glass = [...s.clear, ...s.regular, ...s.thick, ...s.inset];
-        const bases = [...s.backdrop, ...glass];
+        const onBackdropAndGlass = [...s.backdrop, ...glass];
         const solid = (token: string): Surface[] => [{ name: token, color: readOpaque(token) }];
 
-        // Secondary and glass labels, and the critical label on secondary, plain and glass buttons
-        check(failures, prefix, '--text-primary', read('--text-primary'), washed(wash, bases), 4.5);
+        // Secondary (glass only) and glass labels, and the critical label on plain and glass buttons (backdrop OK),
+        // and secondary critical on glass only
+        check(failures, prefix, '--text-primary', read('--text-primary'), washed(wash, glass), 4.5);
         const critical = read('--tone-critical-ink');
-        check(failures, prefix, '--tone-critical-ink', critical, washed(wash, bases), 4.5);
+        check(failures, prefix, '--tone-critical-ink', critical, washed(wash, onBackdropAndGlass), 4.5);
         check(failures, prefix, '--tone-critical-ink (tint)', critical, washed(wash, tinted(read('--tone-critical-tint'), glass, 'tint')), 4.5);
         check(failures, prefix, '--text-on-solid (critical)', read('--text-on-solid'), washed(wash, solid('--tone-critical-solid')), 4.5);
 
@@ -226,7 +227,7 @@ describe('contrast gate', () => {
           applySettings({ ...base, appearance, accent, ...flags });
           const accentPrefix = `${prefix} accent ${accent}`;
           const ink = read('--accent-ink');
-          check(failures, accentPrefix, '--accent-ink', ink, washed(wash, bases), 4.5);
+          check(failures, accentPrefix, '--accent-ink', ink, washed(wash, onBackdropAndGlass), 4.5);
           check(failures, accentPrefix, '--accent-ink (tint)', ink, washed(wash, tinted(read('--accent-tint'), glass, 'tint')), 4.5);
           check(failures, accentPrefix, '--accent-on', read('--accent-on'), washed(wash, solid('--accent-solid')), 4.5);
         }
