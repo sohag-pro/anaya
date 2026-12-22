@@ -77,6 +77,9 @@
   --ref-backdrop-4-light: #D2E2FF;
   --ref-backdrop-4-dark: #13296B;
 
+  /* Mirroring a strip across its axis */
+  --ref-mirror: -1;
+
   /* Spacing scale (§5.7): px at the default text size, stored as rem */
   --ref-space-2: 0.125rem;
   --ref-space-4: 0.25rem;

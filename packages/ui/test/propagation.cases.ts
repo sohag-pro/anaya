@@ -561,6 +561,12 @@ const tabBar: PropagationCase[] = [
   { token: '--tab-label-font', sentinel: font, component: 'TabBar', select: '.a-tab-label', read: style('font-size'), expected: '21px' },
 ];
 
+const scrollEdge: PropagationCase[] = [
+  { token: '--scroll-edge-blur', sentinel: length, component: 'ScrollEdge', select: '.a-scroll-edge', read: style('backdrop-filter'), expected: 'blur(7px)' },
+  { token: '--scroll-edge-mask', sentinel: gradient, component: 'ScrollEdge', select: '.a-scroll-edge:is([data-position="top"], [data-position="bottom"])', read: style('mask-image'), expected: gradient },
+  { token: '--scroll-edge-mask-inline', sentinel: gradient, component: 'ScrollEdge', select: '.a-scroll-edge[data-position^="inline"]', read: style('mask-image'), expected: gradient, unchanged: '.a-scroll-edge[data-position="top"]' },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -573,4 +579,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...system];

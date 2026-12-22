@@ -51,3 +51,5 @@ export { TabBar } from './components/TabBar/TabBar';
 export type { TabBarProps } from './components/TabBar/TabBar';
 export { Tab } from './components/TabBar/Tab';
 export type { TabProps } from './components/TabBar/Tab';
+export { ScrollEdge, scrollEdgeOptions } from './components/ScrollEdge/ScrollEdge';
+export type { ScrollEdgePosition, ScrollEdgeProps } from './components/ScrollEdge/ScrollEdge';
