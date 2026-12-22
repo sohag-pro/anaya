@@ -158,3 +158,16 @@ export const planTasks: PlanTask[] = [
   { id: 'button', title: 'Add an Export button to the invoices page', repo: 'acme/billing' },
   { id: 'tests', title: 'Tests for large exports and empty results', repo: 'acme/billing' },
 ];
+
+export interface SecurityNote {
+  id: string;
+  title: string;
+  detail?: string;
+  icon: IconName;
+  hue: SymbolHue;
+}
+
+export const securityNotes: SecurityNote[] = [
+  { id: 'vulnerabilities', title: '2 critical vulnerabilities in acme/web', detail: 'lodash, next', icon: 'warning', hue: 'red' },
+  { id: 'secrets', title: 'No leaked secrets in 6 pull requests this week', icon: 'check-circle', hue: 'green' },
+];

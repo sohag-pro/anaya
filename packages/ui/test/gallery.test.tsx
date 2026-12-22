@@ -285,7 +285,9 @@ test.each(screenCases)('%s: the compact frame URL renders only the compact scree
   expect(shells()).toHaveLength(1);
   expect(shells()[0]!.getAttribute('data-density')).toBe('compact');
   expect(shells()[0]!.getBoundingClientRect().width).toBe(390);
-  expect(document.querySelector('nav')).toBeNull();
+  // The gallery's own navs. A screen has landmarks of its own, such as the tab bar.
+  expect(navNames()).not.toContain('Components');
+  expect(navNames()).not.toContain('Screens');
   expect(document.querySelector('iframe')).toBeNull();
   await expectNoAxeViolations(app.container);
 });
