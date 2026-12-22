@@ -152,25 +152,38 @@ test('embed renders only the component page', async () => {
   expect(document.querySelector('h2')?.textContent).toBe(entries[0]?.name);
 });
 
-test.each(['Surface', 'Button'] as const)('a subclass override cannot remove the forced-colors outline on %s', async (name) => {
+const overrides = [
+  ['an outline: none override in a layer', '@layer components { .a-test-override { outline: none; } }'],
+  ['an unlayered outline: none override', '.a-test-override { outline: none; }'],
+  ['an unlayered dashed red override', '.a-test-override { outline: 4px dashed red; }'],
+] as const;
+
+test.each(
+  (['Surface', 'Button'] as const).flatMap((name) => overrides.map(([label, css]) => [name, label, css] as const)),
+)('forced colors keep the %s outline against %s', async (name, _label, css) => {
   await emulateMedia({ 'forced-colors': 'active' });
   const style = document.createElement('style');
   style.dataset.test = '';
-  style.textContent = '@layer components { .a-test-override { outline: 2px solid red; } }';
+  style.textContent = css;
   document.head.append(style);
-  const view = await render(
-    name === 'Surface' ? (
-      <div className="a-surface a-test-override" data-material="regular">
-        Content
-      </div>
-    ) : (
-      <ui.Button>Approve</ui.Button>
-    ),
-  );
-  const el = document.querySelector<HTMLElement>(name === 'Surface' ? '.a-test-override' : '.a-button')!;
-  if (name === 'Button') el.classList.add('a-test-override');
-  const computed = getComputedStyle(el);
-  expect(computed.outlineStyle).toBe('solid');
-  expect(computed.outlineColor).toBe(resolve('CanvasText', 'outline-color'));
-  await view.unmount();
+  try {
+    const view = await render(
+      name === 'Surface' ? (
+        <div className="a-surface a-test-override" data-material="regular">
+          Content
+        </div>
+      ) : (
+        <ui.Button>Approve</ui.Button>
+      ),
+    );
+    const el = document.querySelector<HTMLElement>(name === 'Surface' ? '.a-surface' : '.a-button')!;
+    el.classList.add('a-test-override');
+    const computed = getComputedStyle(el);
+    expect(computed.outlineStyle).toBe('solid');
+    expect(computed.outlineWidth).toBe('1px');
+    expect(computed.outlineColor).toBe(resolve('CanvasText', 'outline-color'));
+    await view.unmount();
+  } finally {
+    style.remove();
+  }
 });
