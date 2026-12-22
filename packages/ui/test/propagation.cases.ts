@@ -692,6 +692,42 @@ const section: PropagationCase[] = [
   { token: '--section-count-color', sentinel: color, component: 'Section', select: '.a-section-count', read: style('color'), expected: color },
 ];
 
+const hoverFirstInteractiveRow = async () => {
+  const row = document.querySelector('[data-gallery-render] .a-list-row[data-interactive]');
+  if (!row) throw new Error('no interactive row to hover');
+  await userEvent.hover(row);
+  await waitForHover(row);
+};
+
+const focusFirstInteractiveRow = async () => {
+  const row = document.querySelector<HTMLElement>('[data-gallery-render] .a-list-row[data-interactive]');
+  if (!row) throw new Error('no interactive row to focus');
+  await userEvent.keyboard('{Tab}');
+  for (let i = 0; i < 20 && !row.hasAttribute('data-focus-visible'); i++) await userEvent.keyboard('{Tab}');
+};
+
+const list: PropagationCase[] = [
+  { token: '--list-row-min-block-size', sentinel: '77px', component: 'List', select: '.a-list-row', read: style('min-block-size'), expected: '77px' },
+  { token: '--list-row-padding-inline', sentinel: length, component: 'List', select: '.a-list-row', read: style('padding-inline-start'), expected: length },
+  { token: '--list-row-padding-block', sentinel: length, component: 'List', select: '.a-list-row', read: style('padding-block-start'), expected: length },
+  { token: '--list-row-gap', sentinel: length, component: 'List', select: '.a-list-row', read: style('column-gap'), expected: length },
+  { token: '--list-row-divider', sentinel: color, component: 'List', select: '.a-list[data-dividers="hairline"] > .a-list-item + .a-list-item', read: style('border-top-color'), expected: color },
+  { token: '--list-row-divider-width', sentinel: length, component: 'List', select: '.a-list[data-dividers="hairline"] > .a-list-item + .a-list-item', read: style('border-top-width'), expected: length },
+  { token: '--list-row-focus-offset', sentinel: length, component: 'List', select: '.a-list-row[data-interactive][data-focus-visible]', read: style('outline-offset'), expected: length, setup: focusFirstInteractiveRow },
+  { token: '--list-row-bg-hover', sentinel: color, component: 'List', select: '.a-list-row[data-interactive][data-hovered]', read: style('background-color'), expected: color, setup: hoverFirstInteractiveRow },
+];
+
+const checkCircle: PropagationCase[] = [
+  { token: '--check-circle-size', sentinel: length, component: 'CheckCircle', select: '.a-check-circle', read: style('inline-size'), expected: length },
+  { token: '--check-circle-radius', sentinel: length, component: 'CheckCircle', select: '.a-check-circle', read: style('border-top-left-radius'), expected: length },
+  { token: '--check-circle-ring', sentinel: color, component: 'CheckCircle', select: '.a-check-circle:not([data-selected])', read: style('box-shadow'), expected: `${color} 0px 0px 0px 1.5px inset` },
+  { token: '--check-circle-ring-width', sentinel: length, component: 'CheckCircle', select: '.a-check-circle:not([data-selected])', read: (el) => /(\d+(?:\.\d+)?px)(?: inset)?$/.exec(getComputedStyle(el).boxShadow)?.[1] ?? '', expected: length },
+  { token: '--check-circle-hit-inset', sentinel: '-7px', component: 'CheckCircle', select: '.a-check-circle', read: pseudo('inset-block-start', '::after'), expected: '-7px' },
+  { token: '--check-circle-glyph-size', sentinel: length, component: 'CheckCircle', select: '.a-check-circle .a-icon', read: style('inline-size'), expected: length },
+  { token: '--check-circle-bg-checked', sentinel: color, component: 'CheckCircle', select: '.a-check-circle[data-selected]', read: style('background-color'), expected: color },
+  { token: '--check-circle-color-checked', sentinel: color, component: 'CheckCircle', select: '.a-check-circle[data-selected]', read: style('color'), expected: color },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -704,4 +740,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...system];

@@ -1,0 +1,13 @@
+:root {
+  /* Every row, interactive or not, is at least a touch target tall */
+  --list-row-min-block-size: 44px;
+  --list-row-padding-inline: var(--ref-space-10);
+  --list-row-padding-block: var(--ref-space-8);
+  --list-row-gap: var(--gap-sm);
+  --list-row-divider: var(--separator);
+  --list-row-divider-width: var(--separator-thickness);
+  /* Focus rings sit inside the row so the list's clipping never cuts them */
+  --list-row-focus-offset: calc(-1 * var(--focus-ring-offset));
+  /* Hovered and pressed interactive rows */
+  --list-row-bg-hover: var(--fill-quaternary);
+}

@@ -1,0 +1,11 @@
+:root {
+  --check-circle-size: var(--ref-space-24);
+  --check-circle-radius: 50%;
+  /* Grows the hit area to the touch minimum without growing the circle */
+  --check-circle-hit-inset: min(0px, calc((var(--check-circle-size) - var(--hit-min)) / 2));
+  --check-circle-ring-width: 1.5px;
+  --check-circle-glyph-size: var(--icon-sm);
+  --check-circle-ring: var(--text-tertiary);
+  --check-circle-bg-checked: var(--accent-solid);
+  --check-circle-color-checked: var(--accent-on);
+}

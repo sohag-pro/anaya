@@ -1,0 +1,66 @@
+/* The list is an inset surface, so inside a Card its corners are concentric with the Card's (see surface.css). */
+.a-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+}
+
+.a-list-item {
+  display: block;
+}
+
+.a-list[data-dividers="hairline"] > .a-list-item + .a-list-item {
+  border-block-start: var(--list-row-divider-width) solid var(--list-row-divider);
+}
+
+.a-list-row {
+  display: flex;
+  align-items: center;
+  gap: var(--list-row-gap);
+  inline-size: 100%;
+  min-block-size: var(--list-row-min-block-size);
+  padding-block: var(--list-row-padding-block);
+  padding-inline: var(--list-row-padding-inline);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.a-list-row-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.a-list-row-subtitle {
+  color: var(--text-secondary);
+}
+
+.a-list-row-leading,
+.a-list-row-trailing {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.a-list-row-trailing {
+  color: var(--text-secondary);
+}
+
+.a-list-row[data-interactive] {
+  cursor: pointer;
+
+  &[data-hovered],
+  &[data-pressed] {
+    background-color: var(--list-row-bg-hover);
+  }
+
+  &[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--list-row-focus-offset);
+  }
+}

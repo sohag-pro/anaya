@@ -1,0 +1,49 @@
+.a-check-circle {
+  --icon-context-size: var(--check-circle-glyph-size);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--check-circle-size);
+  block-size: var(--check-circle-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--check-circle-radius);
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--check-circle-ring-width) var(--check-circle-ring);
+  color: var(--check-circle-color-checked);
+  cursor: pointer;
+
+  /* The hit area grows to the touch minimum without growing the circle */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: var(--check-circle-hit-inset);
+  }
+
+  &[data-selected] {
+    background-color: var(--check-circle-bg-checked);
+    box-shadow: none;
+  }
+
+  &[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+@media (forced-colors: active) {
+  .a-check-circle {
+    outline: var(--check-circle-ring-width) solid ButtonText;
+    outline-offset: 0;
+  }
+
+  .a-check-circle[data-selected] {
+    box-shadow: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
