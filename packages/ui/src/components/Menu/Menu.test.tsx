@@ -131,6 +131,20 @@ test('a destructive item asks for a second Enter, and Escape backs out of the as
   await vi.waitFor(() => expect(document.querySelector('[role="menu"]')).toBeNull());
 });
 
+test('the confirm prompt is announced through a polite live region and cleared on cancel', async () => {
+  await page.viewport(1280, 800);
+  await render(<Fixture />);
+  await openMenu();
+  await userEvent.keyboard('d');
+  const live = () => find('[data-destructive] [aria-live="polite"]');
+  expect(live().getAttribute('aria-atomic')).toBe('true');
+  expect(live().textContent).toBe('');
+  await userEvent.keyboard('{Enter}');
+  expect(live().textContent).toBe('Press again to confirm');
+  await userEvent.keyboard('{Escape}');
+  expect(live().textContent).toBe('');
+});
+
 test('moving to another item drops the pending confirm', async () => {
   await page.viewport(1280, 800);
   const spy = vi.fn();

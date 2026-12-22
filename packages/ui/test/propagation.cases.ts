@@ -616,6 +616,25 @@ const hoverFirstMenuItem = async () => {
 };
 
 const menuItem = '.a-menu-item';
+const waitForMenuItem = async (selector: string): Promise<Element> => {
+  for (let i = 0; i < 50; i++) {
+    const found = document.querySelector(`[data-gallery-render] ${selector}`);
+    if (found) return found;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  throw new Error(`no ${selector}`);
+};
+/** Presses Enter on the destructive item to show its confirm state. */
+const pendMenuItem = async () => {
+  const item = (await waitForMenuItem('.a-menu-item[data-destructive]')) as HTMLElement;
+  item.focus();
+  await userEvent.keyboard('{Enter}');
+  await waitForMenuItem('.a-menu-item[data-pending-confirm]');
+};
+/** Marks an item disabled, as a disabled row would render. */
+const disableMenuItem = async () => {
+  (await waitForMenuItem('.a-menu-item')).setAttribute('data-disabled', 'true');
+};
 const menu: PropagationCase[] = [
   { token: '--menu-radius', sentinel: length, component: 'Menu', select: '.a-menu', read: style('border-top-left-radius'), expected: length },
   { token: '--menu-padding-block', sentinel: length, component: 'Menu', select: '.a-menu-list', read: style('padding-block-start'), expected: length },
@@ -628,6 +647,9 @@ const menu: PropagationCase[] = [
   { token: '--menu-item-color', sentinel: color, component: 'Menu', select: `${menuItem}:not([data-destructive])`, read: style('color'), expected: color },
   { token: '--menu-item-color-destructive', sentinel: color, component: 'Menu', select: `${menuItem}[data-destructive]`, read: style('color'), expected: color },
   { token: '--menu-item-bg-hover', sentinel: color, component: 'Menu', select: `${menuItem}[data-hovered]`, read: style('background-color'), expected: color, setup: hoverFirstMenuItem },
+  { token: '--menu-item-bg-pending', sentinel: color, component: 'Menu', select: `${menuItem}[data-pending-confirm]`, read: style('background-color'), expected: color, setup: pendMenuItem },
+  { token: '--menu-item-shortcut-color', sentinel: color, component: 'Menu', select: '.a-menu-item-shortcut', read: style('color'), expected: color },
+  { token: '--menu-item-disabled-opacity', sentinel: '0.7', component: 'Menu', select: `${menuItem}[data-disabled]`, read: style('opacity'), expected: '0.7', setup: disableMenuItem },
 ];
 
 const system: PropagationCase[] = [

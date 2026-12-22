@@ -10,4 +10,7 @@
   --menu-item-color: var(--text-primary);
   --menu-item-color-destructive: var(--tone-critical-ink);
   --menu-item-bg-hover: var(--selection-fill);
+  --menu-item-bg-pending: var(--tone-critical-tint);
+  --menu-item-shortcut-color: var(--text-secondary);
+  --menu-item-disabled-opacity: 0.4;
 }

@@ -54,11 +54,11 @@
   }
 
   &[data-pending-confirm] {
-    background: var(--tone-critical-tint);
+    background: var(--menu-item-bg-pending);
   }
 
   &[data-disabled] {
-    opacity: var(--button-disabled-opacity);
+    opacity: var(--menu-item-disabled-opacity);
   }
 }
 
@@ -69,8 +69,18 @@
 
 .a-menu-item-shortcut {
   margin-inline-start: auto;
-  color: var(--text-secondary);
+  color: var(--menu-item-shortcut-color);
   font: inherit;
+}
+
+/* Announces the confirm prompt. Same clip pattern as the shell's live region. */
+.a-menu-item-announce {
+  position: absolute;
+  inline-size: 1%;
+  block-size: 1%;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Gallery only: a box that holds an open menu in place of the page. */

@@ -95,6 +95,9 @@ export function MenuItem({ id, label, icon, shortcut, destructive, onAction }: M
     >
       {icon ? <Icon name={icon} /> : null}
       <span className="a-menu-item-label">{pending ? 'Press again to confirm' : label}</span>
+      <span className="a-menu-item-announce" aria-live="polite" aria-atomic="true">
+        {pending ? 'Press again to confirm' : ''}
+      </span>
       {shortcut && !pending ? <kbd className="a-menu-item-shortcut">{shortcut}</kbd> : null}
     </AriaMenuItem>
   );

@@ -49,6 +49,8 @@ interface Surfaces {
   inset: Surface[];
   insetClear: Surface[];
   selection: Surface[];
+  /** A hovered menu row: the selection fill over thick glass. */
+  selectionThick: Surface[];
 }
 
 /**
@@ -79,6 +81,7 @@ function buildSurfaces(saturation: number | null): Surfaces {
     // Toolbar fields and search sit on clear glass. Only text and field borders live there, so only they check it.
     insetClear: over('--material-inset', 'inset', clear),
     selection: over('--selection-fill', 'selection', clear),
+    selectionThick: over('--selection-fill', 'selection-thick', thick),
   };
 }
 
@@ -153,6 +156,9 @@ describe('contrast gate', () => {
 
         check(failures, prefix, '--text-primary', read('--text-primary'), everySurface, 4.5);
         check(failures, prefix, '--text-secondary', read('--text-secondary'), everySurface, 4.5);
+        check(failures, prefix, '--text-primary (selection over thick)', read('--text-primary'), s.selectionThick, 4.5);
+        check(failures, prefix, '--text-secondary (selection over thick)', read('--text-secondary'), s.selectionThick, 4.5);
+        check(failures, prefix, '--tone-critical-ink (selection over thick)', read('--tone-critical-ink'), s.selectionThick, 4.5);
         check(failures, prefix, '--text-primary (inset over clear)', read('--text-primary'), s.insetClear, 4.5);
         check(failures, prefix, '--text-secondary (inset over clear)', read('--text-secondary'), s.insetClear, 4.5);
 
