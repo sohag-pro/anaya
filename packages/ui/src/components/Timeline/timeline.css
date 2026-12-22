@@ -1,0 +1,65 @@
+.a-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Events touch each other, so the rail segments join. The space between texts is padding on the body. */
+.a-timeline-event {
+  display: grid;
+  grid-template-columns: var(--timeline-dot-size) minmax(0, 1fr);
+  column-gap: var(--timeline-gap);
+}
+
+/* As tall as the event, with the dot in the middle: 50% of a marker is its dot's centre. */
+.a-timeline-marker {
+  --dot-size: var(--timeline-dot-size);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* A border rather than a background, so the rail stays visible under forced colors. */
+.a-timeline-marker::before {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  inset-block: 0;
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: var(--timeline-rail-width);
+  border-inline-start: var(--timeline-rail-width) solid var(--timeline-rail-color);
+}
+
+.a-timeline-event:first-child > .a-timeline-marker::before {
+  inset-block-start: 50%;
+}
+
+.a-timeline-event:last-child > .a-timeline-marker::before {
+  inset-block-end: 50%;
+}
+
+.a-timeline-event:only-child > .a-timeline-marker::before {
+  content: none;
+}
+
+/* Positioned, so the dot paints over the rail. */
+.a-timeline-marker > * {
+  position: relative;
+}
+
+.a-timeline-body {
+  padding-block: var(--timeline-gap);
+  overflow-wrap: anywhere;
+}
+
+.a-timeline-title {
+  color: var(--text-primary);
+}
+
+.a-timeline-when {
+  font: var(--type-footnote);
+  letter-spacing: var(--type-footnote-tracking);
+  color: var(--timeline-when-color);
+}

@@ -1,0 +1,8 @@
+:root {
+  /* Between the rail and the text, and above and below each event's text */
+  --timeline-gap: var(--gap-sm);
+  --timeline-rail-color: var(--separator);
+  --timeline-rail-width: 2px;
+  --timeline-dot-size: 10px;
+  --timeline-when-color: var(--text-secondary);
+}

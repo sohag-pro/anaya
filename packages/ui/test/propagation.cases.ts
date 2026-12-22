@@ -738,6 +738,15 @@ const checkCircle: PropagationCase[] = [
   { token: '--check-circle-color-checked', sentinel: color, component: 'CheckCircle', select: '.a-check-circle[data-selected]', read: style('color'), expected: color },
 ];
 
+const timeline: PropagationCase[] = [
+  { token: '--timeline-gap', sentinel: length, component: 'Timeline', select: '.a-timeline-event', read: style('column-gap'), expected: length },
+  { token: '--timeline-gap', sentinel: length, component: 'Timeline', select: '.a-timeline-body', read: style('padding-block-start'), expected: length },
+  { token: '--timeline-rail-color', sentinel: color, component: 'Timeline', select: '.a-timeline-marker', read: pseudo('border-left-color', '::before'), expected: color },
+  { token: '--timeline-rail-width', sentinel: length, component: 'Timeline', select: '.a-timeline-marker', read: pseudo('border-left-width', '::before'), expected: length },
+  { token: '--timeline-dot-size', sentinel: length, component: 'Timeline', select: '.a-timeline-marker .a-dot', read: style('inline-size'), expected: length },
+  { token: '--timeline-when-color', sentinel: color, component: 'Timeline', select: '.a-timeline-when', read: style('color'), expected: color },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -750,4 +759,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...system];
