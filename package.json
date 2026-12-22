@@ -9,6 +9,7 @@
   "scripts": {
     "gallery": "npm run dev -w @anaya/ui",
     "test": "npm run test:tools && npm test -w @anaya/ui",
+    "test:visual": "bash tools/visual.sh",
     "typecheck": "npm run typecheck -w @anaya/ui",
     "lint:css": "stylelint \"packages/**/*.css\"",
     "lint:ts": "oxlint packages",

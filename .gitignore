@@ -27,5 +27,7 @@ dist/
 /test-results/
 .vitest/
 
-# Visual regression output
+# Visual regression output. Only the baselines are kept.
 __screenshots__/
+!packages/ui/test/__screenshots__/
+__screenshot-diffs__/

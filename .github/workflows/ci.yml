@@ -25,3 +25,25 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build -w @anaya/ui
+  visual:
+    runs-on: ubuntu-latest
+    # The image tools/visual.sh uses, so CI renders the same pixels as the baselines.
+    container: mcr.microsoft.com/playwright:v1.65.2-noble
+    env:
+      ANAYA_VISUAL: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run visual
+        working-directory: packages/ui
+      - name: Upload screenshot diffs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-diffs
+          path: packages/ui/test/__screenshot-diffs__/
+          retention-days: 7

@@ -17,7 +17,8 @@ Run every command from the repository root.
 - `npm install`: installs the workspace dependencies.
 - `npx playwright install chromium`: installs the browser the component tests run in.
 - `npm run gallery`: starts the component gallery in the Vite dev server.
-- `npm test`: runs the tool tests and the `@anaya/ui` tests.
+- `npm test`: runs the tool tests and the `@anaya/ui` tests. It skips the screenshot comparisons.
+- `npm run test:visual`: compares screenshots in the Playwright Docker image. Add `-- -u` to rewrite the baselines after a UI change.
 - `npm run lint`: runs Stylelint on the CSS and Oxlint on the TypeScript.
 - `npm run typecheck`: type-checks `@anaya/ui`.
 - `npm run icons -w @anaya/ui`: rebuilds the icon set.
