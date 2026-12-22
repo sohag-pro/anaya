@@ -544,6 +544,23 @@ const searchField: PropagationCase[] = [
   { token: '--search-field-placeholder-color', sentinel: color, component: 'SearchField', select: '.a-search-field-input', read: (el) => getComputedStyle(el, '::placeholder').getPropertyValue('color'), expected: color },
 ];
 
+const tabCurrent = '.a-tab[aria-current="page"]';
+const tabOther = '.a-tab:not([aria-current="page"])';
+
+const tabBar: PropagationCase[] = [
+  radius('--tab-bar-radius', 'TabBar', '.a-tab-bar'),
+  { token: '--tab-bar-inset-block-end', sentinel: length, component: 'TabBar', select: '.a-tab-bar', read: style('padding-bottom'), expected: '13px' },
+  { token: '--tab-bar-keyboard-inset', sentinel: length, component: 'TabBar', select: '.a-tab-bar', read: style('margin-bottom'), expected: length },
+  { token: '--tab-bar-padding-block', sentinel: length, component: 'TabBar', select: '.a-tab-bar', read: style('padding-top'), expected: length },
+  { token: '--tab-bar-padding-inline', sentinel: length, component: 'TabBar', select: '.a-tab-bar', read: style('padding-left'), expected: length },
+  { token: '--tab-bar-min-block-size', sentinel: '70px', component: 'TabBar', select: '.a-tab-bar', read: style('min-height'), expected: '70px' },
+  { token: '--tab-bar-gap', sentinel: length, component: 'TabBar', select: '.a-tab-bar-list', read: style('column-gap'), expected: length },
+  { token: '--tab-color', sentinel: color, component: 'TabBar', select: tabOther, read: style('color'), expected: color, unchanged: tabCurrent },
+  { token: '--tab-color-selected', sentinel: color, component: 'TabBar', select: tabCurrent, read: style('color'), expected: color, unchanged: tabOther },
+  { token: '--tab-icon-size', sentinel: length, component: 'TabBar', select: '.a-tab .a-icon', read: style('inline-size'), expected: length },
+  { token: '--tab-label-font', sentinel: font, component: 'TabBar', select: '.a-tab-label', read: style('font-size'), expected: '21px' },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -556,4 +573,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...system];

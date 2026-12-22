@@ -17,6 +17,7 @@
 @import "./tokens/components/sidebar.css" layer(tokens);
 @import "./tokens/components/toolbar.css" layer(tokens);
 @import "./tokens/components/search-field.css" layer(tokens);
+@import "./tokens/components/tab-bar.css" layer(tokens);
 @import "./tokens/themes/appearance.css" layer(themes);
 @import "./tokens/themes/accent.css" layer(themes);
 @import "./tokens/themes/text-size.css" layer(themes);
@@ -36,3 +37,4 @@
 @import "./components/Sidebar/sidebar.css" layer(components);
 @import "./components/Toolbar/toolbar.css" layer(components);
 @import "./components/SearchField/search-field.css" layer(components);
+@import "./components/TabBar/tab-bar.css" layer(components);

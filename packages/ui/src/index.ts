@@ -47,3 +47,7 @@ export { ToolbarGroup } from './components/Toolbar/ToolbarGroup';
 export type { ToolbarGroupProps } from './components/Toolbar/ToolbarGroup';
 export { SearchField, searchFieldOptions } from './components/SearchField/SearchField';
 export type { SearchFieldProps, SearchFieldVariant } from './components/SearchField/SearchField';
+export { TabBar } from './components/TabBar/TabBar';
+export type { TabBarProps } from './components/TabBar/TabBar';
+export { Tab } from './components/TabBar/Tab';
+export type { TabProps } from './components/TabBar/Tab';

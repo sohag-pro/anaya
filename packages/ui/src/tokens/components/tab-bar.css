@@ -1,0 +1,18 @@
+:root {
+  /* The capsule */
+  --tab-bar-radius: var(--radius-sheet);
+  /* Added below the padding, so the home indicator never covers a tab */
+  --tab-bar-inset-block-end: env(safe-area-inset-bottom, 0);
+  /* Nonzero only when the browser overlays the keyboard on the page. The shell covers the resizing case. */
+  --tab-bar-keyboard-inset: env(keyboard-inset-height, 0);
+  --tab-bar-padding-block: var(--ref-space-6);
+  --tab-bar-padding-inline: var(--ref-space-10);
+  --tab-bar-min-block-size: 56px;
+  --tab-bar-gap: var(--gap-xs);
+
+  /* Tabs */
+  --tab-color: var(--text-secondary);
+  --tab-color-selected: var(--accent-ink);
+  --tab-icon-size: var(--icon-md);
+  --tab-label-font: var(--type-caption-2);
+}

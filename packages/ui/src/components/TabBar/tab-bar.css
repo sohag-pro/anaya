@@ -1,0 +1,74 @@
+.a-tab-bar {
+  --nest-radius: var(--tab-bar-radius);
+  --nest-inset: var(--tab-bar-padding-inline);
+
+  box-sizing: border-box;
+  min-block-size: var(--tab-bar-min-block-size);
+  max-inline-size: 100%;
+  padding-block: var(--tab-bar-padding-block) calc(var(--tab-bar-padding-block) + var(--tab-bar-inset-block-end));
+  padding-inline: var(--tab-bar-padding-inline);
+  margin-block-end: var(--tab-bar-keyboard-inset);
+  border-radius: var(--tab-bar-radius);
+}
+
+.a-tab-bar-list {
+  display: flex;
+  align-items: stretch;
+  gap: var(--tab-bar-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.a-tab-item {
+  display: flex;
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.a-tab {
+  --_color: var(--tab-color);
+  --icon-context-size: var(--tab-icon-size);
+
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  box-sizing: border-box;
+  min-inline-size: var(--hit-min);
+  min-block-size: var(--hit-min);
+  border-radius: var(--tab-bar-radius);
+  color: var(--_color);
+  text-decoration: none;
+  cursor: pointer;
+
+  &[aria-current="page"] {
+    --_color: var(--tab-color-selected);
+  }
+  &[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.a-tab-icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.a-tab-badge {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 100%;
+  translate: -50% -50%;
+}
+
+.a-tab-label {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--tab-label-font);
+}
