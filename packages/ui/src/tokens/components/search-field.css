@@ -1,0 +1,14 @@
+:root {
+  --search-field-radius: var(--radius-control);
+  --search-field-min-block-size: var(--control-height-lg);
+  --search-field-glass-inline-size-regular: 206px;
+  --search-field-glass-inline-size-compact: var(--control-height-lg);
+  --search-field-padding-inline: var(--ref-space-10);
+  --search-field-gap: var(--gap-xs);
+  --search-field-icon-size: var(--icon-sm);
+  --search-field-bg-glass: var(--material-clear);
+  --search-field-border-width: 1px;
+  --search-field-border-inline: var(--field-border);
+  --search-field-color: var(--text-primary);
+  --search-field-placeholder-color: var(--text-secondary);
+}

@@ -267,6 +267,20 @@ describe('gate pins', () => {
     }
   });
 
+  test('the search field placeholder reaches 4.5:1 on its glass and inset bases', () => {
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const [mode, flags] of Object.entries(modes)) {
+        applySettings({ ...base, appearance, ...flags });
+        const s = buildSurfaces(mode === 'default' ? readSaturation() : null);
+        const placeholder = read('--search-field-placeholder-color');
+        for (const surface of [...s.clear, ...s.insetClear, ...s.inset]) {
+          const ratio = contrastRatio(composite(placeholder, surface.color), surface.color);
+          expect(ratio, `${appearance} ${mode} placeholder on ${surface.name}`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+  });
+
   test('the inset surface list includes inset over clear', () => {
     applySettings({ ...base, appearance: 'light' });
     const s = buildSurfaces(null);

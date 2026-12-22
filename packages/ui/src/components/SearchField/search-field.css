@@ -1,0 +1,91 @@
+.a-search-field {
+  /* Private slots: the base rule reads only these */
+  --_radius: var(--search-field-radius);
+  --_border: transparent;
+  --_inline-size: 100%;
+  --_input-opacity: 1;
+  --icon-context-size: var(--search-field-icon-size);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--search-field-gap);
+  box-sizing: border-box;
+  inline-size: var(--_inline-size);
+  max-inline-size: 100%;
+  min-block-size: var(--search-field-min-block-size);
+  padding-inline: var(--search-field-padding-inline);
+  border: var(--search-field-border-width) solid var(--_border);
+  border-radius: var(--_radius);
+  color: var(--search-field-color);
+  overflow: hidden;
+
+  &[data-variant="glass"] {
+    --_bg: var(--search-field-bg-glass);
+    --_inline-size: var(--search-field-glass-inline-size-regular);
+
+    background-color: var(--_bg);
+  }
+
+  &[data-variant="inline"] {
+    --_border: var(--search-field-border-inline);
+  }
+
+  /* Compact: a round button until it takes focus, then it grows to the line and shows the input */
+  @media (--compact) {
+    &[data-variant="glass"] {
+      --_inline-size: var(--search-field-glass-inline-size-compact);
+      --_input-opacity: 0;
+
+      justify-content: center;
+      padding-inline: 0;
+
+      &:has(.a-search-field-input[data-focus-visible]) {
+        --_inline-size: 100%;
+        --_input-opacity: 1;
+
+        justify-content: start;
+        padding-inline: var(--search-field-padding-inline);
+      }
+    }
+  }
+
+  & > .a-icon {
+    flex: none;
+  }
+}
+
+.a-search-field-input {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: var(--type-callout);
+  letter-spacing: var(--type-callout-tracking);
+  opacity: var(--_input-opacity);
+  outline: none;
+
+  &::placeholder {
+    color: var(--search-field-placeholder-color);
+    opacity: 1;
+  }
+
+  /* Hide the browser's own clear glyph: Escape clears */
+  &::-webkit-search-cancel-button { appearance: none; }
+}
+
+.a-search-field:has(.a-search-field-input[data-focus-visible]) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (--compact) {
+  /* The collapsed circle is one hit target: the input fills it, invisible, so a tap focuses it */
+  .a-search-field[data-variant="glass"]:not(:has(.a-search-field-input[data-focus-visible])) .a-search-field-input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+  }
+}

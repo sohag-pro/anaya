@@ -1,4 +1,4 @@
-import { Button, Card, Columns, Icon, Link, Row, Stack, Surface, Text, gaps, ratios } from '../src/index';
+import { Button, Card, SearchField, Columns, Icon, Link, Row, Stack, Surface, Text, gaps, ratios } from '../src/index';
 import type { CardProps, GridProps, IconProps, Ratio, RowProps, StackProps, SurfaceProps, TextProps } from '../src/index';
 
 // @ts-expect-error unknown icon names fail the type check (§5.10)
@@ -33,3 +33,8 @@ import type { CardProps, GridProps, IconProps, Ratio, RowProps, StackProps, Surf
 <Card as="main">x</Card>;
 
 export type Exported = [CardProps, GridProps, IconProps, RowProps, StackProps, SurfaceProps, TextProps, Ratio, typeof gaps, typeof ratios, typeof Row];
+
+// @ts-expect-error search fields take no className
+<SearchField className="x" aria-label="Search" />;
+// @ts-expect-error unknown search field variants fail the type check
+<SearchField variant="big" aria-label="Search" />;

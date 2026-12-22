@@ -524,6 +524,26 @@ const toolbar: PropagationCase[] = [
   { token: '--toolbar-group-separator-width', sentinel: length, component: 'Toolbar', select: secondGroup, read: style('border-left-width'), expected: length },
 ];
 
+const glassField = '.a-search-field[data-variant="glass"]';
+const inlineField = '.a-search-field[data-variant="inline"]';
+const regularViewport = () => page.viewport(1280, 800);
+const compactViewport = () => page.viewport(390, 800);
+
+const searchField: PropagationCase[] = [
+  radius('--search-field-radius', 'SearchField', '.a-search-field'),
+  { token: '--search-field-min-block-size', sentinel: '70px', component: 'SearchField', select: '.a-search-field', read: style('min-height'), expected: '70px' },
+  { token: '--search-field-glass-inline-size-regular', sentinel: '150px', component: 'SearchField', select: glassField, read: style('width'), expected: '150px', setup: regularViewport },
+  { token: '--search-field-glass-inline-size-compact', sentinel: '60px', component: 'SearchField', select: glassField, read: style('width'), expected: '60px', setup: compactViewport },
+  { token: '--search-field-padding-inline', sentinel: length, component: 'SearchField', select: inlineField, read: style('padding-left'), expected: length },
+  { token: '--search-field-gap', sentinel: length, component: 'SearchField', select: '.a-search-field', read: style('column-gap'), expected: length },
+  { token: '--search-field-icon-size', sentinel: length, component: 'SearchField', select: '.a-search-field .a-icon', read: style('inline-size'), expected: length },
+  { token: '--search-field-bg-glass', sentinel: color, component: 'SearchField', select: glassField, read: style('background-color'), expected: color, unchanged: inlineField, setup: regularViewport },
+  { token: '--search-field-border-width', sentinel: length, component: 'SearchField', select: '.a-search-field', read: style('border-left-width'), expected: length },
+  { token: '--search-field-border-inline', sentinel: color, component: 'SearchField', select: inlineField, read: style('border-left-color'), expected: color, unchanged: glassField },
+  { token: '--search-field-color', sentinel: color, component: 'SearchField', select: '.a-search-field', read: style('color'), expected: color },
+  { token: '--search-field-placeholder-color', sentinel: color, component: 'SearchField', select: '.a-search-field-input', read: (el) => getComputedStyle(el, '::placeholder').getPropertyValue('color'), expected: color },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -536,4 +556,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...system];
