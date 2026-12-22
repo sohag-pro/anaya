@@ -685,6 +685,13 @@ const separator: PropagationCase[] = [
   { token: '--separator-inset', sentinel: length, component: 'Separator', select: '.a-separator[data-inset="inline"]', read: style('margin-inline-start'), expected: length, unchanged: '.a-separator[data-inset="none"]' },
 ];
 
+const section: PropagationCase[] = [
+  { token: '--section-gap', sentinel: length, component: 'Section', select: '.a-section', read: style('row-gap'), expected: length },
+  { token: '--section-title-font', sentinel: font, component: 'Section', select: '.a-section-title', read: style('font-size'), expected: '21px' },
+  { token: '--section-title-color', sentinel: color, component: 'Section', select: '.a-section-title', read: style('color'), expected: color },
+  { token: '--section-count-color', sentinel: color, component: 'Section', select: '.a-section-count', read: style('color'), expected: color },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -697,4 +704,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...system];

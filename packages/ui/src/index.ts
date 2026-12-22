@@ -69,3 +69,5 @@ export { Badge, badgeTones } from './components/Badge/Badge';
 export type { BadgeProps, BadgeTone } from './components/Badge/Badge';
 export { Separator, separatorInsets } from './components/Separator/Separator';
 export type { SeparatorInset, SeparatorProps } from './components/Separator/Separator';
+export { Section } from './components/Section/Section';
+export type { SectionProps } from './components/Section/Section';

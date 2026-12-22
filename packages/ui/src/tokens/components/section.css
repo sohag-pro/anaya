@@ -1,0 +1,7 @@
+:root {
+  /* Between the header and the content, and between the title and the count */
+  --section-gap: var(--gap-sm);
+  --section-title-font: var(--type-title-2);
+  --section-title-color: var(--text-primary);
+  --section-count-color: var(--text-secondary);
+}

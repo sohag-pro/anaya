@@ -1,0 +1,30 @@
+.a-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  min-inline-size: 0;
+}
+
+.a-section-header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--section-gap);
+  min-inline-size: 0;
+}
+
+.a-section-title {
+  margin: 0;
+  font: var(--section-title-font);
+  letter-spacing: var(--type-title-2-tracking);
+  color: var(--section-title-color);
+  overflow-wrap: anywhere;
+}
+
+.a-section-count {
+  color: var(--section-count-color);
+}
+
+.a-section-link {
+  flex: none;
+  margin-inline-start: auto;
+}
