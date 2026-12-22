@@ -32,6 +32,8 @@
 @import "./tokens/components/check-circle.css" layer(tokens);
 @import "./tokens/components/timeline.css" layer(tokens);
 @import "./tokens/components/carousel.css" layer(tokens);
+@import "./tokens/components/progress-bar.css" layer(tokens);
+@import "./tokens/components/meter.css" layer(tokens);
 @import "./tokens/themes/appearance.css" layer(themes);
 @import "./tokens/themes/accent.css" layer(themes);
 @import "./tokens/themes/text-size.css" layer(themes);
@@ -66,3 +68,5 @@
 @import "./components/CheckCircle/check-circle.css" layer(components);
 @import "./components/Timeline/timeline.css" layer(components);
 @import "./components/Carousel/carousel.css" layer(components);
+@import "./components/ProgressBar/progress-bar.css" layer(components);
+@import "./components/Meter/meter.css" layer(components);

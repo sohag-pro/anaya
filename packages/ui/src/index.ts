@@ -83,3 +83,7 @@ export { Timeline } from './components/Timeline/Timeline';
 export type { TimelineEvent, TimelineProps } from './components/Timeline/Timeline';
 export { Carousel } from './components/Carousel/Carousel';
 export type { CarouselProps } from './components/Carousel/Carousel';
+export { ProgressBar } from './components/ProgressBar/ProgressBar';
+export type { ProgressBarProps } from './components/ProgressBar/ProgressBar';
+export { Meter } from './components/Meter/Meter';
+export type { MeterProps, MeterSegment } from './components/Meter/Meter';

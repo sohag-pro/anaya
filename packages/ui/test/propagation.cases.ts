@@ -753,6 +753,19 @@ const carousel: PropagationCase[] = [
   { token: '--carousel-padding-inline', sentinel: '77px', component: 'Carousel', select: '.a-carousel-track', read: style('padding-inline-start'), expected: '77px' },
 ];
 
+const progressBar: PropagationCase[] = [
+  { token: '--progress-bar-block-size', sentinel: length, component: 'ProgressBar', select: '.a-progress-bar', read: style('block-size'), expected: length },
+  { token: '--progress-bar-track', sentinel: color, component: 'ProgressBar', select: '.a-progress-bar', read: style('background-color'), expected: color },
+  { token: '--progress-bar-value', sentinel: color, component: 'ProgressBar', select: '.a-progress-bar:not([data-tone], [data-hue]) > .a-progress-bar-value', read: style('background-color'), expected: color },
+  { token: '--progress-bar-radius', sentinel: length, component: 'ProgressBar', select: '.a-progress-bar', read: style('border-top-left-radius'), expected: length },
+];
+
+const meter: PropagationCase[] = [
+  { token: '--meter-block-size', sentinel: length, component: 'Meter', select: '.a-meter', read: style('block-size'), expected: length },
+  { token: '--meter-gap', sentinel: length, component: 'Meter', select: '.a-meter', read: style('column-gap'), expected: length },
+  { token: '--meter-radius', sentinel: length, component: 'Meter', select: '.a-meter', read: style('border-top-left-radius'), expected: length },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -765,4 +778,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...system];

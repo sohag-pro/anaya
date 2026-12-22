@@ -1,0 +1,8 @@
+:root {
+  /* §5.11: progress tracks are this tall */
+  --progress-bar-block-size: 6px;
+  --progress-bar-track: var(--fill-secondary);
+  /* The fill when neither a tone nor a hue is set */
+  --progress-bar-value: var(--accent-solid);
+  --progress-bar-radius: var(--radius-indicator);
+}

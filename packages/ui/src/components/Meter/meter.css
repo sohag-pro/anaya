@@ -1,0 +1,43 @@
+.a-meter-segment[data-tone="neutral"] { --_fill: var(--tone-neutral-solid); }
+.a-meter-segment[data-tone="info"] { --_fill: var(--tone-info-solid); }
+.a-meter-segment[data-tone="success"] { --_fill: var(--tone-success-solid); }
+.a-meter-segment[data-tone="warning"] { --_fill: var(--tone-warning-solid); }
+.a-meter-segment[data-tone="critical"] { --_fill: var(--tone-critical-solid); }
+
+.a-meter-segment[data-hue="blue"] { --_fill: var(--hue-blue); }
+.a-meter-segment[data-hue="green"] { --_fill: var(--hue-green); }
+.a-meter-segment[data-hue="orange"] { --_fill: var(--hue-orange); }
+.a-meter-segment[data-hue="red"] { --_fill: var(--hue-red); }
+.a-meter-segment[data-hue="purple"] { --_fill: var(--hue-purple); }
+.a-meter-segment[data-hue="teal"] { --_fill: var(--hue-teal); }
+.a-meter-segment[data-hue="indigo"] { --_fill: var(--hue-indigo); }
+.a-meter-segment[data-hue="yellow"] { --_fill: var(--hue-yellow); }
+.a-meter-segment[data-hue="pink"] { --_fill: var(--hue-pink); }
+.a-meter-segment[data-hue="mint"] { --_fill: var(--hue-mint); }
+.a-meter-segment[data-hue="gray"] { --_fill: var(--hue-gray); }
+
+.a-meter {
+  display: flex;
+  overflow: hidden;
+  gap: var(--meter-gap);
+  inline-size: 100%;
+  block-size: var(--meter-block-size);
+  border-radius: var(--meter-radius);
+}
+
+/* The basis is the segment's share of the total; shrinking in proportion to it makes room for the gaps */
+.a-meter-segment {
+  --_share: 0%;
+
+  flex: 0 1 var(--_share);
+  min-inline-size: 0;
+  background: var(--_fill, var(--accent-solid));
+}
+
+/* Forced colors repaint backgrounds as Canvas, so the segments keep a solid fill in the text color */
+@media (forced-colors: active) {
+  .a-meter-segment {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
