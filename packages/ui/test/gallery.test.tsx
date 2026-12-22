@@ -7,6 +7,7 @@ import { ComponentPage } from '../gallery/ComponentPage';
 import { allEntries, entries } from '../gallery/entries';
 import { ScreenPage } from '../gallery/ScreenPage';
 import { screens } from '../gallery/screens';
+import { fixtureScreen } from './fixtures/screen';
 import { readState, writeState, type GalleryState } from '../gallery/url';
 import * as ui from '../src/index';
 import { axeOverAxes, axesMatrix, describeAxes, expectNoAxeViolations, sizes } from './a11y';
@@ -246,7 +247,7 @@ test('with no screens the Screens group is left out', async () => {
   }
 });
 
-test.each(screenCases)('%s renders one app shell beside a compact iframe', async (_name, entry) => {
+test.each(screenCases)('%s renders one app shell above a compact iframe', async (_name, entry) => {
   await render(<ScreenPage entry={entry} />);
   expect(shells()).toHaveLength(1);
   const frame = document.querySelector('iframe')!;
@@ -257,10 +258,20 @@ test.each(screenCases)('%s renders one app shell beside a compact iframe', async
   const query = new URLSearchParams(frame.getAttribute('src')!);
   expect(query.get('screen')).toBe(entry.name);
   expect(query.get('viewport')).toBe('compact');
-  // At 1280 the two views sit side by side, and the compact one stays inside its column.
-  const column = frame.closest('.a-columns-column')!.getBoundingClientRect();
-  expect(column.left).toBeGreaterThan(shells()[0]!.getBoundingClientRect().right);
-  expect(frame.getBoundingClientRect().right).toBeLessThanOrEqual(column.right);
+  expect(frame.getBoundingClientRect().top).toBeGreaterThan(shells()[0]!.getBoundingClientRect().bottom);
+});
+
+test('at 1024 wide the compact frame stays inside its container', async () => {
+  await page.viewport(1024, 800);
+  await render(<ScreenPage entry={fixtureScreen} />);
+  const frame = document.querySelector('iframe')!;
+  expect(frame.getBoundingClientRect().width).toBe(390);
+  expect(frame.getBoundingClientRect().right).toBeLessThanOrEqual(frame.parentElement!.getBoundingClientRect().right);
+});
+
+test('the screen page as a whole has no axe violations', async () => {
+  const view = await render(<ScreenPage entry={fixtureScreen} />);
+  await expectNoAxeViolations(view.container);
 });
 
 test.each(screenCases)('%s: the compact frame URL renders only the compact screen', async (_name, entry) => {
@@ -298,14 +309,22 @@ test.each(screenCases)('%s has no axe violations in any appearance, transparency
   expect(runs).toBe(16);
 });
 
-test('the document title names the active screen, and is Anaya otherwise', async () => {
+test('the Size choice shows for a component and not for a screen', async () => {
   await render(<App />);
-  await expect.poll(() => document.title).toBe('Anaya');
+  const size = () => document.querySelector('[role="group"][aria-label="Size"]');
+  expect(size()).not.toBeNull();
+  await userEvent.click(page.getByRole('button', { name: 'Fixture screen', exact: true }));
+  await expect.poll(size).toBeNull();
+});
+
+test('the document title names the active entry', async () => {
+  await render(<App />);
+  await expect.poll(() => document.title).toBe(`${entries[0]!.name} · Anaya`);
   await userEvent.click(page.getByRole('button', { name: 'Fixture screen', exact: true }));
   await expect.poll(() => document.title).toBe('Fixture screen · Anaya');
   expect(new URLSearchParams(location.search).get('screen')).toBe('Fixture screen');
   expect(shells()).toHaveLength(1);
   await userEvent.click(page.getByRole('button', { name: 'Button', exact: true }));
-  await expect.poll(() => document.title).toBe('Anaya');
+  await expect.poll(() => document.title).toBe('Button · Anaya');
   expect(shells()).toHaveLength(0);
 });

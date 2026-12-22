@@ -55,14 +55,15 @@ export function App() {
   }, [state]);
 
   const screen = screens.find((candidate) => candidate.name === state.screen);
+  const entry = entries.find((candidate) => candidate.name === state.component) ?? entries[0];
+  const activeName = (screen ?? entry)?.name;
   useEffect(() => {
-    document.title = screen ? `${screen.name} · Anaya` : 'Anaya';
-  }, [screen]);
+    document.title = activeName ? `${activeName} · Anaya` : 'Gallery · Anaya';
+  }, [activeName]);
 
   // The phone frame: the screen is the whole document, with no gallery around it.
   if (screen && state.viewport === 'compact') return screen.render('compact');
 
-  const entry = entries.find((candidate) => candidate.name === state.component) ?? entries[0];
   const componentPage = entry ? <ComponentPage entry={entry} /> : null;
   const page = screen ? <ScreenPage entry={screen} settings={state} /> : componentPage;
   if (state.embed) return <Page>{page}</Page>;
@@ -93,7 +94,8 @@ export function App() {
               <Toggle label="Increase contrast" on={state.increaseContrast} onToggle={() => change({ increaseContrast: !state.increaseContrast })} />
               <Toggle label="Reduce motion" on={state.reduceMotion} onToggle={() => change({ reduceMotion: !state.reduceMotion })} />
             </Row>
-            <Choice label="Size" values={['regular', 'compact'] as const} current={state.frame} onChoose={(frame) => change({ frame })} />
+            {/* A screen shows both viewports itself. */}
+            {!screen && <Choice label="Size" values={['regular', 'compact'] as const} current={state.frame} onChoose={(frame) => change({ frame })} />}
           </Row>
           <nav aria-label="Components">
             <Row gap="xs" wrap>
