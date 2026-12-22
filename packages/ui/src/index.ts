@@ -53,3 +53,5 @@ export { Tab } from './components/TabBar/Tab';
 export type { TabProps } from './components/TabBar/Tab';
 export { ScrollEdge, scrollEdgeOptions } from './components/ScrollEdge/ScrollEdge';
 export type { ScrollEdgePosition, ScrollEdgeProps } from './components/ScrollEdge/ScrollEdge';
+export { PageHeader } from './components/PageHeader/PageHeader';
+export type { PageHeaderProps } from './components/PageHeader/PageHeader';

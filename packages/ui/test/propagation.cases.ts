@@ -566,6 +566,15 @@ const scrollEdge: PropagationCase[] = [
   { token: '--scroll-edge-mask', sentinel: gradient, component: 'ScrollEdge', select: '.a-scroll-edge', read: style('mask-image'), expected: gradient },
 ];
 
+const pageHeader: PropagationCase[] = [
+  { token: '--page-header-gap', sentinel: length, component: 'PageHeader', select: '.a-page-header-text', read: style('row-gap'), expected: length },
+  { token: '--page-header-padding-block', sentinel: length, component: 'PageHeader', select: '.a-page-header', read: style('padding-block-start'), expected: length },
+  { token: '--page-header-title-font', sentinel: font, component: 'PageHeader', select: '.a-page-header-title', read: style('font-size'), expected: '21px' },
+  { token: '--page-header-title-tracking', sentinel: length, component: 'PageHeader', select: '.a-page-header-title', read: style('letter-spacing'), expected: length },
+  { token: '--page-header-subtitle-color', sentinel: color, component: 'PageHeader', select: '.a-page-header-subtitle', read: style('color'), expected: color },
+  { token: '--page-header-actions-min-inline-size', sentinel: length, component: 'PageHeader', select: '.a-page-header-actions', read: style('min-inline-size'), expected: length },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -578,4 +587,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...system];

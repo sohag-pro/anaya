@@ -1,0 +1,9 @@
+:root {
+  /* Between the title and the subtitle, and between the text and the actions */
+  --page-header-gap: var(--gap-xs);
+  --page-header-padding-block: var(--ref-space-12);
+  --page-header-title-font: var(--type-large-title);
+  --page-header-title-tracking: var(--type-large-title-tracking);
+  --page-header-subtitle-color: var(--text-secondary);
+  --page-header-actions-min-inline-size: 0;
+}
