@@ -122,3 +122,27 @@ test('it is a named region and axe finds no violations', async () => {
   await expect.element(page.getByRole('region', { name: 'Needs you' })).toBeInTheDocument();
   await expectNoAxeViolations(view.container);
 });
+
+test('a falsy child makes no empty slide', async () => {
+  await render(
+    <Carousel ariaLabel="Needs you">
+      <p key="first">First</p>
+      {false}
+      {null}
+      <p key="second">Second</p>
+    </Carousel>,
+  );
+  expect(items().map((item) => item.textContent)).toEqual(['First', 'Second']);
+});
+
+test('nothing masks or filters the items, so glass inside still blurs the page behind', async () => {
+  await setup();
+  // Any of these makes an ancestor the backdrop root, which cuts a child's backdrop-filter off from the page.
+  for (const element of [find('.a-carousel'), track(), ...items()]) {
+    const style = getComputedStyle(element);
+    expect(style.maskImage).toBe('none');
+    expect(style.filter).toBe('none');
+    expect(style.backdropFilter).toBe('none');
+    expect(style.opacity).toBe('1');
+  }
+});

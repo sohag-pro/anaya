@@ -1,4 +1,4 @@
-import { Children, type KeyboardEvent, type ReactNode } from 'react';
+import { Children, isValidElement, type KeyboardEvent, type ReactNode } from 'react';
 
 export interface CarouselProps {
   children: ReactNode;
@@ -28,8 +28,11 @@ export function Carousel({ children, ariaLabel }: CarouselProps) {
     <section className="a-carousel" aria-label={ariaLabel}>
       {/* The scroller takes focus itself: a scrollable region must be reachable from the keyboard (axe). */}
       <ol className="a-carousel-track" role="list" tabIndex={0} onKeyDown={handleKey}>
-        {Children.map(children, (child) => (
-          <li className="a-carousel-item">{child}</li>
+        {/* toArray drops false and null, which would otherwise become empty slides. */}
+        {Children.toArray(children).map((child, index) => (
+          <li key={isValidElement(child) ? child.key : index} className="a-carousel-item">
+            {child}
+          </li>
         ))}
       </ol>
     </section>

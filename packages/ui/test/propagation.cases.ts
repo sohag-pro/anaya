@@ -751,7 +751,6 @@ const carousel: PropagationCase[] = [
   { token: '--carousel-gap', sentinel: length, component: 'Carousel', select: '.a-carousel-track', read: style('column-gap'), expected: length },
   { token: '--carousel-item-min-inline-size', sentinel: length, component: 'Carousel', select: '.a-carousel-item', read: style('flex-basis'), expected: length },
   { token: '--carousel-padding-inline', sentinel: '77px', component: 'Carousel', select: '.a-carousel-track', read: style('padding-inline-start'), expected: '77px' },
-  { token: '--carousel-radius-mask', sentinel: length, component: 'Carousel', select: '.a-carousel-track', read: (el) => getComputedStyle(el).maskSize.split(' ')[0]!, expected: length },
 ];
 
 const system: PropagationCase[] = [

@@ -3,12 +3,12 @@
   --_item-min-inline-size: var(--carousel-item-min-inline-size);
   /* The safe-area insets are physical, so both sides take the larger one. */
   --_padding-inline: max(var(--carousel-padding-inline), env(safe-area-inset-left), env(safe-area-inset-right));
-  --_mask: var(--carousel-radius-mask);
 
   min-inline-size: 0;
 }
 
-/* The mask would fade the track's own outline, so the ring is drawn around the whole row. */
+/* The ring is drawn around the whole row. Never mask or filter here: that would cut glass items off from the
+   backdrop their blur reads. */
 .a-carousel:has(> .a-carousel-track:focus-visible) {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
@@ -30,12 +30,6 @@
   scroll-padding-inline: var(--_padding-inline);
   scrollbar-width: none;
   outline: none;
-
-  /* Fades whatever reaches either edge: a fade, the solid middle and a fade. */
-  mask-image: var(--fade-inline-start), var(--fade-solid), var(--fade-inline-end);
-  mask-size: var(--_mask) 100%, calc(100% - var(--_mask) - var(--_mask)) 100%, var(--_mask) 100%;
-  mask-position: left, center, right;
-  mask-repeat: no-repeat;
 }
 
 .a-carousel-item {
