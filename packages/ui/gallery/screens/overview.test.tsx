@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { expectNoAxeViolations } from '../../test/a11y';
+import { countBlurredSurfaces, expectBlurWithinBudget } from '../../test/blur-budget';
 import { needsYouItems } from '../content/overview';
 import { expectCompositionOnly } from '../patterns/source-scan';
 import { screens } from '../screens';
@@ -13,7 +14,6 @@ import source from './overview.tsx?raw';
 const all = <T extends Element = HTMLElement>(selector: string, root: ParentNode = document) => [...root.querySelectorAll<T>(selector)];
 const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]');
 const section = (title: string) => all('.a-section').find((el) => el.querySelector('h2')!.textContent === title)!;
-const blurred = () => all('*').filter((el) => !['', 'none'].includes(getComputedStyle(el).backdropFilter));
 
 async function renderCompact() {
   await page.viewport(390, 844);
@@ -137,19 +137,19 @@ test('compact: the sheet rises from the bottom', async () => {
 test.each(['regular', 'compact'] as const)('%s: at most 16 blurred surfaces', async (viewport) => {
   if (viewport === 'compact') await page.viewport(390, 844);
   await render(overview.render(viewport));
-  expect(blurred().length).toBeGreaterThan(0);
-  expect(blurred().length).toBeLessThanOrEqual(16);
+  expect(countBlurredSurfaces(document.documentElement)).toBeGreaterThan(0);
+  expectBlurWithinBudget(document.documentElement);
 });
 
 test.each(['regular', 'compact'] as const)('%s: at most 16 blurred surfaces with the plan sheet open', async (viewport) => {
   if (viewport === 'compact') await page.viewport(390, 844);
   await render(overview.render(viewport));
-  const closed = blurred().length;
+  const closed = countBlurredSurfaces(document.documentElement);
   await userEvent.click(page.getByRole('button', { name: 'Review plan' }));
   await vi.waitFor(() => expect(dialog()).not.toBeNull());
-  // The sheet and its scrim blur too.
-  expect(blurred().length).toBeGreaterThan(closed);
-  expect(blurred().length).toBeLessThanOrEqual(16);
+  // The sheet and its scrim blur too. The sheet is portalled to the body, so count the whole document.
+  expect(countBlurredSurfaces(document.documentElement)).toBeGreaterThan(closed);
+  expectBlurWithinBudget(document.documentElement);
 });
 
 test('regular passes axe at 1280', async () => {
