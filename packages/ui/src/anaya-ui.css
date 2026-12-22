@@ -20,6 +20,7 @@
 @import "./tokens/components/tab-bar.css" layer(tokens);
 @import "./tokens/components/scroll-edge.css" layer(tokens);
 @import "./tokens/components/page-header.css" layer(tokens);
+@import "./tokens/components/sheet.css" layer(tokens);
 @import "./tokens/themes/appearance.css" layer(themes);
 @import "./tokens/themes/accent.css" layer(themes);
 @import "./tokens/themes/text-size.css" layer(themes);
@@ -42,3 +43,4 @@
 @import "./components/TabBar/tab-bar.css" layer(components);
 @import "./components/ScrollEdge/scroll-edge.css" layer(components);
 @import "./components/PageHeader/page-header.css" layer(components);
+@import "./components/Sheet/sheet.css" layer(components);

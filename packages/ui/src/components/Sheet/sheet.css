@@ -1,0 +1,110 @@
+.a-sheet-scrim {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sheet-scrim);
+  backdrop-filter: blur(var(--sheet-scrim-blur));
+}
+
+.a-sheet-scrim[data-density="compact"] {
+  align-items: flex-end;
+}
+
+.a-sheet {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: var(--sheet-max-inline-size-regular-md);
+  max-block-size: var(--sheet-max-block-size);
+  border-radius: var(--sheet-radius);
+  outline: none;
+}
+
+.a-sheet-scrim[data-size="sm"] .a-sheet {
+  max-inline-size: var(--sheet-max-inline-size-regular-sm);
+}
+
+.a-sheet-scrim[data-size="lg"] .a-sheet {
+  max-inline-size: var(--sheet-max-inline-size-regular-lg);
+}
+
+.a-sheet-scrim[data-density="compact"] .a-sheet {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  max-inline-size: 100%;
+  border-radius: var(--sheet-radius-compact-top) var(--sheet-radius-compact-top) 0 0;
+}
+
+.a-sheet-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sheet-gap);
+  min-block-size: 0;
+  max-block-size: inherit;
+  outline: none;
+}
+
+.a-sheet-drag-handle {
+  align-self: center;
+  inline-size: var(--sheet-handle-inline-size);
+  block-size: var(--sheet-handle-block-size);
+  margin-block-start: var(--sheet-handle-margin-block-start);
+  border-radius: var(--sheet-handle-radius);
+  background: var(--sheet-handle-color);
+}
+
+.a-sheet-header {
+  padding-block: var(--sheet-padding-block) 0;
+  padding-inline: var(--sheet-padding-inline);
+}
+
+.a-sheet-title {
+  margin: 0;
+  font: var(--type-title-2);
+  letter-spacing: var(--type-title-2-tracking);
+  overflow-wrap: anywhere;
+}
+
+/* The body is the only part that scrolls, so a long sheet slides under its title and above its footer. */
+.a-sheet-body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-block: auto;
+  padding-inline: var(--sheet-padding-inline);
+}
+
+.a-sheet-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sheet-gap);
+  padding-block: 0 var(--sheet-padding-block);
+  padding-inline: var(--sheet-padding-inline);
+}
+
+.a-sheet-body:has(+ .a-sheet-popover-host) {
+  padding-block-end: var(--sheet-padding-block);
+}
+
+/* Popups opened inside the sheet portal here, above the dialog's own content. */
+.a-sheet-popover-host {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+/* Gallery only: a box that holds an open sheet in place. The transform makes it the containing block of the fixed scrim. */
+.a-sheet-preview {
+  position: relative;
+  transform: translateZ(0);
+  block-size: var(--sheet-preview-block-size);
+  overflow: hidden;
+}

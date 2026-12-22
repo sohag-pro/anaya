@@ -575,6 +575,35 @@ const pageHeader: PropagationCase[] = [
   { token: '--page-header-actions-min-inline-size', sentinel: length, component: 'PageHeader', select: '.a-page-header-actions', read: style('min-inline-size'), expected: length },
 ];
 
+const regularSheet = '.a-sheet-scrim[data-density="regular"]';
+const compactSheet = '.a-sheet-scrim[data-density="compact"]';
+const sheet: PropagationCase[] = [
+  { token: '--sheet-preview-block-size', sentinel: length, component: 'Sheet', select: '.a-sheet-preview', read: style('block-size'), expected: length },
+  { token: '--sheet-max-block-size', sentinel: length, component: 'Sheet', select: `${regularSheet} .a-sheet`, read: style('max-block-size'), expected: length },
+  { token: '--sheet-handle-inline-size', sentinel: length, component: 'Sheet', select: `${compactSheet} .a-sheet-drag-handle`, read: style('inline-size'), expected: length },
+  { token: '--sheet-handle-block-size', sentinel: length, component: 'Sheet', select: `${compactSheet} .a-sheet-drag-handle`, read: style('block-size'), expected: length },
+  { token: '--sheet-handle-margin-block-start', sentinel: length, component: 'Sheet', select: `${compactSheet} .a-sheet-drag-handle`, read: style('margin-block-start'), expected: length },
+  { token: '--sheet-handle-radius', sentinel: length, component: 'Sheet', select: `${compactSheet} .a-sheet-drag-handle`, read: style('border-top-left-radius'), expected: length },
+  { token: '--sheet-handle-color', sentinel: color, component: 'Sheet', select: `${compactSheet} .a-sheet-drag-handle`, read: style('background-color'), expected: color },
+  { token: '--sheet-radius', sentinel: length, component: 'Sheet', select: `${regularSheet} .a-sheet`, read: style('border-top-left-radius'), expected: length },
+  { token: '--sheet-radius-compact-top', sentinel: length, component: 'Sheet', select: '.a-sheet-scrim[data-density="compact"] .a-sheet', read: style('border-top-left-radius'), expected: length },
+  ...(['sm', 'md', 'lg'] as const).map(
+    (size): PropagationCase => ({
+      token: `--sheet-max-inline-size-regular-${size}`,
+      sentinel: length,
+      component: 'Sheet',
+      select: `${regularSheet}[data-size="${size}"] .a-sheet`,
+      read: style('max-inline-size'),
+      expected: length,
+    }),
+  ),
+  { token: '--sheet-padding-block', sentinel: length, component: 'Sheet', select: '.a-sheet-header', read: style('padding-block-start'), expected: length },
+  { token: '--sheet-padding-inline', sentinel: length, component: 'Sheet', select: '.a-sheet-body', read: style('padding-inline-start'), expected: length },
+  { token: '--sheet-gap', sentinel: length, component: 'Sheet', select: '.a-sheet-dialog', read: style('row-gap'), expected: length },
+  { token: '--sheet-scrim', sentinel: color, component: 'Sheet', select: '.a-sheet-scrim', read: style('background-color'), expected: color },
+  { token: '--sheet-scrim-blur', sentinel: length, component: 'Sheet', select: '.a-sheet-scrim', read: style('backdrop-filter'), expected: 'blur(7px)' },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -587,4 +616,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...system];

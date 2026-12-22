@@ -1,0 +1,20 @@
+:root {
+  --sheet-radius: var(--radius-sheet);
+  /* The compact sheet is pinned to the bottom, so only its top corners round. */
+  --sheet-radius-compact-top: var(--radius-sheet);
+  --sheet-max-inline-size-regular-sm: 400px;
+  --sheet-max-inline-size-regular-md: 520px;
+  --sheet-max-inline-size-regular-lg: 720px;
+  --sheet-padding-block: var(--ref-space-20);
+  --sheet-padding-inline: var(--ref-space-20);
+  --sheet-gap: var(--gap-md);
+  --sheet-max-block-size: 90dvb;
+  --sheet-handle-inline-size: 36px;
+  --sheet-handle-block-size: 5px;
+  --sheet-handle-margin-block-start: var(--ref-space-8);
+  --sheet-handle-radius: var(--ref-radius-capsule);
+  --sheet-handle-color: var(--text-tertiary);
+  --sheet-preview-block-size: 480px;
+  --sheet-scrim: var(--scrim);
+  --sheet-scrim-blur: var(--scrim-blur);
+}

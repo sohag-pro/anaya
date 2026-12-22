@@ -55,3 +55,5 @@ export { ScrollEdge, scrollEdgeOptions } from './components/ScrollEdge/ScrollEdg
 export type { ScrollEdgePosition, ScrollEdgeProps } from './components/ScrollEdge/ScrollEdge';
 export { PageHeader } from './components/PageHeader/PageHeader';
 export type { PageHeaderProps } from './components/PageHeader/PageHeader';
+export { Sheet, SheetPopoverContext, sheetOptions } from './components/Sheet/Sheet';
+export type { SheetProps, SheetSize } from './components/Sheet/Sheet';
