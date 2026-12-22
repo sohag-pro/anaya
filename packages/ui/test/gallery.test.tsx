@@ -270,6 +270,7 @@ test('at 1024 wide the compact frame stays inside its container', async () => {
 });
 
 test('the screen page as a whole has no axe violations', async () => {
+  await page.viewport(1280, 800);
   const view = await render(<ScreenPage entry={fixtureScreen} />);
   await expectNoAxeViolations(view.container);
 });
