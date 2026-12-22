@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react';
 
 export const scrollEdgeOptions = {
-  position: ['top', 'bottom', 'inline-start', 'inline-end'],
+  // bottom, inline-start and inline-end land when AppShell publishes the scroller's client size
+  position: ['top'],
 } as const;
 
 export type ScrollEdgePosition = (typeof scrollEdgeOptions.position)[number];
@@ -16,6 +17,9 @@ export interface ScrollEdgeProps {
 }
 
 /**
+ * Place it as the first child of the page content, which is inside the shell's scroller: it sticks to the top of the
+ * scroller and takes no room. Consumer masks run top to bottom.
+ *
  * A blurred, masked strip that fades in once the shell's scroll root has scrolled. The shell publishes
  * `--scroll-top` and its siblings; the strip reads them by inheritance and adds no listener. Outside a shell
  * nothing publishes them, so the strip stays hidden.

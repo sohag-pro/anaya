@@ -1,46 +1,18 @@
 .a-scroll-edge {
   --_height: var(--scroll-edge-height-toolbar);
   --_mask: var(--scroll-edge-mask);
-  --_shown: var(--scroll-top, 0);
 
-  position: absolute;
+  /* Sticky, so the strip stays at the top of the scroller instead of scrolling away with the content. The negative
+     margin returns the strip's own height, so it takes no room in the flow. */
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
   box-sizing: border-box;
+  block-size: var(--_height);
+  margin-block-end: calc(var(--_height) * var(--scroll-edge-mirror));
   pointer-events: none;
   backdrop-filter: blur(var(--scroll-edge-blur));
   mask-image: var(--_mask);
   /* Zero until the first pixel of scroll, then one */
-  opacity: min(1, max(0, var(--_shown)));
-
-  &[data-position="top"] {
-    inset-block-start: 0;
-    inset-inline: 0;
-    block-size: var(--_height);
-  }
-  &[data-position="bottom"] {
-    --_height: var(--scroll-edge-height-tab-bar);
-    --_shown: calc(var(--scroll-height, 0) - var(--scroll-top, 0));
-
-    inset-block-end: 0;
-    inset-inline: 0;
-    /* The token runs top to bottom, so the bottom strip flips to put the opaque end against the chrome */
-    transform: scaleY(var(--mirror));
-    block-size: var(--_height);
-  }
-  &[data-position="inline-start"] {
-    --_mask: var(--scroll-edge-mask-inline);
-    --_shown: var(--scroll-left, 0);
-
-    inset-block: 0;
-    inset-inline-start: 0;
-    inline-size: var(--_height);
-  }
-  &[data-position="inline-end"] {
-    --_mask: var(--scroll-edge-mask-inline);
-    --_shown: calc(var(--scroll-width, 0) - var(--scroll-left, 0));
-
-    inset-block: 0;
-    inset-inline-end: 0;
-    transform: scaleX(var(--mirror));
-    inline-size: var(--_height);
-  }
+  opacity: min(1, max(0, var(--scroll-top, 0)));
 }

@@ -190,9 +190,8 @@
   --scroll-edge-height-tab-bar: 132px;
   --scroll-edge-height-status: 96px;
   /* Opaque against the chrome, clear at the far end. Alpha only, so no color is involved. */
-  --mirror: var(--ref-mirror);
+  --scroll-edge-mirror: var(--ref-mirror);
   --scroll-edge-fade: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%);
-  --scroll-edge-fade-inline: linear-gradient(to right, #000 0%, #000 50%, transparent 100%);
   --live-throttle: 10000ms;
 
   /* Spacing roles (§5.7) */

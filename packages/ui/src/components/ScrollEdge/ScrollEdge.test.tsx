@@ -13,16 +13,16 @@ function find(selector: string): HTMLElement {
 
 const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 
-const shell = (position: 'top' | 'bottom' = 'top') => (
+const shell = (
   <AppShell toolbar={<div>Top</div>}>
-    <ScrollEdge position={position} />
+    <ScrollEdge />
     <div style={{ height: 1200 }}>Content</div>
   </AppShell>
 );
 
-test('Review Focus 1: the top edge is hidden at scrollTop 0, shown at 1 and hidden again after scrolling back', async () => {
+test('the top edge fades in once content scrolls and is gone again at the top', async () => {
   await page.viewport(1280, 800);
-  await render(shell());
+  await render(shell);
   const scroller = find('.a-app-shell-scroll');
   const edge = find('.a-scroll-edge');
   await frame();
@@ -35,6 +35,21 @@ test('Review Focus 1: the top edge is hidden at scrollTop 0, shown at 1 and hidd
   expect(getComputedStyle(edge).opacity).toBe('0');
 });
 
+test('the top edge stays put while the content scrolls under it', async () => {
+  await page.viewport(1280, 800);
+  await render(shell);
+  const scroller = find('.a-app-shell-scroll');
+  const edge = find('.a-scroll-edge');
+  scroller.scrollTo(0, 0);
+  await frame();
+  const before = edge.getBoundingClientRect().top;
+  scroller.scrollTo(0, 200);
+  await frame();
+  expect(scroller.scrollTop).toBe(200);
+  expect(edge.getBoundingClientRect().top).toBe(before);
+  expect(find('.a-app-shell-content > div:nth-child(2)').getBoundingClientRect().top).toBe(before - 200);
+});
+
 test('the edge blurs what is behind it and masks itself with the token gradient', async () => {
   await render(<ScrollEdge />);
   const style = getComputedStyle(find('.a-scroll-edge'));
@@ -43,20 +58,17 @@ test('the edge blurs what is behind it and masks itself with the token gradient'
   expect(style.opacity).toBe('0');
 });
 
-test('height defaults by position and the props override it', async () => {
-  await page.viewport(390, 844);
-  const view = await render(<ScrollEdge position="bottom" />);
-  expect(getComputedStyle(find('.a-scroll-edge')).height).toBe('132px');
-  await view.rerender(<ScrollEdge position="top" />);
+test('the height defaults to the toolbar token and the props override it', async () => {
+  const view = await render(<ScrollEdge />);
   expect(getComputedStyle(find('.a-scroll-edge')).height).toBe('64px');
-  await view.rerender(<ScrollEdge position="top" height="40px" mask="linear-gradient(black, black)" />);
+  await view.rerender(<ScrollEdge height="40px" mask="linear-gradient(black, black)" />);
   const style = getComputedStyle(find('.a-scroll-edge'));
   expect(style.height).toBe('40px');
   expect(style.maskImage).toBe('linear-gradient(rgb(0, 0, 0), rgb(0, 0, 0))');
 });
 
 test('the edge is decorative and passes axe', async () => {
-  const view = await render(shell());
+  const view = await render(shell);
   expect(find('.a-scroll-edge').getAttribute('aria-hidden')).toBe('true');
   await expectNoAxeViolations(view.container);
 });

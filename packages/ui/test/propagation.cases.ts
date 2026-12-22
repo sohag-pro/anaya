@@ -563,8 +563,7 @@ const tabBar: PropagationCase[] = [
 
 const scrollEdge: PropagationCase[] = [
   { token: '--scroll-edge-blur', sentinel: length, component: 'ScrollEdge', select: '.a-scroll-edge', read: style('backdrop-filter'), expected: 'blur(7px)' },
-  { token: '--scroll-edge-mask', sentinel: gradient, component: 'ScrollEdge', select: '.a-scroll-edge:is([data-position="top"], [data-position="bottom"])', read: style('mask-image'), expected: gradient },
-  { token: '--scroll-edge-mask-inline', sentinel: gradient, component: 'ScrollEdge', select: '.a-scroll-edge[data-position^="inline"]', read: style('mask-image'), expected: gradient, unchanged: '.a-scroll-edge[data-position="top"]' },
+  { token: '--scroll-edge-mask', sentinel: gradient, component: 'ScrollEdge', select: '.a-scroll-edge', read: style('mask-image'), expected: gradient },
 ];
 
 const system: PropagationCase[] = [

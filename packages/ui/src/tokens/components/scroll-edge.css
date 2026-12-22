@@ -3,6 +3,4 @@
   --scroll-edge-blur: 10px;
   /* The opaque end sits against the chrome and the strip fades away from it */
   --scroll-edge-mask: var(--scroll-edge-fade);
-  /* The same fade for the inline edges, running toward the end */
-  --scroll-edge-mask-inline: var(--scroll-edge-fade-inline);
 }
