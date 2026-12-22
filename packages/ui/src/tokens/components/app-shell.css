@@ -1,0 +1,7 @@
+:root {
+  --app-shell-gap: var(--chrome-gap);
+  --app-shell-inset: var(--chrome-inset);
+  --app-shell-sidebar-inline-size: 216px;
+  --app-shell-block-size: 100dvb;
+  --app-shell-background: var(--backdrop);
+}

@@ -1,0 +1,115 @@
+.a-app-shell {
+  /* Private slot: the size class this viewport falls in. AppShell reads it to publish the density. */
+  --_auto-density: regular;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--app-shell-sidebar-inline-size) 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "sidebar toolbar"
+    "sidebar content"
+    "sidebar content";
+  gap: var(--app-shell-gap);
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: var(--app-shell-block-size);
+  padding: var(--app-shell-inset);
+  overflow: clip;
+  background: var(--app-shell-background);
+  background-attachment: fixed;
+
+  @media (--medium) {
+    --_auto-density: medium;
+  }
+  @media (--compact) {
+    --_auto-density: compact;
+  }
+
+  &[data-density="compact"] {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "toolbar"
+      "content"
+      "tab-bar";
+  }
+}
+
+/* The scroller fills the shell, so content passes under the floating chrome. */
+.a-app-shell-scroll {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-content);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.a-app-shell-content {
+  display: block;
+  min-block-size: 100%;
+  box-sizing: border-box;
+  padding-inline-start: calc(var(--app-shell-inset) + var(--app-shell-sidebar-inline-size) + var(--app-shell-gap));
+
+  .a-app-shell[data-density="compact"] & {
+    padding-inline-start: 0;
+  }
+}
+
+.a-app-shell-sidebar,
+.a-app-shell-toolbar,
+.a-app-shell-tab-bar {
+  z-index: var(--z-chrome);
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.a-app-shell-sidebar {
+  grid-area: sidebar;
+  border-radius: var(--radius-panel);
+
+  .a-app-shell[data-density="compact"] & {
+    display: none;
+  }
+}
+
+.a-app-shell-toolbar {
+  grid-area: toolbar;
+  justify-self: end;
+}
+
+.a-app-shell-tab-bar {
+  grid-area: tab-bar;
+  align-self: end;
+  margin-block-end: var(--_keyboard-inset, 0);
+
+  .a-app-shell:not([data-density="compact"]) & {
+    display: none;
+  }
+}
+
+[data-anaya-overlay] {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+[data-anaya-overlay="popover"] {
+  z-index: var(--z-overlay);
+}
+
+[data-anaya-overlay="modal"] {
+  z-index: var(--z-modal);
+}
+
+.a-live-region {
+  position: absolute;
+  inline-size: 1%;
+  block-size: 1%;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

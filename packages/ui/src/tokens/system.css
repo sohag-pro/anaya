@@ -183,6 +183,14 @@
   --z-modal: 300;
   --z-notice: 400;
 
+  /* Chrome (§5.2, §9.5): the space around floating chrome, the scroll-edge heights and the live-region throttle */
+  --chrome-inset: var(--ref-space-8);
+  --chrome-gap: var(--ref-space-8);
+  --scroll-edge-height-toolbar: 64px;
+  --scroll-edge-height-tab-bar: 132px;
+  --scroll-edge-height-status: 96px;
+  --live-throttle: 10000ms;
+
   /* Spacing roles (§5.7) */
   --gap-2xs: var(--ref-space-2);
   --gap-xs: var(--ref-space-4);
@@ -249,6 +257,7 @@
 
   /* Layout switch: compact width only */
   @media (--compact) {
+    --chrome-inset: var(--ref-space-12);
     --radius-card: var(--ref-radius-26);
     --page-inset-inline: var(--ref-space-16);
     --page-inset-start: var(--ref-space-8);

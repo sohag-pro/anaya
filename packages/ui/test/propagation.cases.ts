@@ -453,6 +453,30 @@ const link: PropagationCase[] = [
   { token: '--link-color-standalone', sentinel: color, component: 'Link', select: linkOwn('standalone'), read: style('color'), expected: color, unchanged: linkOther('standalone') },
 ];
 
+const appShell: PropagationCase[] = [
+  { token: '--app-shell-gap', sentinel: length, component: 'AppShell', select: '.a-app-shell', read: style('column-gap'), expected: length },
+  { token: '--chrome-gap', sentinel: length, component: 'AppShell', select: '.a-app-shell', read: style('row-gap'), expected: length },
+  { token: '--app-shell-inset', sentinel: length, component: 'AppShell', select: '.a-app-shell', read: style('padding-inline-start'), expected: length },
+  { token: '--chrome-inset', sentinel: length, component: 'AppShell', select: '.a-app-shell', read: style('padding-block-start'), expected: length },
+  {
+    token: '--app-shell-sidebar-inline-size',
+    sentinel: length,
+    component: 'AppShell',
+    select: '.a-app-shell-sidebar',
+    read: style('inline-size'),
+    expected: length,
+  },
+  { token: '--app-shell-block-size', sentinel: '40px', component: 'AppShell', select: '.a-app-shell', read: style('block-size'), expected: '40px' },
+  {
+    token: '--app-shell-background',
+    sentinel: gradient,
+    component: 'AppShell',
+    select: '.a-app-shell',
+    read: style('background-image'),
+    expected: gradient,
+  },
+];
+
 // System tokens that the spec's required rows name, beside the component rows.
 const system: PropagationCase[] = [
   {
@@ -466,4 +490,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...system];
