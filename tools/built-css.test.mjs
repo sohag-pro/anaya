@@ -18,11 +18,9 @@ test('dist/anaya-ui.css keeps light-dark() and has no Lightning CSS polyfill var
   assert.ok(!css.includes('@import'), 'it still has an @import');
 });
 
-// Step 1 set 60 kB. Phase 2/3 (Tasks 7-26) grew it to ~66 kB with 23 components in.
-// Task 31 reconciles the real step-2 budget and installs the production size:check.
-// Until then, the ceiling stays high enough to keep CI green through Phase 3.
-test('dist/anaya-ui.css is under 80 kB (step 2 interim budget, see Task 31)', () => {
-  assert.ok(statSync(join(dist, 'anaya-ui.css')).size < 80 * 1000);
+// The step-2 budget. packages/ui/test/bundle-size.test.ts also checks the gzip size.
+test('dist/anaya-ui.css is under 76 kB (step 2 budget)', () => {
+  assert.ok(statSync(join(dist, 'anaya-ui.css')).size < 76 * 1000);
 });
 
 test('dist/sprite.svg sits next to the stylesheet', () => {

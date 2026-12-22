@@ -10,7 +10,12 @@ export default mergeConfig(viteConfig, defineConfig({
   test: {
     // The screenshot baselines only match the Playwright Linux image. `npm run test:visual` and the CI visual
     // job set ANAYA_VISUAL there; everywhere else the screenshot tests are left out.
-    exclude: process.env.ANAYA_VISUAL === '1' ? configDefaults.exclude : [...configDefaults.exclude, '**/*visual.test.tsx'],
+    // bundle-size.test.ts reads the build output with Node, so `npm run size:check` runs it instead.
+    exclude: [
+      ...configDefaults.exclude,
+      'test/bundle-size.test.ts',
+      ...(process.env.ANAYA_VISUAL === '1' ? [] : ['**/*visual.test.tsx']),
+    ],
     include: ['src/**/*.test.{ts,tsx}', 'test/**/*.test.{ts,tsx}', 'gallery/**/*.test.{ts,tsx}'],
     setupFiles: ['test/setup.ts'],
     browser: {

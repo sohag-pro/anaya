@@ -17,6 +17,7 @@
     "build": "vite build && npm run build:lib && node scripts/check-built-css.mjs",
     "build:lib": "vite build --config vite.lib.config.ts",
     "test": "vitest run",
+    "size:check": "npm run build && node --test test/bundle-size.test.ts",
     "typecheck": "tsc -p tsconfig.json",
     "icons": "node scripts/build-icons.mjs",
     "icons:check": "node scripts/build-icons.mjs --check"
