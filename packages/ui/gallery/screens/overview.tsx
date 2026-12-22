@@ -6,7 +6,8 @@ import { defineScreen, type ScreenViewport } from '@anaya/ui/gallery';
 import { useState } from 'react';
 import { modules, type Module } from '../content/modules';
 import {
-  activityItems, budgetMonth, homeTileRows, missions, needsYouItems, planTasks, securityNotes, todayItems, usageSession,
+  activityItems, brand, budgetMonth, homeTileRows, missions, needsYouItems, overviewHeader, planTasks, securityNotes, todayItems, usageSession,
+  type NeedsYouItem,
 } from '../content/overview';
 import { ActivityList } from '../patterns/ActivityList';
 import { BudgetSummary } from '../patterns/BudgetSummary';
@@ -34,7 +35,7 @@ function sidebarGroup(key: string, members: Module[], label?: string) {
 const ungrouped = modules.filter((module) => !module.group);
 const sidebar = (
   <Sidebar
-    brand={<Text variant="headline">Anaya</Text>}
+    brand={<Text variant="headline">{brand}</Text>}
     currentItemId="overview"
     items={
       <>
@@ -67,7 +68,8 @@ const tabBar = (
 function toolbar(viewport: ScreenViewport) {
   return (
     <Toolbar>
-      <SearchField aria-label="Search" placeholder="Search" />
+      {/* On regular the capsule already blurs, so the field inside it does not (§5.3). Compact needs the glass circle. */}
+      <SearchField variant={viewport === 'regular' ? 'inline' : 'glass'} aria-label="Search" placeholder="Search" />
       {viewport === 'regular' ? (
         <>
           <Button variant="primary" size="lg" icon="plus">New</Button>
@@ -82,10 +84,10 @@ function toolbar(viewport: ScreenViewport) {
 }
 
 function OverviewScreen({ viewport }: { viewport: ScreenViewport }) {
-  const [planOpen, setPlanOpen] = useState(false);
-  const closePlan = () => setPlanOpen(false);
+  const [planItem, setPlanItem] = useState<NeedsYouItem | null>(null);
+  const closePlan = () => setPlanItem(null);
   const cards = needsYouItems.map((item) => (
-    <NeedsYouCard key={item.id} item={item} onPrimary={item.subject ? () => setPlanOpen(true) : undefined} />
+    <NeedsYouCard key={item.id} item={item} onPrimary={item.subject ? () => setPlanItem(item) : undefined} />
   ));
   return (
     <AppShell
@@ -97,7 +99,7 @@ function OverviewScreen({ viewport }: { viewport: ScreenViewport }) {
       <ScrollEdge />
       <Page>
         <Stack gap="section">
-          <PageHeader title="Good evening" subtitle="Monday, 8 December" />
+          <PageHeader title={overviewHeader.title} subtitle={overviewHeader.subtitle} />
           <Section title="Needs you" count={needsYouItems.length}>
             {viewport === 'compact' ? <Carousel ariaLabel="Needs you">{cards}</Carousel> : <Columns ratio="1:1:1">{cards}</Columns>}
           </Section>
@@ -152,7 +154,7 @@ function OverviewScreen({ viewport }: { viewport: ScreenViewport }) {
           </Section>
         </Stack>
       </Page>
-      <PlanSheet item={needsYouItems[0]!} tasks={planTasks} isOpen={planOpen} onApprove={closePlan} onChange={closePlan} onCancel={closePlan} />
+      <PlanSheet item={planItem ?? needsYouItems[0]!} tasks={planTasks} isOpen={planItem !== null} onApprove={closePlan} onChange={closePlan} onCancel={closePlan} />
     </AppShell>
   );
 }

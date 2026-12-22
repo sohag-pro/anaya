@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { expectNoAxeViolations } from '../../test/a11y';
+import { needsYouItems } from '../content/overview';
 import { expectCompositionOnly } from '../patterns/source-scan';
 import { screens } from '../screens';
 import overview from './overview';
@@ -55,7 +56,7 @@ test('the sections stack in order with the round-1 content', async () => {
   ]);
   expect(all('.a-card h3', section('Needs you'))).toHaveLength(3);
   expect(all('.a-list-item', section('Missions'))).toHaveLength(3);
-  expect(all('[role="progressbar"], .a-progress-ring', section('Claude usage')).length).toBeGreaterThanOrEqual(3);
+  expect(all('.a-progress-ring', section('Claude usage'))).toHaveLength(3);
   expect(all('.a-tile', section('Home'))).toHaveLength(6);
   expect(all('.a-check-circle', section('Today'))).toHaveLength(4);
   expect(section('Money').textContent).toContain('৳18,240');
@@ -96,6 +97,21 @@ test('Review plan opens the sheet, moves focus into it, and Escape closes it', a
   await vi.waitFor(() => expect(document.activeElement).toBe(opener.element()));
 });
 
+test('the sheet shows the plan of the item that opened it', async () => {
+  // Only one round-1 item has a plan, so the second is given one for this test.
+  const second = needsYouItems[1]!;
+  const original = { ...second };
+  Object.assign(second, { subject: 'Rate-limit the public API', actions: { primary: 'Review plan' } });
+  try {
+    await render(overview.render('regular'));
+    await userEvent.click(page.getByRole('button', { name: 'Review plan' }).nth(1));
+    await vi.waitFor(() => expect(dialog()?.querySelector('h2')!.textContent).toBe('Plan for Rate-limit the public API'));
+  } finally {
+    delete second.subject;
+    Object.assign(second, original);
+  }
+});
+
 test.each(['Cancel', 'Ask for changes', 'Approve and start'])('the sheet button "%s" closes it', async (name) => {
   await render(overview.render('regular'));
   await userEvent.click(page.getByRole('button', { name: 'Review plan' }));
@@ -115,6 +131,17 @@ test.each(['regular', 'compact'] as const)('%s: at most 16 blurred surfaces', as
   if (viewport === 'compact') await page.viewport(390, 844);
   await render(overview.render(viewport));
   expect(blurred().length).toBeGreaterThan(0);
+  expect(blurred().length).toBeLessThanOrEqual(16);
+});
+
+test.each(['regular', 'compact'] as const)('%s: at most 16 blurred surfaces with the plan sheet open', async (viewport) => {
+  if (viewport === 'compact') await page.viewport(390, 844);
+  await render(overview.render(viewport));
+  const closed = blurred().length;
+  await userEvent.click(page.getByRole('button', { name: 'Review plan' }));
+  await vi.waitFor(() => expect(dialog()).not.toBeNull());
+  // The sheet and its scrim blur too.
+  expect(blurred().length).toBeGreaterThan(closed);
   expect(blurred().length).toBeLessThanOrEqual(16);
 });
 

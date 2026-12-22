@@ -69,6 +69,9 @@ export interface PlanTask {
   repo: string;
 }
 
+export const brand = 'Anaya';
+export const overviewHeader = { title: 'Good evening', subtitle: 'Monday, 8 December' };
+
 export const needsYouItems: NeedsYouItem[] = [
   {
     id: 'plan-142',
