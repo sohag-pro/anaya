@@ -1,0 +1,13 @@
+:root {
+  --menu-radius: var(--radius-sheet);
+  --menu-padding-block: var(--ref-space-6);
+  --menu-min-inline-size: 220px;
+  --menu-item-radius: var(--radius-row);
+  --menu-item-padding-inline: var(--ref-space-10);
+  --menu-item-padding-block: var(--ref-space-6);
+  --menu-item-gap: var(--gap-sm);
+  --menu-item-icon-size: var(--icon-sm);
+  --menu-item-color: var(--text-primary);
+  --menu-item-color-destructive: var(--tone-critical-ink);
+  --menu-item-bg-hover: var(--selection-fill);
+}

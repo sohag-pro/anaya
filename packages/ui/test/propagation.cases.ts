@@ -604,6 +604,32 @@ const sheet: PropagationCase[] = [
   { token: '--sheet-scrim-blur', sentinel: length, component: 'Sheet', select: '.a-sheet-scrim', read: style('backdrop-filter'), expected: 'blur(7px)' },
 ];
 
+const hoverFirstMenuItem = async () => {
+  let item: Element | null = null;
+  for (let i = 0; i < 50 && !item; i++) {
+    item = document.querySelector('[data-gallery-render] .a-menu-item');
+    if (!item) await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  if (!item) throw new Error('no menu item to hover');
+  await userEvent.hover(item);
+  await waitForHover(item);
+};
+
+const menuItem = '.a-menu-item';
+const menu: PropagationCase[] = [
+  { token: '--menu-radius', sentinel: length, component: 'Menu', select: '.a-menu', read: style('border-top-left-radius'), expected: length },
+  { token: '--menu-padding-block', sentinel: length, component: 'Menu', select: '.a-menu-list', read: style('padding-block-start'), expected: length },
+  { token: '--menu-min-inline-size', sentinel: '777px', component: 'Menu', select: '.a-menu', read: style('min-inline-size'), expected: '777px' },
+  { token: '--menu-item-radius', sentinel: length, component: 'Menu', select: menuItem, read: style('border-top-left-radius'), expected: length },
+  { token: '--menu-item-padding-inline', sentinel: length, component: 'Menu', select: menuItem, read: style('padding-inline-start'), expected: length },
+  { token: '--menu-item-padding-block', sentinel: length, component: 'Menu', select: menuItem, read: style('padding-block-start'), expected: length },
+  { token: '--menu-item-gap', sentinel: length, component: 'Menu', select: menuItem, read: style('column-gap'), expected: length },
+  { token: '--menu-item-icon-size', sentinel: length, component: 'Menu', select: `${menuItem} .a-icon`, read: style('inline-size'), expected: length },
+  { token: '--menu-item-color', sentinel: color, component: 'Menu', select: `${menuItem}:not([data-destructive])`, read: style('color'), expected: color },
+  { token: '--menu-item-color-destructive', sentinel: color, component: 'Menu', select: `${menuItem}[data-destructive]`, read: style('color'), expected: color },
+  { token: '--menu-item-bg-hover', sentinel: color, component: 'Menu', select: `${menuItem}[data-hovered]`, read: style('background-color'), expected: color, setup: hoverFirstMenuItem },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -616,4 +642,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...system];

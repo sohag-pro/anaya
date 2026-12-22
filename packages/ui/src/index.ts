@@ -57,3 +57,7 @@ export { PageHeader } from './components/PageHeader/PageHeader';
 export type { PageHeaderProps } from './components/PageHeader/PageHeader';
 export { Sheet, SheetPopoverContext, sheetOptions } from './components/Sheet/Sheet';
 export type { SheetProps, SheetSize } from './components/Sheet/Sheet';
+export { Menu, MenuItem } from './components/Menu/Menu';
+export type { MenuProps, MenuItemProps } from './components/Menu/Menu';
+export { MenuTrigger } from './components/Menu/MenuTrigger';
+export type { MenuTriggerProps } from './components/Menu/MenuTrigger';
