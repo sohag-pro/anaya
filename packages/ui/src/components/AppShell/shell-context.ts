@@ -24,3 +24,8 @@ export function useShell(): ShellContext {
   if (!shell) throw new Error('useShell needs an AppShell above it.');
   return shell;
 }
+
+/** Like `useShell`, but returns null outside a shell, for pieces that also work on their own. */
+export function useShellOptional(): ShellContext | null {
+  return useContext(ShellReactContext);
+}

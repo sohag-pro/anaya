@@ -7,7 +7,7 @@ import { expectNoAxeViolations } from '../../../test/a11y';
 import { resolve } from '../../../test/css';
 import { createLiveRegion } from '../../live-region';
 import { AppShell, appShellOptions } from './AppShell';
-import { useShell, type ShellContext } from './shell-context';
+import { useShell, useShellOptional, type ShellContext } from './shell-context';
 
 function find(selector: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(selector);
@@ -254,4 +254,27 @@ test('the shell paints the backdrop and passes axe', async () => {
   );
   expect(getComputedStyle(find('.a-app-shell')).backgroundImage).toContain('radial-gradient');
   await expectNoAxeViolations(view.container);
+});
+
+test('useShellOptional returns null outside a shell and the context inside one', async () => {
+  const seen: (ShellContext | null)[] = [];
+  function Probe() {
+    seen.push(useShellOptional());
+    return null;
+  }
+  await render(<Probe />);
+  expect(seen.at(-1)).toBeNull();
+  await render(<AppShell><Probe /></AppShell>);
+  await vi.waitFor(() => expect(seen.at(-1)).not.toBeNull());
+  expect(seen.at(-1)?.densityComputed).toBe('regular');
+});
+
+test('an announcement made in a child mount effect is not lost', async () => {
+  function Child() {
+    const { live } = useShell();
+    useEffect(() => live('Loaded', 'child'), [live]);
+    return null;
+  }
+  await render(<AppShell><Child /></AppShell>);
+  await vi.waitFor(() => expect(find('[aria-live="polite"]').textContent).toBe('Loaded'));
 });

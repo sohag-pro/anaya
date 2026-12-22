@@ -27,6 +27,8 @@ function readAutoDensity(root: HTMLElement): ShellDensity {
 export function AppShell({ density = 'auto', sidebar, toolbar, tabBar, children }: AppShellProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const regionRef = useRef<LiveRegion | null>(null);
+  // Child effects run before this one, so an announcement made on mount waits here for the region.
+  const queueRef = useRef<[string, string | undefined][]>([]);
   const [autoDensity, setAutoDensity] = useState<ShellDensity>('regular');
   const [overlayPopover, setOverlayPopover] = useState<HTMLElement | null>(null);
   const [overlayModal, setOverlayModal] = useState<HTMLElement | null>(null);
@@ -58,6 +60,7 @@ export function AppShell({ density = 'auto', sidebar, toolbar, tabBar, children 
     if (!root) return;
     const region = createLiveRegion(root);
     regionRef.current = region;
+    for (const [message, source] of queueRef.current.splice(0)) region.announce(message, source);
     return () => {
       region.destroy();
       regionRef.current = null;
@@ -114,7 +117,10 @@ export function AppShell({ density = 'auto', sidebar, toolbar, tabBar, children 
     };
   }, []);
 
-  const live = useCallback<AnnounceFn>((message, source) => regionRef.current?.announce(message, source), []);
+  const live = useCallback<AnnounceFn>((message, source) => {
+    if (regionRef.current) regionRef.current.announce(message, source);
+    else queueRef.current.push([message, source]);
+  }, []);
 
   const value = useMemo<ShellContext>(
     () => ({ densityComputed, overlayPopover, overlayModal, scrollRoot, live }),

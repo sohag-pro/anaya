@@ -31,7 +31,7 @@ export { Link, linkOptions } from './components/Link/Link';
 export type { LinkProps, LinkVariant } from './components/Link/Link';
 export { AppShell, appShellOptions } from './components/AppShell/AppShell';
 export type { AppShellDensity, AppShellProps } from './components/AppShell/AppShell';
-export { useShell } from './components/AppShell/shell-context';
+export { useShell, useShellOptional } from './components/AppShell/shell-context';
 export type { ShellContext, ShellDensity } from './components/AppShell/shell-context';
 export { createLiveRegion } from './live-region';
 export type { AnnounceFn, LiveRegion } from './live-region';
