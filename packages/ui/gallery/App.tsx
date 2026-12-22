@@ -2,6 +2,8 @@ import { accents, applySettings, Button, Card, Page, Row, Stack, Text, textSizes
 import { useEffect, useState } from 'react';
 import { ComponentPage } from './ComponentPage';
 import { entries } from './entries';
+import { ScreenPage } from './ScreenPage';
+import { screens } from './screens';
 import { readState, writeState, type GalleryState } from './url';
 
 function capitalize(word: string): string {
@@ -52,8 +54,17 @@ export function App() {
     history.replaceState(null, '', `${location.pathname}${writeState(state)}`);
   }, [state]);
 
+  const screen = screens.find((candidate) => candidate.name === state.screen);
+  useEffect(() => {
+    document.title = screen ? `${screen.name} · Anaya` : 'Anaya';
+  }, [screen]);
+
+  // The phone frame: the screen is the whole document, with no gallery around it.
+  if (screen && state.viewport === 'compact') return screen.render('compact');
+
   const entry = entries.find((candidate) => candidate.name === state.component) ?? entries[0];
-  const page = entry ? <ComponentPage entry={entry} /> : null;
+  const componentPage = entry ? <ComponentPage entry={entry} /> : null;
+  const page = screen ? <ScreenPage entry={screen} settings={state} /> : componentPage;
   if (state.embed) return <Page>{page}</Page>;
 
   const setting = <K extends keyof UiSettings>(key: K) => (value: UiSettings[K]) => change({ [key]: value });
@@ -87,20 +98,32 @@ export function App() {
           <nav aria-label="Components">
             <Row gap="xs" wrap>
               {entries.map((candidate) => (
-                <Button
+                <Toggle
                   key={candidate.name}
-                  size="sm"
-                  variant={candidate.name === state.component ? 'tinted' : 'plain'}
-                  aria-pressed={candidate.name === state.component}
-                  onPress={() => change({ component: candidate.name })}
-                >
-                  {candidate.name}
-                </Button>
+                  label={candidate.name}
+                  on={!screen && candidate.name === state.component}
+                  onToggle={() => change({ component: candidate.name, screen: '' })}
+                />
               ))}
             </Row>
           </nav>
+          {screens.length > 0 && (
+            <nav aria-label="Screens">
+              <Row gap="xs" wrap>
+                {screens.map((candidate) => (
+                  <Toggle
+                    key={candidate.name}
+                    label={candidate.name}
+                    on={candidate === screen}
+                    onToggle={() => change({ screen: candidate.name })}
+                  />
+                ))}
+              </Row>
+            </nav>
+          )}
         </Card>
-        {state.frame === 'compact' ? <iframe title="Compact preview" src={frameSource} width={390} height={844} frameBorder={0} /> : page}
+        {/* A screen shows both viewports itself. */}
+        {!screen && state.frame === 'compact' ? <iframe title="Compact preview" src={frameSource} width={390} height={844} frameBorder={0} /> : page}
       </Stack>
     </Page>
   );

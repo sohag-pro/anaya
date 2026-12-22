@@ -32,3 +32,22 @@ export interface GalleryEntry<O extends OptionLists = OptionLists> {
 export function defineGallery<O extends OptionLists>(entry: GalleryEntry<O>): GalleryEntry<O> {
   return entry;
 }
+
+export type ScreenViewport = 'regular' | 'compact';
+
+/** A whole page in its shell. It has no option grid, so the gallery shows it at both viewports instead. */
+export interface ScreenEntry {
+  kind: 'screen';
+  name: string;
+  render(viewport: ScreenViewport): ReactNode;
+}
+
+export function defineScreen(entry: Omit<ScreenEntry, 'kind'>): ScreenEntry {
+  return { kind: 'screen', ...entry };
+}
+
+export type AnyGalleryEntry = GalleryEntry | ScreenEntry;
+
+export function isScreenEntry(entry: AnyGalleryEntry): entry is ScreenEntry {
+  return 'kind' in entry && entry.kind === 'screen';
+}

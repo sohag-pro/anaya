@@ -1,10 +1,16 @@
 import { accents, textSizes, type Accent, type Appearance, type TextSize, type UiSettings } from '@anaya/ui';
+import type { ScreenViewport } from '@anaya/ui/gallery';
 import { entries } from './entries';
+import { screens } from './screens';
 
 export interface GalleryState extends UiSettings {
   component: string;
   frame: 'regular' | 'compact';
   embed: boolean;
+  /** The screen on show, or an empty string when a component is. */
+  screen: string;
+  /** `compact` with a screen renders that screen alone, for the phone frame. */
+  viewport: ScreenViewport;
 }
 
 const appearances: readonly Appearance[] = ['system', 'light', 'dark'];
@@ -26,6 +32,8 @@ export function readState(search: string): GalleryState {
     reduceMotion: params.get('motion') === 'reduce',
     frame: params.get('frame') === 'compact' ? 'compact' : 'regular',
     embed: params.get('embed') === '1',
+    screen: pick(params.get('screen'), screens.map((screen) => screen.name), ''),
+    viewport: params.get('viewport') === 'compact' ? 'compact' : 'regular',
   };
 }
 
@@ -41,6 +49,8 @@ export function writeState(state: GalleryState): string {
   if (state.reduceMotion) params.set('motion', 'reduce');
   if (state.frame !== 'regular') params.set('frame', state.frame);
   if (state.embed) params.set('embed', '1');
+  if (state.screen) params.set('screen', state.screen);
+  if (state.viewport !== 'regular') params.set('viewport', state.viewport);
   const query = params.toString();
   return query ? `?${query}` : '';
 }

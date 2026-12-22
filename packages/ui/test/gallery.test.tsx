@@ -1,14 +1,21 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
-import { combinations, comboKey, defineGallery } from '@anaya/ui/gallery';
+import { combinations, comboKey, defineGallery, defineScreen, isScreenEntry } from '@anaya/ui/gallery';
 import { App } from '../gallery/App';
 import { ComponentPage } from '../gallery/ComponentPage';
-import { entries } from '../gallery/entries';
+import { allEntries, entries } from '../gallery/entries';
+import { ScreenPage } from '../gallery/ScreenPage';
+import { screens } from '../gallery/screens';
 import { readState, writeState, type GalleryState } from '../gallery/url';
 import * as ui from '../src/index';
-import { axeOverAxes, axesMatrix, describeAxes, expectNoAxeViolations } from './a11y';
+import { axeOverAxes, axesMatrix, describeAxes, expectNoAxeViolations, sizes } from './a11y';
 import { emulateMedia, resolve } from './css';
+
+// The real screens stay in, so each one is covered here as it lands.
+vi.mock(import('../gallery/screens'), async (importOriginal) => ({
+  screens: [...(await importOriginal()).screens, (await import('./fixtures/screen')).fixtureScreen],
+}));
 
 function kebab(name: string): string {
   return name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
@@ -111,6 +118,8 @@ test('readState(writeState(s)) round-trips a non-default state', () => {
     reduceMotion: true,
     frame: 'compact',
     embed: true,
+    screen: 'Fixture screen',
+    viewport: 'compact',
   };
   expect(readState(writeState(state))).toEqual(state);
 });
@@ -118,10 +127,10 @@ test('readState(writeState(s)) round-trips a non-default state', () => {
 test('readState keeps every key present, and writeState drops the defaults', () => {
   const read = readState('?appearance=system&accent=blue');
   expect(Object.keys(read).sort()).toEqual(
-    ['accent', 'appearance', 'component', 'embed', 'frame', 'increaseContrast', 'reduceMotion', 'reduceTransparency', 'textSize'],
+    ['accent', 'appearance', 'component', 'embed', 'frame', 'increaseContrast', 'reduceMotion', 'reduceTransparency', 'screen', 'textSize', 'viewport'],
   );
   expect(writeState(read)).toBe('');
-  for (const patch of [{ appearance: 'dark' }, { accent: 'orange' }, { textSize: 'largest' }, { reduceTransparency: true }, { increaseContrast: true }, { reduceMotion: true }, { frame: 'compact' }, { embed: true }] as const) {
+  for (const patch of [{ appearance: 'dark' }, { accent: 'orange' }, { textSize: 'largest' }, { reduceTransparency: true }, { increaseContrast: true }, { reduceMotion: true }, { frame: 'compact' }, { embed: true }, { screen: 'Fixture screen' }, { viewport: 'compact' }] as const) {
     const state = { ...readState(''), ...patch };
     expect(readState(writeState(state)), JSON.stringify(patch)).toEqual(state);
   }
@@ -195,4 +204,108 @@ test.each(
   } finally {
     style.remove();
   }
+});
+
+const screenCases = allEntries.filter(isScreenEntry).map((e) => [e.name, e] as const);
+
+const shells = () => [...document.querySelectorAll('.a-app-shell')];
+
+test('defineScreen makes a screen entry with its name and render function', () => {
+  const render = () => null;
+  expect(defineScreen({ name: 'Overview', render })).toEqual({ kind: 'screen', name: 'Overview', render });
+});
+
+test('isScreenEntry tells screens from component entries', () => {
+  expect(isScreenEntry(defineScreen({ name: 'Overview', render: () => null }))).toBe(true);
+  expect(isScreenEntry(defineGallery({ name: 'Text', options: {}, render: () => null }))).toBe(false);
+});
+
+test('allEntries holds the component entries, then the screens', () => {
+  expect(allEntries).toEqual([...entries, ...screens]);
+  expect(screens.length).toBeGreaterThan(0);
+});
+
+const navNames = () => [...document.querySelectorAll('nav')].map((nav) => nav.getAttribute('aria-label'));
+const navButtons = (label: string) => [...document.querySelectorAll(`nav[aria-label="${label}"] button`)].map((b) => b.textContent);
+
+test('the nav groups component entries, then screen entries', async () => {
+  await render(<App />);
+  expect(navNames()).toEqual(['Components', 'Screens']);
+  expect(navButtons('Components')).toEqual(entries.map((e) => e.name));
+  expect(navButtons('Screens')).toEqual(screens.map((e) => e.name));
+});
+
+test('with no screens the Screens group is left out', async () => {
+  const removed = screens.splice(0);
+  try {
+    const view = await render(<App />);
+    expect(navNames()).toEqual(['Components']);
+    await view.unmount();
+  } finally {
+    screens.push(...removed);
+  }
+});
+
+test.each(screenCases)('%s renders one app shell beside a compact iframe', async (_name, entry) => {
+  await render(<ScreenPage entry={entry} />);
+  expect(shells()).toHaveLength(1);
+  const frame = document.querySelector('iframe')!;
+  expect(frame.title).toBe(`${entry.name} compact`);
+  expect(frame.getBoundingClientRect().width).toBe(390);
+  expect(frame.getBoundingClientRect().height).toBe(844);
+  await expect.poll(() => frame.contentWindow?.innerWidth).toBe(390);
+  const query = new URLSearchParams(frame.getAttribute('src')!);
+  expect(query.get('screen')).toBe(entry.name);
+  expect(query.get('viewport')).toBe('compact');
+  // At 1280 the two views sit side by side, and the compact one stays inside its column.
+  const column = frame.closest('.a-columns-column')!.getBoundingClientRect();
+  expect(column.left).toBeGreaterThan(shells()[0]!.getBoundingClientRect().right);
+  expect(frame.getBoundingClientRect().right).toBeLessThanOrEqual(column.right);
+});
+
+test.each(screenCases)('%s: the compact frame URL renders only the compact screen', async (_name, entry) => {
+  const view = await render(<ScreenPage entry={entry} />);
+  const source = document.querySelector('iframe')!.getAttribute('src')!;
+  await view.unmount();
+  history.replaceState(null, '', source);
+  await page.viewport(390, 844);
+  const app = await render(<App />);
+  expect(shells()).toHaveLength(1);
+  expect(shells()[0]!.getAttribute('data-density')).toBe('compact');
+  expect(shells()[0]!.getBoundingClientRect().width).toBe(390);
+  expect(document.querySelector('nav')).toBeNull();
+  expect(document.querySelector('iframe')).toBeNull();
+  await expectNoAxeViolations(app.container);
+});
+
+test('the compact frame takes the chosen settings', async () => {
+  history.replaceState(null, '', '?screen=Fixture+screen&appearance=dark');
+  await render(<App />);
+  const query = new URLSearchParams(document.querySelector('iframe')!.getAttribute('src')!);
+  expect(query.get('appearance')).toBe('dark');
+});
+
+test.each(screenCases)('%s has no axe violations in any appearance, transparency, contrast or size', async (_name, entry) => {
+  let runs = 0;
+  for (const size of sizes) {
+    const matrix = axesMatrix().filter((axes) => axes.size === size);
+    runs += await axeOverAxes(entry, async (renderPage) => {
+      const view = await renderPage(entry.render(size));
+      expect(shells()).toHaveLength(1);
+      await expectNoAxeViolations(view.container);
+    }, matrix);
+  }
+  expect(runs).toBe(16);
+});
+
+test('the document title names the active screen, and is Anaya otherwise', async () => {
+  await render(<App />);
+  await expect.poll(() => document.title).toBe('Anaya');
+  await userEvent.click(page.getByRole('button', { name: 'Fixture screen', exact: true }));
+  await expect.poll(() => document.title).toBe('Fixture screen · Anaya');
+  expect(new URLSearchParams(location.search).get('screen')).toBe('Fixture screen');
+  expect(shells()).toHaveLength(1);
+  await userEvent.click(page.getByRole('button', { name: 'Button', exact: true }));
+  await expect.poll(() => document.title).toBe('Anaya');
+  expect(shells()).toHaveLength(0);
 });
