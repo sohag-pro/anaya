@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Gap } from './Page';
+import type { Gap } from './gap';
 
 export interface GridProps {
   min?: 'sm' | 'md' | 'lg';

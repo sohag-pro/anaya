@@ -68,6 +68,19 @@ test('Columns split by ratio and stack when narrow', async () => {
   expect(widths()).toEqual([500, 500]);
 });
 
+test('Columns counts the children of a fragment as columns', async () => {
+  await render(
+    <Columns ratio="1:1:1">
+      <>
+        <div>One</div>
+        <div>Two</div>
+        <div>Three</div>
+      </>
+    </Columns>,
+  );
+  expect(find('.a-columns').children).toHaveLength(3);
+});
+
 test('Page insets and caps its width, and reserves space for the tab bar when compact', async () => {
   await render(<Page>{items}</Page>);
   let style = getComputedStyle(find('.a-page'));

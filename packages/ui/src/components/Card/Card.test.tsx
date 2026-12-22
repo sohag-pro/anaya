@@ -71,6 +71,60 @@ test('a card with a header is a region named by the title', async () => {
   await expect.element(view.getByRole('region', { name: 'Needs you' })).toBe(find('.a-card'));
 });
 
+test('a div card with a header is still a named region and passes axe', async () => {
+  const view = await render(
+    <Card as="div">
+      <CardHeader title="Needs you" />
+    </Card>,
+  );
+  await expect.element(view.getByRole('region', { name: 'Needs you' })).toBe(find('.a-card'));
+  await expectNoAxeViolations(view.container);
+});
+
+test('a section card carries no explicit role', async () => {
+  await render(
+    <Card>
+      <CardHeader title="Needs you" />
+    </Card>,
+  );
+  expect(find('.a-card').hasAttribute('role')).toBe(false);
+});
+
+test('a subtitle of 0 renders nothing', async () => {
+  await render(
+    <Card>
+      <CardHeader title="Needs you" subtitle={0} />
+    </Card>,
+  );
+  expect(document.querySelector('.a-card-header-subtitle')).toBeNull();
+});
+
+test('nested cards give each header its own title id', async () => {
+  await render(
+    <Card>
+      <CardHeader title="Outer" />
+      <Card>
+        <CardHeader title="Inner" />
+      </Card>
+    </Card>,
+  );
+  const ids = [...document.querySelectorAll('h2')].map((h) => h.id);
+  expect(ids).toHaveLength(2);
+  expect(new Set(ids).size).toBe(2);
+  expect(ids.every((id) => id !== '')).toBe(true);
+});
+
+test('a header outside a card still gets a unique id', async () => {
+  await render(
+    <div>
+      <CardHeader title="One" />
+      <CardHeader title="Two" />
+    </div>,
+  );
+  const ids = [...document.querySelectorAll('h2')].map((h) => h.id);
+  expect(new Set(ids).size).toBe(2);
+});
+
 test('a card without a header has no label', async () => {
   await render(<Card>Body</Card>);
   expect(find('.a-card').hasAttribute('aria-labelledby')).toBe(false);

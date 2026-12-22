@@ -9,6 +9,7 @@ import { readState, writeState, type GalleryState } from '../gallery/url';
 import * as ui from '../src/index';
 import { applySettings, type UiSettings } from '../src/settings';
 import { expectNoAxeViolations } from './a11y';
+import { emulateMedia, resolve } from './css';
 
 const baseSettings: UiSettings = {
   appearance: 'system',
@@ -149,4 +150,27 @@ test('embed renders only the component page', async () => {
   await render(<App />);
   expect(document.querySelector('h1')).toBeNull();
   expect(document.querySelector('h2')?.textContent).toBe(entries[0]?.name);
+});
+
+test.each(['Surface', 'Button'] as const)('a subclass override cannot remove the forced-colors outline on %s', async (name) => {
+  await emulateMedia({ 'forced-colors': 'active' });
+  const style = document.createElement('style');
+  style.dataset.test = '';
+  style.textContent = '@layer components { .a-test-override { outline: 2px solid red; } }';
+  document.head.append(style);
+  const view = await render(
+    name === 'Surface' ? (
+      <div className="a-surface a-test-override" data-material="regular">
+        Content
+      </div>
+    ) : (
+      <ui.Button>Approve</ui.Button>
+    ),
+  );
+  const el = document.querySelector<HTMLElement>(name === 'Surface' ? '.a-test-override' : '.a-button')!;
+  if (name === 'Button') el.classList.add('a-test-override');
+  const computed = getComputedStyle(el);
+  expect(computed.outlineStyle).toBe('solid');
+  expect(computed.outlineColor).toBe(resolve('CanvasText', 'outline-color'));
+  await view.unmount();
 });

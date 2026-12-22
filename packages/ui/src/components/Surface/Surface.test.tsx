@@ -142,6 +142,11 @@ test('forced colors give the surface a visible outline', async () => {
   expect(getComputedStyle(find('.a-surface')).outlineStyle).toBe('solid');
 });
 
+test('a bare surface has no padding', async () => {
+  await render(<Surface>Content</Surface>);
+  expect(getComputedStyle(find('.a-surface')).padding).toBe('0px');
+});
+
 test('passes axe', async () => {
   const view = await render(
     <Surface as="article">

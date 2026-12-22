@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { gaps, type Gap } from './Page';
+import { gaps, type Gap } from './gap';
 
 export interface RowProps {
   gap?: Gap;

@@ -116,6 +116,21 @@ test('an icon-only button is square, names itself and shows a 15px icon', async 
   expect(el.querySelector('svg')!.getBoundingClientRect().width).toBe(15);
 });
 
+test('an empty label is a type error and warns in dev', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  try {
+    // @ts-expect-error the empty string literal is rejected at compile time
+    const literal = <Button icon="plus" label="" />;
+    expect(literal).toBeTruthy();
+    warn.mockClear();
+    await render(<Button icon="plus" label={'' as string} />);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]![0])).toMatch(/label must not be empty/);
+  } finally {
+    warn.mockRestore();
+  }
+});
+
 test('a button with an icon puts it before the label', async () => {
   await render(<Button icon="check">Approve</Button>);
   const el = find('.a-button');

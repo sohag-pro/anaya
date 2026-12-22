@@ -14,16 +14,19 @@ export type ButtonVariant = (typeof buttonOptions.variant)[number];
 export type ButtonSize = (typeof buttonOptions.size)[number];
 export type ButtonTone = (typeof buttonOptions.tone)[number];
 
-export type ButtonProps = Omit<AriaButtonProps, 'className' | 'style' | 'children'> & {
+/** Rejects the empty string literal at compile time. A caller who widens through `string` is caught in dev below. */
+export type NonEmpty<T extends string> = T extends '' ? never : T;
+
+export type ButtonProps<L extends string = string> = Omit<AriaButtonProps, 'className' | 'style' | 'children'> & {
   variant?: ButtonVariant;
   size?: ButtonSize;
   tone?: ButtonTone;
 } & (
     | { children: ReactNode; icon?: IconName; label?: undefined }
-    | { children?: undefined; icon: IconName; label: string }
+    | { children?: undefined; icon: IconName; label: L & NonEmpty<L> }
   );
 
-export function Button({
+export function Button<L extends string = string>({
   variant = 'secondary',
   size = 'md',
   tone = 'accent',
@@ -31,7 +34,10 @@ export function Button({
   label,
   children,
   ...rest
-}: ButtonProps) {
+}: ButtonProps<L>) {
+  if (import.meta.env.DEV && label === '') {
+    console.warn('Button: label must not be empty. An icon-only button needs an accessible name.');
+  }
   const root = variant === 'glass' ? surfaceRoot('clear', 'a-button') : { className: 'a-button' };
   const iconOnly = label !== undefined;
   return (

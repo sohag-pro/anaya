@@ -1,4 +1,5 @@
-import { Button, Icon, Text } from '../src/index';
+import { Button, Card, Columns, Icon, Row, Stack, Surface, Text, gaps, ratios } from '../src/index';
+import type { CardProps, GridProps, IconProps, Ratio, RowProps, StackProps, SurfaceProps, TextProps } from '../src/index';
 
 // @ts-expect-error unknown icon names fail the type check (§5.10)
 <Icon name="rocket" />;
@@ -14,3 +15,15 @@ import { Button, Icon, Text } from '../src/index';
 <Button variant="danger">Delete</Button>;
 // @ts-expect-error buttons take no className
 <Button className="x">Go</Button>;
+// @ts-expect-error an icon-only button needs a non-empty label
+<Button icon="plus" label="" />;
+// @ts-expect-error unknown gaps fail the type check
+<Stack gap="huge">x</Stack>;
+// @ts-expect-error unknown ratios fail the type check
+<Columns ratio="9:9">x</Columns>;
+// @ts-expect-error surfaces take no className
+<Surface className="x">x</Surface>;
+// @ts-expect-error cards take only section, article and div
+<Card as="main">x</Card>;
+
+export type Exported = [CardProps, GridProps, IconProps, RowProps, StackProps, SurfaceProps, TextProps, Ratio, typeof gaps, typeof ratios, typeof Row];
