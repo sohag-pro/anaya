@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { expectNoAxeViolations } from '../../../test/a11y';
 import { resolve } from '../../../test/css';
@@ -52,7 +53,34 @@ test('inside a card the tile takes the concentric inset radius', async () => {
   await render(<Card>{power}</Card>);
   const radius = Number.parseFloat(getComputedStyle(find('.a-tile')).borderTopLeftRadius);
   expect(radius).toBeGreaterThan(0);
-  expect(radius).toBeLessThan(22);
+  const cardRadius = Number.parseFloat(getComputedStyle(find('.a-card')).borderTopLeftRadius);
+  expect(radius).toBeLessThan(cardRadius);
+});
+
+test('the status dot sits on the value row, after the value text', async () => {
+  await render(<Card>{power}</Card>);
+  const text = find('.a-tile-value > span:first-child').getBoundingClientRect();
+  const dot = find('.a-tile-status .a-dot').getBoundingClientRect();
+  expect(dot.left).toBeGreaterThan(text.right);
+  expect(Math.abs(dot.top + dot.height / 2 - (text.top + text.height / 2))).toBeLessThan(text.height / 2);
+});
+
+test('the value is 15px on a wide screen and 17px on a compact one', async () => {
+  await page.viewport(1280, 800);
+  await render(<Card>{power}</Card>);
+  expect(getComputedStyle(find('.a-tile-value')).fontSize).toBe('15px');
+  await page.viewport(390, 844);
+  expect(getComputedStyle(find('.a-tile-value')).fontSize).toBe('17px');
+});
+
+test('the symbol is one tile gap from the text, not two', async () => {
+  await page.viewport(1280, 800);
+  await render(<Card>{power}</Card>);
+  const sym = find('.a-tile-symbol').getBoundingClientRect();
+  const label = find('.a-tile-label').getBoundingClientRect();
+  const gap = Number.parseFloat(getComputedStyle(find('.a-tile')).columnGap);
+  expect(gap).toBeGreaterThan(0);
+  expect(label.left - sym.right).toBeCloseTo(gap, 0);
 });
 
 test('detail and status are optional', async () => {

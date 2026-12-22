@@ -15,7 +15,6 @@
 .a-tile-symbol {
   grid-area: symbol;
   display: inline-flex;
-  margin-inline-end: var(--tile-gap);
 }
 
 .a-tile-label {

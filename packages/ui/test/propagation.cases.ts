@@ -721,6 +721,7 @@ const tile: PropagationCase[] = [
   { token: '--tile-padding-block', sentinel: length, component: 'Tile', select: '.a-tile', read: style('padding-block-start'), expected: length },
   { token: '--tile-padding-inline', sentinel: length, component: 'Tile', select: '.a-tile', read: style('padding-inline-start'), expected: length },
   { token: '--tile-gap', sentinel: length, component: 'Tile', select: '.a-tile-value', read: style('column-gap'), expected: length },
+  { token: '--tile-gap', sentinel: length, component: 'Tile', select: '.a-tile', read: style('column-gap'), expected: length },
   { token: '--tile-value-font', sentinel: 'italic 600 21px/1 serif', component: 'Tile', select: '.a-tile-value', read: style('font-size'), expected: '21px' },
   { token: '--tile-label-color', sentinel: color, component: 'Tile', select: '.a-tile-label', read: style('color'), expected: color },
   { token: '--tile-detail-color', sentinel: color, component: 'Tile', select: '.a-tile-detail', read: style('color'), expected: color },
