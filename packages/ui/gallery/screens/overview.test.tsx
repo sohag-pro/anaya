@@ -150,7 +150,7 @@ test.each(['regular', 'compact'] as const)('%s: at most 16 blurred surfaces with
   // The sheet and its scrim blur too. The sheet is portalled to the body, so count the whole document.
   expect(countBlurredSurfaces(document.documentElement)).toBeGreaterThan(closed);
   // Sheet open sits at exactly 16/16 today: no headroom. Any new glass surface trips this gate.
-  // R21 in .superpowers/sdd/2026-12-22-shell-and-overview/progress.md has the rationale.
+  // §5.3 of docs/design/design-system.md fixes the budget at 16.
   expectBlurWithinBudget(document.documentElement);
 });
 
