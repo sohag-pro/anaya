@@ -149,6 +149,8 @@ test.each(['regular', 'compact'] as const)('%s: at most 16 blurred surfaces with
   await vi.waitFor(() => expect(dialog()).not.toBeNull());
   // The sheet and its scrim blur too. The sheet is portalled to the body, so count the whole document.
   expect(countBlurredSurfaces(document.documentElement)).toBeGreaterThan(closed);
+  // Sheet open sits at exactly 16/16 today: no headroom. Any new glass surface trips this gate.
+  // R21 in .superpowers/sdd/2026-12-22-shell-and-overview/progress.md has the rationale.
   expectBlurWithinBudget(document.documentElement);
 });
 
