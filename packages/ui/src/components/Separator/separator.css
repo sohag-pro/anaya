@@ -1,0 +1,13 @@
+.a-separator {
+  inline-size: 100%;
+  block-size: 0;
+  margin-block: 0;
+  margin-inline: 0;
+  border: 0;
+  border-block-start: var(--separator-thickness) solid var(--separator-color);
+}
+
+.a-separator[data-inset="inline"] {
+  inline-size: auto;
+  margin-inline: var(--separator-inset);
+}

@@ -659,6 +659,29 @@ const symbol: PropagationCase[] = [
   { token: '--symbol-shadow', sentinel: shadow, component: 'Symbol', select: '.a-symbol', read: style('box-shadow'), expected: shadowComputed },
 ];
 
+const dot: PropagationCase[] = [
+  { token: '--dot-size', sentinel: length, component: 'Dot', select: '.a-dot', read: style('inline-size'), expected: length },
+  { token: '--dot-live-opacity-low', sentinel: '0.7', component: 'Dot', select: '.a-dot[data-live]', read: (el) => String((el.getAnimations()[0]!.effect as KeyframeEffect).getKeyframes()[1]!.opacity), expected: '0.7' },
+  { token: '--dot-live-duration', sentinel: '777ms', component: 'Dot', select: '.a-dot[data-live]', read: style('animation-duration'), expected: '0.777s' },
+  { token: '--dot-live-easing', sentinel: 'linear', component: 'Dot', select: '.a-dot[data-live]', read: style('animation-timing-function'), expected: 'linear' },
+];
+
+const badge: PropagationCase[] = [
+  { token: '--badge-min-size', sentinel: '77px', component: 'Badge', select: '.a-badge', read: style('min-inline-size'), expected: '77px' },
+  { token: '--badge-padding-inline', sentinel: length, component: 'Badge', select: '.a-badge', read: style('padding-inline-start'), expected: length },
+  { token: '--badge-radius', sentinel: length, component: 'Badge', select: '.a-badge', read: style('border-top-left-radius'), expected: length },
+  { token: '--badge-font', sentinel: font, component: 'Badge', select: '.a-badge', read: style('font-size'), expected: '21px' },
+  { token: '--badge-color', sentinel: color, component: 'Badge', select: '.a-badge', read: style('color'), expected: color },
+  { token: '--badge-bg-neutral', sentinel: color, component: 'Badge', select: '.a-badge[data-tone="neutral"]', read: style('background-color'), expected: color, unchanged: '.a-badge[data-tone="critical"]' },
+  { token: '--badge-bg-critical', sentinel: color, component: 'Badge', select: '.a-badge[data-tone="critical"]', read: style('background-color'), expected: color, unchanged: '.a-badge[data-tone="neutral"]' },
+];
+
+const separator: PropagationCase[] = [
+  { token: '--separator-color', sentinel: color, component: 'Separator', select: '.a-separator', read: style('border-top-color'), expected: color },
+  { token: '--separator-thickness', sentinel: length, component: 'Separator', select: '.a-separator', read: style('border-top-width'), expected: length },
+  { token: '--separator-inset', sentinel: length, component: 'Separator', select: '.a-separator[data-inset="inline"]', read: style('margin-inline-start'), expected: length, unchanged: '.a-separator[data-inset="none"]' },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -671,4 +694,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, ...badge, ...separator, ...system];

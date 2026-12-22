@@ -1,9 +1,9 @@
 import { defineGallery } from '../../gallery';
+import { Badge } from '../Badge/Badge';
 import { Tab } from './Tab';
 import { TabBar } from './TabBar';
 
-// Badge arrives with Task 18, which swaps this stand-in for it.
-const count = (value: string) => <span data-badge>{value}</span>;
+const count = (value: string) => <Badge>{value}</Badge>;
 
 const tabs = (
   <>

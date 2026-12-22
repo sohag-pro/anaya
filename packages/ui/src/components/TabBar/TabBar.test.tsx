@@ -7,6 +7,7 @@ import { resolve } from '../../../test/css';
 import { AppShell } from '../AppShell/AppShell';
 import { TabBar } from './TabBar';
 import { Tab } from './Tab';
+import { Badge } from '../Badge/Badge';
 
 function find(selector: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(selector);
@@ -16,8 +17,7 @@ function find(selector: string): HTMLElement {
 
 const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 
-// Badge arrives with Task 18, which swaps this stand-in for it.
-const badge = <span data-badge>3</span>;
+const badge = <Badge label="unread">3</Badge>;
 
 function bar(currentItemId = 'overview') {
   return (
@@ -56,7 +56,7 @@ test('five tabs render, each at least 44 by 44, and the bar is not rendered outs
   await page.viewport(390, 844);
   const view = await render(shell);
   const tabs = document.querySelectorAll<HTMLElement>('a.a-tab');
-  expect([...tabs].map((t) => t.textContent)).toEqual(['Overview', '3Inbox', 'Missions', 'Assistant', 'More']);
+  expect([...tabs].map((t) => t.querySelector('.a-tab-label')!.textContent)).toEqual(['Overview', 'Inbox', 'Missions', 'Assistant', 'More']);
   for (const tab of tabs) {
     const box = tab.getBoundingClientRect();
     expect(box.width).toBeGreaterThanOrEqual(44);
@@ -75,9 +75,9 @@ test('a tab stacks the icon above the label, with the badge at the icon top-righ
   const icon = tab.querySelector('.a-icon')!.getBoundingClientRect();
   const label = tab.querySelector('.a-tab-label')!.getBoundingClientRect();
   expect(label.top).toBeGreaterThanOrEqual(icon.bottom - 0.5);
-  const b = find('[data-badge]').getBoundingClientRect();
-  expect(b.left).toBeGreaterThan(icon.left + icon.width / 2);
-  expect(b.top).toBeLessThan(icon.top + icon.height / 2);
+  const b = find('.a-badge').getBoundingClientRect();
+  expect(b.left + b.width / 2).toBeGreaterThan(icon.left + icon.width / 2);
+  expect(b.top + b.height / 2).toBeLessThan(icon.top + icon.height / 2);
 });
 
 test('the current tab is marked and inked in the accent; others use secondary text', async () => {
@@ -138,4 +138,13 @@ test('the tab bar and its tabs pass axe', async () => {
   await page.viewport(390, 844);
   const view = await render(shell);
   await expectNoAxeViolations(view.container);
+});
+
+test('the badge count is hidden from screen readers and its text equivalent is not glued to the label', async () => {
+  await page.viewport(390, 844);
+  await render(shell);
+  const tab = find('a[href="#inbox"]');
+  expect(tab.querySelector('.a-badge [aria-hidden="true"]')!.textContent).toBe('3');
+  await expect.element(page.getByRole('link', { name: /^Inbox\b/ })).toBeInTheDocument();
+  await expect.element(page.getByRole('link', { name: 'Inbox 3 unread', exact: true })).toBeInTheDocument();
 });

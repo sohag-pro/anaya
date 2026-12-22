@@ -9,6 +9,7 @@ import { Button } from '../Button/Button';
 import { Sidebar } from './Sidebar';
 import { SidebarGroup } from './SidebarGroup';
 import { SidebarItem } from './SidebarItem';
+import { Badge } from '../Badge/Badge';
 
 function find(selector: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(selector);
@@ -16,14 +17,14 @@ function find(selector: string): HTMLElement {
   return el;
 }
 
-// The Logo component is not built yet, and Badge arrives with Task 18: both are plain stand-ins here.
+// The Logo component is not built yet, so a plain stand-in is used here.
 const brand = (
   <>
     <span data-logo>Anaya</span>
     <Button variant="glass" size="lg" icon="sidebar" label="Hide sidebar" />
   </>
 );
-const badge = <span data-badge>3</span>;
+const badge = <Badge>3</Badge>;
 
 function full(currentItemId = 'overview', label = 'Tasks') {
   return (
@@ -147,7 +148,7 @@ test('a labelled group that comes first hides its separator', async () => {
 test('a badge is pinned to the inline end of the row', async () => {
   await render(full());
   const row = find('a[href="#tasks"]').getBoundingClientRect();
-  const badgeBox = find('[data-badge]').getBoundingClientRect();
+  const badgeBox = find('.a-badge').getBoundingClientRect();
   expect(row.right - badgeBox.right).toBeLessThanOrEqual(8 + 0.5);
   expect(badgeBox.left).toBeGreaterThan(find('a[href="#tasks"] .a-sidebar-item-label').getBoundingClientRect().left);
 });
@@ -164,7 +165,7 @@ test('a trailing node follows the badge', async () => {
       }
     />,
   );
-  expect(find('[data-trailing]').getBoundingClientRect().left).toBeGreaterThan(find('[data-badge]').getBoundingClientRect().right - 1);
+  expect(find('[data-trailing]').getBoundingClientRect().left).toBeGreaterThan(find('.a-badge').getBoundingClientRect().right - 1);
 });
 
 test('at the largest text size a 24-character label wraps in full and the row grows', async () => {

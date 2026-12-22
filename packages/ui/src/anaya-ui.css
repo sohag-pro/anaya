@@ -23,6 +23,9 @@
 @import "./tokens/components/sheet.css" layer(tokens);
 @import "./tokens/components/menu.css" layer(tokens);
 @import "./tokens/components/symbol.css" layer(tokens);
+@import "./tokens/components/dot.css" layer(tokens);
+@import "./tokens/components/badge.css" layer(tokens);
+@import "./tokens/components/separator.css" layer(tokens);
 @import "./tokens/themes/appearance.css" layer(themes);
 @import "./tokens/themes/accent.css" layer(themes);
 @import "./tokens/themes/text-size.css" layer(themes);
@@ -48,3 +51,6 @@
 @import "./components/Sheet/sheet.css" layer(components);
 @import "./components/Menu/menu.css" layer(components);
 @import "./components/Symbol/symbol.css" layer(components);
+@import "./components/Dot/dot.css" layer(components);
+@import "./components/Badge/badge.css" layer(components);
+@import "./components/Separator/separator.css" layer(components);

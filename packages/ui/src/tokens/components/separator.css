@@ -1,0 +1,6 @@
+:root {
+  --separator-color: var(--separator);
+  --separator-thickness: 1px;
+  /* Added on both inline sides when the separator is inset */
+  --separator-inset: var(--gap-md);
+}

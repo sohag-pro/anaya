@@ -1,4 +1,5 @@
 import { defineGallery } from '../../gallery';
+import { Badge } from '../Badge/Badge';
 import { Button } from '../Button/Button';
 import { Text } from '../Text/Text';
 import { Sidebar } from './Sidebar';
@@ -14,8 +15,7 @@ const brand = (
   </>
 );
 
-// Badge arrives with Task 18, which swaps this stand-in for it.
-const count = (value: string) => <span data-badge>{value}</span>;
+const count = (value: string) => <Badge>{value}</Badge>;
 
 export default [
   defineGallery({

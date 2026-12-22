@@ -1,0 +1,8 @@
+:root {
+  /* The dot is a circle this wide and tall */
+  --dot-size: var(--ref-space-8);
+  /* The live pulse breathes between full opacity and this */
+  --dot-live-opacity-low: 0.45;
+  --dot-live-duration: var(--duration-live);
+  --dot-live-easing: var(--ease-live);
+}

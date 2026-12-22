@@ -18,11 +18,11 @@ export function Tab({ id, icon, label, badge, href }: TabProps) {
   return (
     <li className="a-tab-item">
       <AriaLink className="a-tab" href={href} aria-current={id === currentItemId ? 'page' : undefined}>
+        <span className="a-tab-label">{label}</span>
         <span className="a-tab-icon">
           <Icon name={icon} />
           {badge && <span className="a-tab-badge">{badge}</span>}
         </span>
-        <span className="a-tab-label">{label}</span>
       </AriaLink>
     </li>
   );

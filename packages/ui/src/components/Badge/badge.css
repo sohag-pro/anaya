@@ -1,0 +1,31 @@
+.a-badge[data-tone="neutral"] { --_bg: var(--badge-bg-neutral); }
+.a-badge[data-tone="critical"] { --_bg: var(--badge-bg-critical); }
+
+.a-badge {
+  --_bg: var(--badge-bg-neutral);
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: var(--badge-min-size);
+  min-block-size: var(--badge-min-size);
+  padding-inline: var(--badge-padding-inline);
+  border-radius: var(--badge-radius);
+  background: var(--_bg);
+  color: var(--badge-color);
+  font: var(--badge-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Read by screen readers, invisible to everyone else */
+.a-badge-text {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

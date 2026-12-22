@@ -1,0 +1,10 @@
+:root {
+  /* The capsule never gets smaller than this, so a single digit stays round */
+  --badge-min-size: 18px;
+  --badge-padding-inline: var(--ref-space-6);
+  --badge-radius: var(--ref-radius-capsule);
+  --badge-font: var(--type-caption-2);
+  --badge-color: var(--text-on-solid);
+  --badge-bg-neutral: var(--tone-neutral-solid);
+  --badge-bg-critical: var(--tone-critical-solid);
+}
