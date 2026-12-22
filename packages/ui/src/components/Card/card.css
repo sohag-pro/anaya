@@ -12,14 +12,15 @@
 
   .a-card-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--card-header-gap);
   }
 
   .a-card-header-text {
-    flex: 1 1 auto;
-    min-inline-size: 0;
+    flex: 1 1 var(--card-header-text-basis);
+    min-inline-size: var(--card-header-text-basis);
   }
 
   .a-card-header-title {
@@ -40,6 +41,6 @@
 
   .a-card-header-actions {
     flex: none;
-    max-inline-size: var(--card-header-actions-max);
+    max-inline-size: 100%;
   }
 }

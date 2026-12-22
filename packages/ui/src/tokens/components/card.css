@@ -4,8 +4,8 @@
     --card-padding: var(--ref-space-14);
     --card-gap: var(--ref-space-12);
     --card-header-gap: var(--gap-sm);
-    /* The widest share of the header the actions take, so a long action label truncates */
-    --card-header-actions-max: 50%;
+    /* The text column's floor in the header row: below this, the actions wrap under the title */
+    --card-header-text-basis: 50%;
     --card-title-font: var(--type-headline);
     --card-title-tracking: var(--type-headline-tracking);
     --card-title-color: var(--text-primary);

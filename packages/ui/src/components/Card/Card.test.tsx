@@ -133,7 +133,7 @@ test('a long unbroken title does not widen the card', async () => {
   expect(card.getBoundingClientRect().width).toBe(320);
 });
 
-test('a long action label is cut with an ellipsis and the title keeps its column', async () => {
+test('a long action label wraps below the title and is cut with an ellipsis', async () => {
   await render(
     <div style={{ inlineSize: '320px' }}>
       <Card>
@@ -143,10 +143,60 @@ test('a long action label is cut with an ellipsis and the title keeps its column
   );
   const card = find('.a-card');
   expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
-  expect(find('.a-card-header-title').getBoundingClientRect().width).toBeGreaterThan(0);
+  const title = find('.a-card-header-title').getBoundingClientRect();
+  const actions = find('.a-card-header-actions').getBoundingClientRect();
+  expect(title.width).toBeGreaterThan(0);
+  expect(actions.top).toBeGreaterThanOrEqual(title.bottom);
   const label = find('.a-button-label');
   expect(getComputedStyle(label).textOverflow).toBe('ellipsis');
   expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+});
+
+test('two short actions wrap below the title in a 280px card at the largest text size', async () => {
+  largestText();
+  await render(
+    <div style={{ inlineSize: '280px' }}>
+      <Card>
+        <CardHeader
+          title="Needs you"
+          actions={
+            <>
+              <Button variant="plain">Later</Button>
+              <Button>Approve</Button>
+            </>
+          }
+        />
+      </Card>
+    </div>,
+  );
+  const card = find('.a-card');
+  expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+  const title = find('.a-card-header-title').getBoundingClientRect();
+  const actions = find('.a-card-header-actions').getBoundingClientRect();
+  expect(actions.top).toBeGreaterThanOrEqual(title.bottom);
+});
+
+test('two short actions wrap below the title on a phone at the largest text size', async () => {
+  await page.viewport(390, 844);
+  largestText();
+  await render(
+    <Card>
+      <CardHeader
+        title="Needs you"
+        actions={
+          <>
+            <Button variant="plain">Later</Button>
+            <Button>Approve</Button>
+          </>
+        }
+      />
+    </Card>,
+  );
+  const card = find('.a-card');
+  expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+  const title = find('.a-card-header-title').getBoundingClientRect();
+  const actions = find('.a-card-header-actions').getBoundingClientRect();
+  expect(actions.top).toBeGreaterThanOrEqual(title.bottom);
 });
 
 test('in right-to-left text the actions sit left of the heading', async () => {

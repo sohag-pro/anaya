@@ -362,7 +362,7 @@ const card: PropagationCase[] = [
   { token: '--card-padding', sentinel: length, component: 'Card', select: '.a-card', read: style('padding-top'), expected: length },
   { token: '--card-gap', sentinel: length, component: 'Card', select: '.a-card', read: style('row-gap'), expected: length },
   { token: '--card-header-gap', sentinel: length, component: 'Card', select: '.a-card-header', read: style('column-gap'), expected: length },
-  { token: '--card-header-actions-max', sentinel: length, component: 'Card', select: '.a-card-header-actions', read: style('max-inline-size'), expected: length },
+  { token: '--card-header-text-basis', sentinel: length, component: 'Card', select: '.a-card-header-text', read: style('min-inline-size'), expected: length },
   { token: '--card-title-font', sentinel: font, component: 'Card', select: '.a-card-header-title', read: style('font-size'), expected: '21px', unchanged: '.a-card-header-subtitle' },
   { token: '--card-title-tracking', sentinel: length, component: 'Card', select: '.a-card-header-title', read: style('letter-spacing'), expected: length, unchanged: '.a-card-header-subtitle' },
   { token: '--card-title-color', sentinel: color, component: 'Card', select: '.a-card-header-title', read: style('color'), expected: color, unchanged: '.a-card-header-subtitle' },
