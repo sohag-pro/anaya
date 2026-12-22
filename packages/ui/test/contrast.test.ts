@@ -252,14 +252,14 @@ describe('contrast gate', () => {
 
 describe('gate pins', () => {
   test('field-border reaches 3:1 over clear chrome (inset over clear)', () => {
-    // The toolbar renders fields on clear glass, so the border must hold there too.
+    // The toolbar renders fields on clear glass, so the border must hold on the inset fill there too.
     for (const appearance of ['light', 'dark'] as const) {
       for (const [mode, flags] of Object.entries(modes)) {
         applySettings({ ...base, appearance, ...flags });
         const s = buildSurfaces(mode === 'default' ? readSaturation() : null);
         const border = read('--field-border');
-        expect(s.clear.length).toBeGreaterThan(0);
-        for (const surface of s.clear) {
+        expect(s.insetClear.length).toBeGreaterThan(0);
+        for (const surface of s.insetClear) {
           const ratio = contrastRatio(composite(border, surface.color), surface.color);
           expect(ratio, `${appearance} ${mode} --field-border on ${surface.name}`).toBeGreaterThanOrEqual(3);
         }
