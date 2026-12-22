@@ -478,6 +478,39 @@ const appShell: PropagationCase[] = [
 ];
 
 // System tokens that the spec's required rows name, beside the component rows.
+/** Makes the sidebar float, as a medium shell does, so the insets it reads take effect. */
+const floatSidebars = async () => {
+  for (const el of document.querySelectorAll('[data-gallery-render] .a-sidebar')) el.setAttribute('data-floating', '');
+};
+
+const sidebarItem = '.a-sidebar-item';
+const sidebarCurrent = '.a-sidebar-item[aria-current="page"]';
+const sidebarOther = '.a-sidebar-item:not([aria-current="page"])';
+
+const sidebar: PropagationCase[] = [
+  { token: '--sidebar-inline-size', sentinel: '180px', component: 'Sidebar', select: '.a-sidebar', read: style('inline-size'), expected: '180px' },
+  { token: '--sidebar-inset', sentinel: length, component: 'Sidebar', select: '.a-sidebar', read: style('inset-inline-start'), expected: length, setup: floatSidebars },
+  { token: '--sidebar-inset', sentinel: length, component: 'Sidebar', select: '.a-sidebar', read: style('inset-block-start'), expected: length, setup: floatSidebars },
+  radius('--sidebar-radius', 'Sidebar', '.a-sidebar'),
+  { token: '--sidebar-padding-block', sentinel: length, component: 'Sidebar', select: '.a-sidebar', read: style('padding-top'), expected: length },
+  { token: '--sidebar-padding-inline', sentinel: length, component: 'Sidebar', select: '.a-sidebar', read: style('padding-left'), expected: length },
+  { token: '--sidebar-gap', sentinel: length, component: 'Sidebar', select: '.a-sidebar', read: style('row-gap'), expected: length },
+  { token: '--sidebar-group-gap', sentinel: length, component: 'Sidebar', select: '.a-sidebar-items', read: style('row-gap'), expected: length },
+  { token: '--sidebar-group-label-color', sentinel: color, component: 'Sidebar', select: '.a-sidebar-group-label', read: style('color'), expected: color },
+  { token: '--sidebar-separator-color', sentinel: color, component: 'Sidebar', select: '.a-sidebar-separator', read: style('border-top-color'), expected: color },
+  { token: '--sidebar-separator-width', sentinel: length, component: 'Sidebar', select: '.a-sidebar-separator', read: style('border-top-width'), expected: length },
+  radius('--sidebar-item-radius', 'Sidebar', sidebarItem),
+  { token: '--sidebar-item-padding-inline', sentinel: length, component: 'Sidebar', select: sidebarItem, read: style('padding-left'), expected: length },
+  { token: '--sidebar-item-padding-block', sentinel: length, component: 'Sidebar', select: sidebarItem, read: style('padding-top'), expected: length },
+  { token: '--sidebar-item-gap', sentinel: length, component: 'Sidebar', select: sidebarItem, read: style('column-gap'), expected: length },
+  { token: '--sidebar-item-min-block-size', sentinel: '70px', component: 'Sidebar', select: sidebarItem, read: style('min-height'), expected: '70px' },
+  { token: '--sidebar-item-color', sentinel: color, component: 'Sidebar', select: sidebarOther, read: style('color'), expected: color, unchanged: sidebarCurrent },
+  { token: '--sidebar-item-color-selected', sentinel: color, component: 'Sidebar', select: sidebarCurrent, read: style('color'), expected: color, unchanged: sidebarOther },
+  { token: '--sidebar-item-bg-selected', sentinel: color, component: 'Sidebar', select: sidebarCurrent, read: style('background-color'), expected: color, unchanged: sidebarOther },
+  { token: '--sidebar-item-icon-size', sentinel: length, component: 'Sidebar', select: '.a-sidebar-item .a-icon', read: style('inline-size'), expected: length },
+  { token: '--sidebar-item-label-lines', sentinel: '1', component: 'Sidebar', select: '.a-sidebar-item-label', read: style('-webkit-line-clamp'), expected: '1' },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -490,4 +523,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...system];

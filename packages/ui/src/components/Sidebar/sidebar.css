@@ -1,0 +1,127 @@
+.a-sidebar {
+  --nest-radius: var(--sidebar-radius);
+  --nest-inset: var(--sidebar-padding-inline);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--sidebar-gap);
+  box-sizing: border-box;
+  inline-size: var(--sidebar-inline-size);
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  min-block-size: 0;
+  padding: var(--sidebar-padding-block) var(--sidebar-padding-inline);
+  border-radius: var(--sidebar-radius);
+
+  /* Inside the shell the panel fills the sidebar area. */
+  .a-app-shell-sidebar > & {
+    block-size: 100%;
+  }
+
+  &[data-floating] {
+    position: absolute;
+    inset-block: var(--sidebar-inset);
+    inset-inline-start: var(--sidebar-inset);
+    block-size: auto;
+    z-index: var(--z-chrome);
+  }
+}
+
+.a-sidebar-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sidebar-gap);
+  min-inline-size: 0;
+}
+
+.a-sidebar-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sidebar-group-gap);
+  min-block-size: 0;
+  overflow-block: auto;
+}
+
+.a-sidebar-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sidebar-gap);
+  min-inline-size: 0;
+}
+
+.a-sidebar-group-label {
+  padding-inline: var(--sidebar-item-padding-inline);
+  color: var(--sidebar-group-label-color);
+  overflow-wrap: anywhere;
+}
+
+/* The first group has nothing above it to separate from. */
+.a-sidebar-separator {
+  margin: 0;
+  border: 0;
+  border-block-start: var(--sidebar-separator-width) solid var(--sidebar-separator-color);
+
+  .a-sidebar-group:first-child > & {
+    display: none;
+  }
+}
+
+.a-sidebar-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sidebar-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.a-sidebar-item {
+  /* Private slots: the base rule reads only these */
+  --_color: var(--sidebar-item-color);
+  --_bg: transparent;
+  --icon-context-size: var(--sidebar-item-icon-size);
+
+  display: flex;
+  align-items: center;
+  gap: var(--sidebar-item-gap);
+  box-sizing: border-box;
+  min-block-size: var(--sidebar-item-min-block-size);
+  min-inline-size: 0;
+  padding: var(--sidebar-item-padding-block) var(--sidebar-item-padding-inline);
+  border-radius: var(--sidebar-item-radius);
+  background: var(--_bg);
+  color: var(--_color);
+  text-decoration: none;
+  cursor: pointer;
+
+  &[aria-current="page"] {
+    --_color: var(--sidebar-item-color-selected);
+    --_bg: var(--sidebar-item-bg-selected);
+  }
+  &[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+  &[data-disabled] {
+    cursor: default;
+  }
+}
+
+.a-sidebar-item-label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--sidebar-item-label-lines);
+  line-clamp: var(--sidebar-item-label-lines);
+}
+
+.a-sidebar-item-badge,
+.a-sidebar-item-trailing {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}

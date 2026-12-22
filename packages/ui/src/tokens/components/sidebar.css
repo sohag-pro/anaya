@@ -1,0 +1,30 @@
+:root {
+  /* The panel */
+  --sidebar-inline-size: var(--app-shell-sidebar-inline-size);
+  /* Where the panel floats over the page when the shell is medium and the sidebar is open */
+  --sidebar-inset: var(--app-shell-inset);
+  --sidebar-radius: var(--radius-panel);
+  --sidebar-padding-block: var(--ref-space-10);
+  --sidebar-padding-inline: var(--ref-space-8);
+  --sidebar-gap: var(--gap-xs);
+
+  /* Groups */
+  --sidebar-group-gap: var(--gap-md);
+  --sidebar-group-label-color: var(--text-secondary);
+  --sidebar-separator-color: var(--separator);
+  --sidebar-separator-width: 1px;
+
+  /* Items */
+  --sidebar-item-radius: var(--radius-row);
+  --sidebar-item-padding-inline: var(--ref-space-8);
+  --sidebar-item-padding-block: var(--ref-space-6);
+  --sidebar-item-gap: var(--gap-xs);
+  /* The control height, so the row grows to the touch size on a coarse pointer */
+  --sidebar-item-min-block-size: var(--control-height-lg);
+  --sidebar-item-color: var(--text-primary);
+  --sidebar-item-color-selected: var(--accent-ink);
+  --sidebar-item-bg-selected: var(--selection-fill);
+  --sidebar-item-icon-size: var(--icon-sm);
+  /* A long label wraps, then ends in an ellipsis after this many lines */
+  --sidebar-item-label-lines: 2;
+}
