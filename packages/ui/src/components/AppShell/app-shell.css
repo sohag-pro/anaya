@@ -77,6 +77,8 @@
   grid-area: sidebar;
   border-radius: var(--radius-panel);
 
+  /* :empty is the contract with Sidebar: it returns bare null when closed at medium or compact, so the wrapper
+     holds no nodes. Wrapping <Sidebar/> in another element breaks this. */
   &:empty {
     display: none;
   }

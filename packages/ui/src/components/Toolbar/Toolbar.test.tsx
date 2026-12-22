@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { expectNoAxeViolations } from '../../../test/a11y';
 import { resolve } from '../../../test/css';
@@ -115,4 +115,25 @@ test('a toolbar with groups passes axe', async () => {
     </Toolbar>,
   );
   await expectNoAxeViolations(document.body);
+});
+
+test('the toolbar is one tab stop and the arrow keys move between its controls', async () => {
+  await page.viewport(1280, 800);
+  await render(
+    <>
+      <Toolbar>{controls}</Toolbar>
+      <Button>After</Button>
+    </>,
+  );
+  const [first, second, third] = [...document.querySelectorAll<HTMLElement>('.a-toolbar button')];
+  await userEvent.tab();
+  expect(document.activeElement).toBe(first);
+  await userEvent.keyboard('{ArrowRight}');
+  expect(document.activeElement).toBe(second);
+  await userEvent.keyboard('{ArrowRight}');
+  expect(document.activeElement).toBe(third);
+  await userEvent.keyboard('{ArrowLeft}');
+  expect(document.activeElement).toBe(second);
+  await userEvent.tab();
+  expect(document.activeElement).toBe(document.querySelector('.a-toolbar ~ button'));
 });
