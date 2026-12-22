@@ -14,7 +14,6 @@ export default {
   plugins: [...anaya, 'stylelint-plugin-logical-css', 'stylelint-value-no-unknown-custom-properties'],
   ignoreFiles: ['**/node_modules/**', '**/dist/**', 'packages/ui/test/fixtures/**'],
   rules: {
-    'anaya/layered': true,
     'anaya/no-ref-tokens': true,
     'declaration-no-important': true,
     'selector-max-id': 0,
@@ -25,6 +24,8 @@ export default {
     'csstools/value-no-unknown-custom-properties': [true, { importFrom: globSync('packages/ui/src/tokens/**/*.css') }],
   },
   overrides: [
+    // Every imported stylesheet takes its layer from its @import in anaya-ui.css, so only the entry is checked (§6.4).
+    { files: ['packages/ui/src/anaya-ui.css'], rules: { 'anaya/layered': true } },
     {
       files: STRICT,
       rules: {
@@ -32,6 +33,7 @@ export default {
         'color-named': 'never',
         'function-disallowed-list': [...COLOR_FUNCTIONS, 'url'],
         'unit-disallowed-list': NON_PERCENT_UNITS,
+        'unit-allowed-list': ['%', 'fr'],
         'anaya/no-bare-numbers': true,
       },
     },
@@ -42,6 +44,7 @@ export default {
         'color-named': 'never',
         'function-disallowed-list': COLOR_FUNCTIONS,
         'anaya/scale-literals': ['-(radius|gap|font)$', '-(padding|margin|inset)(-|$)'],
+        'anaya/fallback-first-arg': ['packages/ui/src/tokens/**/*.css'],
       },
     },
     {

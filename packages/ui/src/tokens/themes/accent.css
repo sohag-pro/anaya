@@ -1,58 +1,56 @@
 /* Accent (§5.5). Blue is the default in system.css; each block points the five accent tokens at one hue. */
-@layer themes {
-  :root[data-accent="purple"] {
-    --accent: var(--hue-purple);
-    --accent-ink: var(--ink-purple);
-    --accent-solid: var(--solid-purple);
-    --accent-on: var(--ref-white);
-    --accent-tint: var(--tint-purple);
-  }
+:root[data-accent="purple"] {
+  --accent: var(--hue-purple);
+  --accent-ink: var(--ink-purple);
+  --accent-solid: var(--solid-purple);
+  --accent-on: var(--ref-white);
+  --accent-tint: var(--tint-purple);
+}
 
-  :root[data-accent="pink"] {
-    --accent: var(--hue-pink);
-    --accent-ink: var(--ink-pink);
-    --accent-solid: var(--solid-pink);
-    --accent-on: var(--ref-white);
-    --accent-tint: var(--tint-pink);
-  }
+:root[data-accent="pink"] {
+  --accent: var(--hue-pink);
+  --accent-ink: var(--ink-pink);
+  --accent-solid: var(--solid-pink);
+  --accent-on: var(--ref-white);
+  --accent-tint: var(--tint-pink);
+}
 
-  :root[data-accent="red"] {
-    --accent: var(--hue-red);
-    --accent-ink: var(--ink-red);
-    --accent-solid: var(--solid-red);
-    --accent-on: var(--ref-white);
-    --accent-tint: var(--tint-red);
-  }
+:root[data-accent="red"] {
+  --accent: var(--hue-red);
+  --accent-ink: var(--ink-red);
+  --accent-solid: var(--solid-red);
+  --accent-on: var(--ref-white);
+  --accent-tint: var(--tint-red);
+}
 
-  :root[data-accent="orange"] {
-    --accent: var(--hue-orange);
-    --accent-ink: var(--ink-orange);
-    --accent-solid: var(--solid-orange);
-    --accent-on: var(--ref-white);
-    --accent-tint: var(--tint-orange);
-  }
+:root[data-accent="orange"] {
+  --accent: var(--hue-orange);
+  --accent-ink: var(--ink-orange);
+  --accent-solid: var(--solid-orange);
+  --accent-on: var(--ref-white);
+  --accent-tint: var(--tint-orange);
+}
 
-  :root[data-accent="yellow"] {
-    --accent: var(--hue-yellow);
-    --accent-ink: var(--ink-yellow);
-    --accent-solid: var(--solid-yellow);
-    --accent-on: var(--ref-black);
-    --accent-tint: var(--tint-yellow);
-  }
+:root[data-accent="yellow"] {
+  --accent: var(--hue-yellow);
+  --accent-ink: var(--ink-yellow);
+  --accent-solid: var(--solid-yellow);
+  --accent-on: var(--ref-black);
+  --accent-tint: var(--tint-yellow);
+}
 
-  :root[data-accent="green"] {
-    --accent: var(--hue-green);
-    --accent-ink: var(--ink-green);
-    --accent-solid: var(--solid-green);
-    --accent-on: var(--ref-white);
-    --accent-tint: var(--tint-green);
-  }
+:root[data-accent="green"] {
+  --accent: var(--hue-green);
+  --accent-ink: var(--ink-green);
+  --accent-solid: var(--solid-green);
+  --accent-on: var(--ref-white);
+  --accent-tint: var(--tint-green);
+}
 
-  :root[data-accent="graphite"] {
-    --accent: var(--hue-gray);
-    --accent-ink: var(--ink-gray);
-    --accent-solid: var(--solid-gray);
-    --accent-on: var(--ref-white);
-    --accent-tint: var(--tint-gray);
-  }
+:root[data-accent="graphite"] {
+  --accent: var(--hue-gray);
+  --accent-ink: var(--ink-gray);
+  --accent-solid: var(--solid-gray);
+  --accent-on: var(--ref-white);
+  --accent-tint: var(--tint-gray);
 }

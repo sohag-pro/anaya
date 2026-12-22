@@ -1,14 +1,12 @@
 /* Appearance (§5.3, §6.8). System follows the device; the color-scheme meta picks light or dark. */
-@layer themes {
-  :root {
-    color-scheme: light dark;
-  }
+:root {
+  color-scheme: light dark;
+}
 
-  :root:has(meta[name="color-scheme"][content="light"]) {
-    color-scheme: light;
-  }
+:root:has(meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
 
-  :root:has(meta[name="color-scheme"][content="dark"]) {
-    color-scheme: dark;
-  }
+:root:has(meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
 }

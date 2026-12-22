@@ -28,6 +28,8 @@ const expected = [
   ...['button', 'input', 'select', 'textarea', 'dialog', 'svg'].map((el) => ['', 'react(forbid-elements)', `<${el} />`]),
   ['', 'eslint(no-restricted-imports)', "from 'react-aria-components'"],
   ['', 'eslint(no-restricted-imports)', "from '@anaya/ui/src/components/Button/Button'"],
+  ['', 'eslint(no-restricted-imports)', "from '@anaya/ui/some-deep/thing'"],
+  ['', 'eslint(no-restricted-imports)', "from '@anaya/ui/src/anywhere'"],
   ['', 'eslint(no-restricted-imports)', "from '../../packages/ui/src/index'"],
 ];
 

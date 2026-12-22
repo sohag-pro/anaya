@@ -6,13 +6,13 @@ import config from '../../stylelint.config.mjs';
 const COMPONENT = 'packages/ui/src/components/X/x.css';
 const COMPONENT_TOKENS = 'packages/ui/src/tokens/components/x.css';
 const SYSTEM = 'packages/ui/src/tokens/system.css';
-const wrap = (body) => `@layer components { ${body} }`;
-const tokens = (body) => `@layer tokens { :root { ${body} } }`;
+const wrap = (body) => body;
+const tokens = (body) => `:root { ${body} }`;
 
 // Each row: [file, code, expected rule or null for "no warnings"]
 const rows = [
-  [COMPONENT, '.a-x { color: currentColor; }', 'anaya/layered'],
-  [COMPONENT, '@media (width > 1px) { .a-x {} }', 'anaya/layered'],
+  ['packages/ui/src/anaya-ui.css', '.a-x { color: currentColor; }', 'anaya/layered'],
+  ['packages/ui/src/anaya-ui.css', '@media (width > 1px) { .a-x {} }', 'anaya/layered'],
   ['packages/ui/src/tokens/media.css', '@custom-media --compact (width < 700px);', null],
   [COMPONENT, wrap('.a-x { color: #fff; }'), 'color-no-hex'],
   [COMPONENT, wrap('.a-x { color: red; }'), 'color-named'],
@@ -26,6 +26,16 @@ const rows = [
   [COMPONENT, wrap('#x {}'), 'selector-max-id'],
   [COMPONENT, wrap('.x {}'), 'selector-class-pattern'],
   [COMPONENT, wrap('.a-x { color: var(--nope); }'), 'csstools/value-no-unknown-custom-properties'],
+  ['packages/ui/src/anaya-ui.css', '@import "./tokens/system.css";', 'anaya/layered'],
+  ['packages/ui/src/anaya-ui.css', '@import "./tokens/system.css" layer(oops);', 'anaya/layered'],
+  ['packages/ui/src/anaya-ui.css', '@layer reset, tokens, base, layout, components, themes, extras;', 'anaya/layered'],
+  ['packages/ui/src/anaya-ui.css', '@layer reset, tokens, base, layout, components, themes;\n@import "./tokens/system.css" layer(tokens);', null],
+  [COMPONENT, wrap('.a-x { grid-template-columns: 1fr 2fr; }'), null],
+  [COMPONENT, wrap('.a-x { grid-template-columns: 1px 2zz; }'), 'unit-disallowed-list'],
+  [COMPONENT, wrap('.a-x { grid-template-columns: 2zz; }'), 'unit-allowed-list'],
+  [COMPONENT_TOKENS, tokens('--x-radius: var(--radius-crontrol);'), 'anaya/fallback-first-arg'],
+  [COMPONENT_TOKENS, tokens('--x-radius: var(--x-radius-fallback, 1rem);'), 'anaya/fallback-first-arg'],
+  [COMPONENT_TOKENS, tokens('--x-radius: var(--radius-card, 0);'), null],
   [COMPONENT_TOKENS, tokens('--x-radius: 6px;'), 'anaya/scale-literals'],
   // R1: --ref-space-12 is declared here so the row does not depend on Task 3 token files.
   [COMPONENT_TOKENS, tokens('--ref-space-12: 0.75rem; --x-width: 216px; --x-padding-inline: var(--ref-space-12);'), null],

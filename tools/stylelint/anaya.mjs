@@ -1,4 +1,5 @@
 // Local Stylelint rules for the Anaya design system (design doc §11).
+import { globSync, readFileSync } from 'node:fs';
 import stylelint from 'stylelint';
 import valueParser from 'postcss-value-parser';
 
@@ -26,10 +27,31 @@ function ruleOf(name, messages, possible, rule, { primaryOptionArray = false } =
   return createPlugin(ruleName, wrapped);
 }
 
-const layered = ruleOf('layered', { unlayered: (what) => `Unexpected ${what} outside a layer` }, [true, false], (root, result, primary, ruleName, messages) => {
+const LAYER_NAMES = new Set(['reset', 'tokens', 'base', 'layout', 'components', 'themes']);
+
+const layered = ruleOf('layered', {
+  unlayered: (what) => `Unexpected ${what} outside a layer`,
+  badImport: (params) => `Unexpected @import ${params}: import with layer(<name>), where name is one of ${[...LAYER_NAMES].join(', ')}`,
+  badLayer: (name) => `Unexpected layer "${name}": the layer set is ${[...LAYER_NAMES].join(', ')}`,
+}, [true, false], (root, result, primary, ruleName, messages) => {
   if (!primary) return;
   root.each((node) => {
     if (node.type === 'comment') return;
+    if (node.type === 'atrule' && node.name.toLowerCase() === 'import') {
+      const match = /\slayer\(\s*([^)\s]*)\s*\)/i.exec(node.params);
+      if (!match || !LAYER_NAMES.has(match[1])) {
+        utils.report({ message: messages.badImport(node.params), node, result, ruleName });
+      }
+      return;
+    }
+    if (node.type === 'atrule' && node.name.toLowerCase() === 'layer') {
+      for (const name of node.params.split(',').map((n) => n.trim()).filter(Boolean)) {
+        if (!LAYER_NAMES.has(name.split('.')[0])) {
+          utils.report({ message: messages.badLayer(name), node, result, ruleName });
+        }
+      }
+      return;
+    }
     if (node.type === 'atrule' && TOP_LEVEL_AT_RULES.has(node.name.toLowerCase())) return;
     const what = node.type === 'atrule' ? `@${node.name}` : node.type === 'rule' ? `rule "${node.selector}"` : node.type;
     utils.report({ message: messages.unlayered(what), node, result, ruleName });
@@ -78,4 +100,29 @@ const scaleLiterals = ruleOf('scale-literals', { found: (prop, v) => `Unexpected
   });
 }, { primaryOptionArray: true });
 
-export default [layered, noRefTokens, noBareNumbers, scaleLiterals];
+let declaredTokens;
+function tokensDeclaredIn(globs) {
+  if (!declaredTokens) {
+    declaredTokens = new Set();
+    for (const file of globs.flatMap((g) => globSync(g))) {
+      for (const m of readFileSync(file, 'utf8').matchAll(/(--[\w-]+)\s*:/g)) declaredTokens.add(m[1]);
+    }
+  }
+  return declaredTokens;
+}
+
+// The first argument of every var() must be a token declared in the token files, even when a fallback follows.
+const fallbackFirstArg = ruleOf('fallback-first-arg', { unknown: (name) => `Unexpected var(${name}): not declared in any tokens file` }, (value) => Array.isArray(value) && value.every((p) => typeof p === 'string'), (root, result, primary, ruleName, messages) => {
+  const declared = tokensDeclaredIn(primary);
+  root.walkDecls((decl) => {
+    valueParser(decl.value).walk((node) => {
+      if (node.type !== 'function' || node.value !== 'var') return;
+      const first = node.nodes[0];
+      if (first && first.type === 'word' && !declared.has(first.value)) {
+        utils.report({ message: messages.unknown(first.value), node: decl, word: first.value, result, ruleName });
+      }
+    });
+  });
+}, { primaryOptionArray: true });
+
+export default [layered, noRefTokens, noBareNumbers, scaleLiterals, fallbackFirstArg];

@@ -1,16 +1,14 @@
 /* Reduce motion (§5.9). Presses stop scaling and slow transitions run as fast as the quick ones. */
-@layer themes {
-  :root[data-motion="reduced"] {
+:root[data-motion="reduced"] {
+  --press-scale: 1;
+  --duration-base: var(--duration-fast);
+  --duration-slow: var(--duration-fast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
     --press-scale: 1;
     --duration-base: var(--duration-fast);
     --duration-slow: var(--duration-fast);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :root {
-      --press-scale: 1;
-      --duration-base: var(--duration-fast);
-      --duration-slow: var(--duration-fast);
-    }
   }
 }

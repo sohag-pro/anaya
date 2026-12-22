@@ -1,46 +1,44 @@
-@layer components {
-  .a-card {
-    --nest-radius: var(--card-radius);
-    --nest-inset: var(--card-padding);
-    display: flex;
-    flex-direction: column;
-    gap: var(--card-gap);
-    min-inline-size: 0;
-    padding: var(--card-padding);
-    border-radius: var(--card-radius);
-  }
+.a-card {
+  --nest-radius: var(--card-radius);
+  --nest-inset: var(--card-padding);
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  min-inline-size: 0;
+  padding: var(--card-padding);
+  border-radius: var(--card-radius);
+}
 
-  .a-card-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--card-header-gap);
-  }
+.a-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--card-header-gap);
+}
 
-  .a-card-header-text {
-    flex: 1 1 var(--card-header-text-basis);
-    min-inline-size: var(--card-header-text-basis);
-  }
+.a-card-header-text {
+  flex: 1 1 var(--card-header-text-basis);
+  min-inline-size: var(--card-header-text-basis);
+}
 
-  .a-card-header-title {
-    margin: 0;
-    font: var(--card-title-font);
-    letter-spacing: var(--card-title-tracking);
-    color: var(--card-title-color);
-    overflow-wrap: anywhere;
-  }
+.a-card-header-title {
+  margin: 0;
+  font: var(--card-title-font);
+  letter-spacing: var(--card-title-tracking);
+  color: var(--card-title-color);
+  overflow-wrap: anywhere;
+}
 
-  .a-card-header-subtitle {
-    margin: 0;
-    font: var(--card-subtitle-font);
-    letter-spacing: var(--card-subtitle-tracking);
-    color: var(--card-subtitle-color);
-    overflow-wrap: anywhere;
-  }
+.a-card-header-subtitle {
+  margin: 0;
+  font: var(--card-subtitle-font);
+  letter-spacing: var(--card-subtitle-tracking);
+  color: var(--card-subtitle-color);
+  overflow-wrap: anywhere;
+}
 
-  .a-card-header-actions {
-    flex: none;
-    max-inline-size: 100%;
-  }
+.a-card-header-actions {
+  flex: none;
+  max-inline-size: 100%;
 }

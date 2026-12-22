@@ -1,25 +1,23 @@
-@layer tokens {
-  :root {
-    --surface-radius: var(--radius-card);
-    --surface-nest-inset: 0px;
-    --surface-rim: var(--rim-gradient);
-    --surface-rim-mask: var(--rim-mask);
-    --surface-rim-width: 1px;
-    --surface-forced-outline: var(--forced-outline);
-    --surface-clear-bg: var(--material-clear);
-    --surface-clear-filter: var(--material-filter);
-    --surface-clear-shadow: var(--shadow-float);
-    --surface-regular-bg: var(--material-regular);
-    --surface-regular-filter: var(--material-filter);
-    --surface-regular-shadow: var(--shadow-glass);
-    --surface-thick-bg: var(--material-thick);
-    --surface-thick-filter: var(--material-filter-thick);
-    --surface-thick-shadow: var(--shadow-sheet);
-    --surface-inset-bg: var(--material-inset);
-    --surface-inset-filter: none;
-    --surface-inset-shadow: none;
-    --surface-solid-bg: var(--material-regular-solid);
-    --surface-solid-filter: none;
-    --surface-solid-shadow: var(--shadow-glass);
-  }
+:root {
+  --surface-radius: var(--radius-card);
+  --surface-nest-inset: 0px;
+  --surface-rim: var(--rim-gradient);
+  --surface-rim-mask: var(--rim-mask);
+  --surface-rim-width: 1px;
+  --surface-forced-outline: var(--forced-outline);
+  --surface-clear-bg: var(--material-clear);
+  --surface-clear-filter: var(--material-filter);
+  --surface-clear-shadow: var(--shadow-float);
+  --surface-regular-bg: var(--material-regular);
+  --surface-regular-filter: var(--material-filter);
+  --surface-regular-shadow: var(--shadow-glass);
+  --surface-thick-bg: var(--material-thick);
+  --surface-thick-filter: var(--material-filter-thick);
+  --surface-thick-shadow: var(--shadow-sheet);
+  --surface-inset-bg: var(--material-inset);
+  --surface-inset-filter: none;
+  --surface-inset-shadow: none;
+  --surface-solid-bg: var(--material-regular-solid);
+  --surface-solid-filter: none;
+  --surface-solid-shadow: var(--shadow-glass);
 }

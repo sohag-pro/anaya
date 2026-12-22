@@ -1,73 +1,71 @@
-@layer components {
-  :where(.a-surface) {
-    position: relative;
-    border-radius: var(--surface-radius);
-    --nest-radius: var(--surface-radius);
-    --nest-inset: var(--surface-nest-inset);
-  }
+:where(.a-surface) {
+  position: relative;
+  border-radius: var(--surface-radius);
+  --nest-radius: var(--surface-radius);
+  --nest-inset: var(--surface-nest-inset);
+}
 
-  /* A tile or list inside a card is concentric with it, so an inset surface
-     inside another surface inherits the container's inset radius and uses it as
-     its own corner radius. A standalone inset surface computes its inset radius
-     like any other surface. The extra specificity only meets the --radius-inset
-     rule below, never the material blocks. */
-  .a-surface .a-surface[data-material="inset"] {
-    --radius-inset: inherit;
-  }
+/* A tile or list inside a card is concentric with it, so an inset surface
+   inside another surface inherits the container's inset radius and uses it as
+   its own corner radius. A standalone inset surface computes its inset radius
+   like any other surface. The extra specificity only meets the --radius-inset
+   rule below, never the material blocks. */
+.a-surface .a-surface[data-material="inset"] {
+  --radius-inset: inherit;
+}
 
-  :where(.a-surface .a-surface[data-material="inset"]) {
-    border-radius: var(--radius-inset, var(--surface-radius));
-  }
+:where(.a-surface .a-surface[data-material="inset"]) {
+  border-radius: var(--radius-inset, var(--surface-radius));
+}
 
+.a-surface {
+  --radius-inset: max(var(--radius-min), calc(var(--nest-radius) - var(--nest-inset)));
+}
+
+.a-surface[data-material="clear"] {
+  background-color: var(--surface-clear-bg);
+  backdrop-filter: var(--surface-clear-filter);
+  box-shadow: var(--surface-clear-shadow);
+}
+
+.a-surface[data-material="regular"] {
+  background-color: var(--surface-regular-bg);
+  backdrop-filter: var(--surface-regular-filter);
+  box-shadow: var(--surface-regular-shadow);
+}
+
+.a-surface[data-material="thick"] {
+  background-color: var(--surface-thick-bg);
+  backdrop-filter: var(--surface-thick-filter);
+  box-shadow: var(--surface-thick-shadow);
+}
+
+.a-surface[data-material="inset"] {
+  background-color: var(--surface-inset-bg);
+  backdrop-filter: var(--surface-inset-filter);
+  box-shadow: var(--surface-inset-shadow);
+}
+
+.a-surface[data-material="solid"] {
+  background-color: var(--surface-solid-bg);
+  backdrop-filter: var(--surface-solid-filter);
+  box-shadow: var(--surface-solid-shadow);
+}
+
+.a-surface:not([data-material="inset"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: var(--surface-rim-width);
+  border-radius: inherit;
+  background: var(--surface-rim);
+  mask: var(--surface-rim-mask);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
   .a-surface {
-    --radius-inset: max(var(--radius-min), calc(var(--nest-radius) - var(--nest-inset)));
-  }
-
-  .a-surface[data-material="clear"] {
-    background-color: var(--surface-clear-bg);
-    backdrop-filter: var(--surface-clear-filter);
-    box-shadow: var(--surface-clear-shadow);
-  }
-
-  .a-surface[data-material="regular"] {
-    background-color: var(--surface-regular-bg);
-    backdrop-filter: var(--surface-regular-filter);
-    box-shadow: var(--surface-regular-shadow);
-  }
-
-  .a-surface[data-material="thick"] {
-    background-color: var(--surface-thick-bg);
-    backdrop-filter: var(--surface-thick-filter);
-    box-shadow: var(--surface-thick-shadow);
-  }
-
-  .a-surface[data-material="inset"] {
-    background-color: var(--surface-inset-bg);
-    backdrop-filter: var(--surface-inset-filter);
-    box-shadow: var(--surface-inset-shadow);
-  }
-
-  .a-surface[data-material="solid"] {
-    background-color: var(--surface-solid-bg);
-    backdrop-filter: var(--surface-solid-filter);
-    box-shadow: var(--surface-solid-shadow);
-  }
-
-  .a-surface:not([data-material="inset"])::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    padding: var(--surface-rim-width);
-    border-radius: inherit;
-    background: var(--surface-rim);
-    mask: var(--surface-rim-mask);
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-
-  @media (forced-colors: active) {
-    .a-surface {
-      outline: var(--surface-forced-outline);
-    }
+    outline: var(--surface-forced-outline);
   }
 }

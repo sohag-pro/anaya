@@ -1,6 +1,18 @@
 /* Increase contrast (§6.8). Solid materials, opaque secondary text and stronger lines. Two triggers, one set of values. */
-@layer themes {
-  :root[data-contrast="more"] {
+:root[data-contrast="more"] {
+  --material-clear: var(--material-clear-solid);
+  --material-regular: var(--material-regular-solid);
+  --material-thick: var(--material-thick-solid);
+  --material-filter: none;
+  --material-filter-thick: none;
+  --text-secondary: light-dark(rgb(60 60 67), rgb(235 235 245));
+  --separator: light-dark(rgb(60 60 67 / 0.36), rgb(255 255 255 / 0.28));
+  --hairline: light-dark(rgb(0 0 0 / 0.3), rgb(255 255 255 / 0.3));
+  --field-border: light-dark(#6e6e73, #aeaeb2);
+}
+
+@media (prefers-contrast: more) {
+  :root {
     --material-clear: var(--material-clear-solid);
     --material-regular: var(--material-regular-solid);
     --material-thick: var(--material-thick-solid);
@@ -10,19 +22,5 @@
     --separator: light-dark(rgb(60 60 67 / 0.36), rgb(255 255 255 / 0.28));
     --hairline: light-dark(rgb(0 0 0 / 0.3), rgb(255 255 255 / 0.3));
     --field-border: light-dark(#6e6e73, #aeaeb2);
-  }
-
-  @media (prefers-contrast: more) {
-    :root {
-      --material-clear: var(--material-clear-solid);
-      --material-regular: var(--material-regular-solid);
-      --material-thick: var(--material-thick-solid);
-      --material-filter: none;
-      --material-filter-thick: none;
-      --text-secondary: light-dark(rgb(60 60 67), rgb(235 235 245));
-      --separator: light-dark(rgb(60 60 67 / 0.36), rgb(255 255 255 / 0.28));
-      --hairline: light-dark(rgb(0 0 0 / 0.3), rgb(255 255 255 / 0.3));
-      --field-border: light-dark(#6e6e73, #aeaeb2);
-    }
   }
 }

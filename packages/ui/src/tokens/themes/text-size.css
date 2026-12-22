@@ -1,14 +1,12 @@
 /* Text size (§5.7). Type, spacing and control sizes are in rem, so the root font size scales them. --hit-min stays in px. */
-@layer themes {
-  :root[data-text-size="smaller"] {
-    font-size: 93.75%;
-  }
+:root[data-text-size="smaller"] {
+  font-size: 93.75%;
+}
 
-  :root[data-text-size="larger"] {
-    font-size: 112.5%;
-  }
+:root[data-text-size="larger"] {
+  font-size: 112.5%;
+}
 
-  :root[data-text-size="largest"] {
-    font-size: 125%;
-  }
+:root[data-text-size="largest"] {
+  font-size: 125%;
 }
