@@ -1,0 +1,9 @@
+:root {
+  --tile-padding-block: var(--ref-space-12);
+  --tile-padding-inline: var(--ref-space-12);
+  /* No radius token: a tile is an inset surface, so surface.css gives it the concentric --radius-inset */
+  --tile-gap: var(--gap-xs);
+  --tile-value-font: var(--type-title-3);
+  --tile-label-color: var(--text-secondary);
+  --tile-detail-color: var(--text-secondary);
+}

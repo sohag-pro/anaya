@@ -1,0 +1,47 @@
+/* The tile is an inset surface, so inside a Card its corners are concentric with the Card's (see surface.css). */
+.a-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "symbol label"
+    "symbol value"
+    "symbol detail";
+  column-gap: var(--tile-gap);
+  align-items: center;
+  padding-block: var(--tile-padding-block);
+  padding-inline: var(--tile-padding-inline);
+}
+
+.a-tile-symbol {
+  grid-area: symbol;
+  display: inline-flex;
+  margin-inline-end: var(--tile-gap);
+}
+
+.a-tile-label {
+  grid-area: label;
+  color: var(--tile-label-color);
+  overflow-wrap: anywhere;
+}
+
+.a-tile-value {
+  grid-area: value;
+  display: flex;
+  align-items: center;
+  gap: var(--tile-gap);
+  font: var(--tile-value-font);
+  letter-spacing: var(--type-title-3-tracking);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.a-tile-status {
+  display: inline-flex;
+  flex: none;
+}
+
+.a-tile-detail {
+  grid-area: detail;
+  color: var(--tile-detail-color);
+  overflow-wrap: anywhere;
+}

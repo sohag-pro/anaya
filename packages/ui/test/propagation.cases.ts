@@ -717,6 +717,15 @@ const list: PropagationCase[] = [
   { token: '--list-row-bg-hover', sentinel: color, component: 'List', select: '.a-list-row[data-interactive][data-hovered]', read: style('background-color'), expected: color, setup: hoverFirstInteractiveRow },
 ];
 
+const tile: PropagationCase[] = [
+  { token: '--tile-padding-block', sentinel: length, component: 'Tile', select: '.a-tile', read: style('padding-block-start'), expected: length },
+  { token: '--tile-padding-inline', sentinel: length, component: 'Tile', select: '.a-tile', read: style('padding-inline-start'), expected: length },
+  { token: '--tile-gap', sentinel: length, component: 'Tile', select: '.a-tile-value', read: style('column-gap'), expected: length },
+  { token: '--tile-value-font', sentinel: 'italic 600 21px/1 serif', component: 'Tile', select: '.a-tile-value', read: style('font-size'), expected: '21px' },
+  { token: '--tile-label-color', sentinel: color, component: 'Tile', select: '.a-tile-label', read: style('color'), expected: color },
+  { token: '--tile-detail-color', sentinel: color, component: 'Tile', select: '.a-tile-detail', read: style('color'), expected: color },
+];
+
 const checkCircle: PropagationCase[] = [
   { token: '--check-circle-size', sentinel: length, component: 'CheckCircle', select: '.a-check-circle', read: style('inline-size'), expected: length },
   { token: '--check-circle-radius', sentinel: length, component: 'CheckCircle', select: '.a-check-circle', read: style('border-top-left-radius'), expected: length },
@@ -740,4 +749,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...system];

@@ -77,3 +77,5 @@ export { ListRow } from './components/List/ListRow';
 export type { ListRowProps } from './components/List/ListRow';
 export { CheckCircle } from './components/CheckCircle/CheckCircle';
 export type { CheckCircleProps } from './components/CheckCircle/CheckCircle';
+export { Tile } from './components/Tile/Tile';
+export type { TileProps } from './components/Tile/Tile';
