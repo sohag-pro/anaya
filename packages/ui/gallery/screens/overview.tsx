@@ -84,10 +84,16 @@ function toolbar(viewport: ScreenViewport) {
 }
 
 function OverviewScreen({ viewport }: { viewport: ScreenViewport }) {
-  const [planItem, setPlanItem] = useState<NeedsYouItem | null>(null);
-  const closePlan = () => setPlanItem(null);
+  const [planOpen, setPlanOpen] = useState(false);
+  // Closing keeps the item, so the sheet does not change its content on the way out.
+  const [planItem, setPlanItem] = useState<NeedsYouItem>(needsYouItems[0]!);
+  const openPlan = (item: NeedsYouItem) => {
+    setPlanItem(item);
+    setPlanOpen(true);
+  };
+  const closePlan = () => setPlanOpen(false);
   const cards = needsYouItems.map((item) => (
-    <NeedsYouCard key={item.id} item={item} onPrimary={item.subject ? () => setPlanItem(item) : undefined} />
+    <NeedsYouCard key={item.id} item={item} onPrimary={item.subject ? () => openPlan(item) : undefined} />
   ));
   return (
     <AppShell
@@ -154,7 +160,7 @@ function OverviewScreen({ viewport }: { viewport: ScreenViewport }) {
           </Section>
         </Stack>
       </Page>
-      <PlanSheet item={planItem ?? needsYouItems[0]!} tasks={planTasks} isOpen={planItem !== null} onApprove={closePlan} onChange={closePlan} onCancel={closePlan} />
+      <PlanSheet item={planItem} tasks={planTasks} isOpen={planOpen} onApprove={closePlan} onChange={closePlan} onCancel={closePlan} />
     </AppShell>
   );
 }

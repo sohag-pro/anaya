@@ -97,7 +97,7 @@ test('Review plan opens the sheet, moves focus into it, and Escape closes it', a
   await vi.waitFor(() => expect(document.activeElement).toBe(opener.element()));
 });
 
-test('the sheet shows the plan of the item that opened it', async () => {
+test('the sheet shows the plan of the item that opened it, also while it closes', async () => {
   // Only one round-1 item has a plan, so the second is given one for this test.
   const second = needsYouItems[1]!;
   const original = { ...second };
@@ -106,6 +106,13 @@ test('the sheet shows the plan of the item that opened it', async () => {
     await render(overview.render('regular'));
     await userEvent.click(page.getByRole('button', { name: 'Review plan' }).nth(1));
     await vi.waitFor(() => expect(dialog()?.querySelector('h2')!.textContent).toBe('Plan for Rate-limit the public API'));
+    // The sheet has no exit animation yet. A long one holds it in its exiting state, so its content can be read.
+    const style = document.head.appendChild(document.createElement('style'));
+    style.dataset.test = '';
+    style.textContent = '@keyframes test-exit { to { opacity: 0 } } .a-sheet-scrim[data-exiting] { animation: test-exit 60s }';
+    await userEvent.keyboard('{Escape}');
+    await vi.waitFor(() => expect(document.querySelector('.a-sheet-scrim[data-exiting]')).not.toBeNull());
+    expect(dialog()!.querySelector('h2')!.textContent).toBe('Plan for Rate-limit the public API');
   } finally {
     delete second.subject;
     Object.assign(second, original);
