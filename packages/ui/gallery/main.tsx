@@ -1,4 +1,6 @@
-import '@anaya/ui/styles.css';
+// The gallery reads the source stylesheet. `@anaya/ui/styles.css` is the built file, which this build produces.
+// oxlint-disable-next-line no-restricted-imports
+import '../src/anaya-ui.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';

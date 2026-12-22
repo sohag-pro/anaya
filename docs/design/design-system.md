@@ -626,7 +626,7 @@ Every component in `@anaya/ui`:
 
 From round 2 on, mockups are **screens in the gallery app**, built from real components with fictional data (`packages/ui/gallery/screens/`), viewable at desktop and phone sizes in light and dark. They load the same tokens and components as the app, so a token change updates them too, and an approved mockup is already most of the production page. **(my call)**
 
-Quick static HTML sketches are allowed for throwaway exploration. They link the built stylesheet (`@anaya/ui/styles.css`) and use `a-*` classes. They never carry their own copy of component CSS.
+Quick static HTML sketches are allowed for throwaway exploration. They link the built stylesheet (`@anaya/ui/styles.css`, which is `packages/ui/dist/anaya-ui.css`) and the sprite next to it (`dist/sprite.svg`), and use `a-*` classes. They never carry their own copy of component CSS.
 
 Round-1 files stay as historical reference and are not updated.
 
@@ -940,6 +940,8 @@ Input for the implementation plan:
 2. **Shell and Overview.** `AppShell`, `Sidebar`, `Toolbar`, `SearchField`, `TabBar`, `ScrollEdge`, `PageHeader`, `Sheet`, `Menu`, and the components the Overview needs. Rebuild the round-1 Overview as a gallery screen, desktop and phone, with the round-1 fictional data. Exit check: side by side with round 1, the same or better, and axe-clean. The owner signs off this screen before step 3.
 3. **Round 2 mockups as gallery screens**: a Mission page, Inbox, Assistant and Money, adding components as the screens need them. Each screen starts with a short content brief agreed with the owner (sections, fictional data, actions), like round 1's `content.md`. The owner reviews each screen in the gallery at desktop and phone sizes.
 4. **App integration.** Inertia pages import `@anaya/ui`; settings persistence; server-rendered appearance attributes. This step joins the app plan, which is on hold. Until accounts exist, appearance settings live in a cookie so the server can still render them on first paint.
+
+Step 2 also ships the built stylesheet: `npm run build -w @anaya/ui` writes `dist/anaya-ui.css` and `dist/sprite.svg`, and `@anaya/ui/styles.css` points at that file, so static sketches have something to link (§6.7).
 
 Steps 1 to 3 need no backend and can start once this document is approved.
 

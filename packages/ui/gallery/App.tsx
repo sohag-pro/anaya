@@ -100,7 +100,7 @@ export function App() {
             </Row>
           </nav>
         </Card>
-        {state.frame === 'compact' ? <iframe title="Compact preview" src={frameSource} width={390} height={844} /> : page}
+        {state.frame === 'compact' ? <iframe title="Compact preview" src={frameSource} width={390} height={844} frameBorder={0} /> : page}
       </Stack>
     </Page>
   );

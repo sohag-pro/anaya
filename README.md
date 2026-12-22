@@ -92,6 +92,8 @@ The interface follows the Liquid Glass style Apple introduced with iOS 26 and ma
 
 Every visual value, from colors and corner radii to spacing, blur and timing, is a CSS custom property defined in one place, and every piece of the interface is a shared component. Pages arrange components and never style them. Making primary buttons less round is a one-line change to `--button-primary-radius` in `packages/ui/src/tokens/components/button.css`, and every primary button follows.
 
+`@anaya/ui/styles.css` is the built stylesheet, `packages/ui/dist/anaya-ui.css`, which `npm run build -w @anaya/ui` writes next to `dist/sprite.svg`, so a throwaway sketch links those two files and needs no build setup of its own.
+
 The [design system](docs/design/design-system.md) has the rules, the token tiers, the component catalog and the build order. The [logo guidelines](docs/design/logo/README.md) cover the mark, its colors, clear space and files. The first interface mockups are in [docs/design/mockups/round-1/](docs/design/mockups/round-1/). They are HTML pages, so open them in a browser.
 
 ## Repository layout

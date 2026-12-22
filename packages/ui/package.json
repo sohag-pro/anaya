@@ -9,12 +9,13 @@
   ],
   "exports": {
     ".": "./src/index.ts",
-    "./styles.css": "./src/anaya-ui.css",
+    "./styles.css": "./dist/anaya-ui.css",
     "./gallery": "./src/gallery.ts"
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/check-built-css.mjs",
+    "build": "vite build && npm run build:lib && node scripts/check-built-css.mjs",
+    "build:lib": "vite build --config vite.lib.config.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "icons": "node scripts/build-icons.mjs",

@@ -7,18 +7,8 @@ import { ComponentPage } from '../gallery/ComponentPage';
 import { entries } from '../gallery/entries';
 import { readState, writeState, type GalleryState } from '../gallery/url';
 import * as ui from '../src/index';
-import { applySettings, type UiSettings } from '../src/settings';
-import { expectNoAxeViolations } from './a11y';
+import { axeOverAxes, axesMatrix, describeAxes, expectNoAxeViolations } from './a11y';
 import { emulateMedia, resolve } from './css';
-
-const baseSettings: UiSettings = {
-  appearance: 'system',
-  accent: 'blue',
-  textSize: 'default',
-  reduceTransparency: false,
-  increaseContrast: false,
-  reduceMotion: false,
-};
 
 function kebab(name: string): string {
   return name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
@@ -66,13 +56,18 @@ test.each(entries.map((e) => [e.name, e] as const))('%s shows its markup and its
   expect(labels).toEqual((entry.extras ?? []).map((extra) => extra.label));
 });
 
-test.each(['light', 'dark'] as const)('every entry has no axe violations in %s', async (appearance) => {
-  applySettings({ ...baseSettings, appearance });
-  for (const entry of entries) {
-    const view = await render(<ComponentPage entry={entry} />);
-    await expectNoAxeViolations(view.container);
+test('the settings matrix is every appearance, transparency, contrast and size combination', () => {
+  const matrix = axesMatrix();
+  expect(matrix).toHaveLength(16);
+  expect(new Set(matrix.map(describeAxes)).size).toBe(16);
+});
 
-  }
+test.each(entries.map((e) => [e.name, e] as const))('%s has no axe violations in any appearance, transparency, contrast or size', async (_name, entry) => {
+  const runs = await axeOverAxes(entry, async (renderPage) => {
+    const view = await renderPage(<ComponentPage entry={entry} />);
+    await expectNoAxeViolations(view.container);
+  });
+  expect(runs).toBe(16);
 });
 
 const glass = '.a-surface:is([data-material="clear"], [data-material="regular"], [data-material="thick"])';
@@ -120,6 +115,18 @@ test('readState(writeState(s)) round-trips a non-default state', () => {
   expect(readState(writeState(state))).toEqual(state);
 });
 
+test('readState keeps every key present, and writeState drops the defaults', () => {
+  const read = readState('?appearance=system&accent=blue');
+  expect(Object.keys(read).sort()).toEqual(
+    ['accent', 'appearance', 'component', 'embed', 'frame', 'increaseContrast', 'reduceMotion', 'reduceTransparency', 'textSize'],
+  );
+  expect(writeState(read)).toBe('');
+  for (const patch of [{ appearance: 'dark' }, { accent: 'orange' }, { textSize: 'largest' }, { reduceTransparency: true }, { increaseContrast: true }, { reduceMotion: true }, { frame: 'compact' }, { embed: true }] as const) {
+    const state = { ...readState(''), ...patch };
+    expect(readState(writeState(state)), JSON.stringify(patch)).toEqual(state);
+  }
+});
+
 test('defaults stay out of the query', () => {
   expect(writeState(readState(''))).toBe('');
   expect(readState('').component).toBe(entries[0]?.name);
@@ -139,6 +146,8 @@ test('compact renders a 390 wide iframe of the same state in embed mode', async 
   const frame = document.querySelector('iframe');
   expect(frame?.title).toBe('Compact preview');
   expect(frame?.getBoundingClientRect().width).toBe(390);
+  // The iframe's own border must not eat into the phone's viewport.
+  await expect.poll(() => frame?.contentWindow?.innerWidth).toBe(390);
   const src = frame?.getAttribute('src') ?? '';
   expect(src).toContain('frame=regular');
   expect(src).toContain('embed=1');
