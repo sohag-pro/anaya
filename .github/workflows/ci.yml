@@ -20,6 +20,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run icons:check
+      - run: npm run css:drift
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test

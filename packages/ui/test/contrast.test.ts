@@ -47,6 +47,7 @@ interface Surfaces {
   regular: Surface[];
   thick: Surface[];
   inset: Surface[];
+  insetClear: Surface[];
   selection: Surface[];
 }
 
@@ -75,6 +76,8 @@ function buildSurfaces(saturation: number | null): Surfaces {
     regular,
     thick,
     inset: over('--material-inset', 'inset', regular),
+    // Toolbar fields and search sit on clear glass. Only text and field borders live there, so only they check it.
+    insetClear: over('--material-inset', 'inset', clear),
     selection: over('--selection-fill', 'selection', clear),
   };
 }
@@ -89,7 +92,7 @@ function check(
 ): void {
   for (const surface of surfaces) {
     const ratio = contrastRatio(composite(fg, surface.color), surface.color);
-    if (ratio < minimum) failures.push(`${prefix} ${token} on ${surface.name}: ${ratio.toFixed(2)}`);
+    if (ratio < minimum) failures.push(`${prefix} ${token} on ${surface.name}: ${ratio.toFixed(3)}`);
   }
 }
 
@@ -118,6 +121,13 @@ function washed(wash: Rgba, surfaces: Surface[]): Surface[] {
   return surfaces.map((s) => ({ name: `hovered ${s.name}`, color: composite(wash, s.color) }));
 }
 
+const hexColor = (hex: string): Rgba => ({
+  r: Number.parseInt(hex.slice(1, 3), 16),
+  g: Number.parseInt(hex.slice(3, 5), 16),
+  b: Number.parseInt(hex.slice(5, 7), 16),
+  a: 1,
+});
+
 const base: UiSettings = {
   appearance: 'light',
   accent: 'blue',
@@ -143,6 +153,8 @@ describe('contrast gate', () => {
 
         check(failures, prefix, '--text-primary', read('--text-primary'), everySurface, 4.5);
         check(failures, prefix, '--text-secondary', read('--text-secondary'), everySurface, 4.5);
+        check(failures, prefix, '--text-primary (inset over clear)', read('--text-primary'), s.insetClear, 4.5);
+        check(failures, prefix, '--text-secondary (inset over clear)', read('--text-secondary'), s.insetClear, 4.5);
 
         for (const hue of hues) {
           const ink = read(`--ink-${hue}`);
@@ -195,6 +207,7 @@ describe('contrast gate', () => {
         );
 
         check(failures, prefix, '--field-border', read('--field-border'), materials, 3);
+        check(failures, prefix, '--field-border (inset over clear)', read('--field-border'), s.insetClear, 3);
       }
     }
     expect(failures).toEqual([]);
@@ -217,7 +230,7 @@ describe('contrast gate', () => {
 
         // Secondary (glass only) and glass labels, and the critical label on plain and glass buttons (backdrop OK),
         // and secondary critical on glass only
-        check(failures, prefix, '--text-primary', read('--text-primary'), washed(wash, glass), 4.5);
+        check(failures, prefix, '--text-primary', read('--text-primary'), washed(wash, [...glass, ...s.insetClear]), 4.5);
         const critical = read('--tone-critical-ink');
         check(failures, prefix, '--tone-critical-ink', critical, washed(wash, onBackdropAndGlass), 4.5);
         check(failures, prefix, '--tone-critical-ink (tint)', critical, washed(wash, tinted(read('--tone-critical-tint'), glass, 'tint')), 4.5);
@@ -237,7 +250,58 @@ describe('contrast gate', () => {
   });
 });
 
+describe('gate pins', () => {
+  test('field-border reaches 3:1 over clear chrome (inset over clear)', () => {
+    // The toolbar renders fields on clear glass, so the border must hold there too.
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const [mode, flags] of Object.entries(modes)) {
+        applySettings({ ...base, appearance, ...flags });
+        const s = buildSurfaces(mode === 'default' ? readSaturation() : null);
+        const border = read('--field-border');
+        expect(s.clear.length).toBeGreaterThan(0);
+        for (const surface of s.clear) {
+          const ratio = contrastRatio(composite(border, surface.color), surface.color);
+          expect(ratio, `${appearance} ${mode} --field-border on ${surface.name}`).toBeGreaterThanOrEqual(3);
+        }
+      }
+    }
+  });
+
+  test('the inset surface list includes inset over clear', () => {
+    applySettings({ ...base, appearance: 'light' });
+    const s = buildSurfaces(null);
+    expect(s.insetClear.length).toBeGreaterThan(0);
+    expect(s.insetClear.every((surface) => surface.name.startsWith('inset/clear/'))).toBe(true);
+  });
+
+  test('failure messages carry three decimals', () => {
+    // Find a color whose ratio on white rounds to 4.50 at two decimals but sits below 4.5.
+    let crafted: Rgba | undefined;
+    for (let r = 100; r < 140 && !crafted; r += 1) {
+      for (let g = 100; g < 140 && !crafted; g += 1) {
+        const candidate: Rgba = { r, g, b: 118, a: 1 };
+        const ratio = contrastRatio(candidate, white);
+        if (ratio >= 4.495 && ratio < 4.5) crafted = candidate;
+      }
+    }
+    expect(crafted, 'a color just under 4.5 on white').toBeDefined();
+    const failures: string[] = [];
+    check(failures, 'crafted', '--token', crafted!, [{ name: 'white', color: white }], 4.5);
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toMatch(/: 4\.49\d$/);
+    expect(failures[0]).not.toMatch(/: 4\.50$/);
+  });
+});
+
 describe('saturate', () => {
+  test('1.75 in linear light differs from the input and from gamma sRGB', () => {
+    const c = { r: 10, g: 76, b: 88, a: 1 };
+    const linearOut = saturate(c, 1.75, 'linear');
+    const srgbOut = saturate(c, 1.75, 'srgb');
+    expect(Math.abs(linearOut.g - c.g)).toBeGreaterThan(1);
+    expect(Math.abs(linearOut.g - srgbOut.g)).toBeGreaterThan(1);
+  });
+
   const red: Rgba = { r: 255, g: 0, b: 0, a: 1 };
 
   test('an amount of 1 changes nothing', () => {
@@ -279,6 +343,14 @@ describe('closestPassing', () => {
     const hex = closestPassing('#808080', 'darker', (c) => contrastRatio(c, white) >= 4.5);
     const color = parseColor(`rgb(${Number.parseInt(hex.slice(1, 3), 16)} ${Number.parseInt(hex.slice(3, 5), 16)} ${Number.parseInt(hex.slice(5, 7), 16)})`);
     const ratio = contrastRatio(color, white);
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+    expect(ratio).toBeLessThan(4.6);
+  });
+
+  test('moves lighter until a gray passes 4.5 on black', () => {
+    const black: Rgba = { r: 0, g: 0, b: 0, a: 1 };
+    const hex = closestPassing('#101010', 'lighter', (c) => contrastRatio(c, black) >= 4.5);
+    const ratio = contrastRatio(hexColor(hex), black);
     expect(ratio).toBeGreaterThanOrEqual(4.5);
     expect(ratio).toBeLessThan(4.6);
   });

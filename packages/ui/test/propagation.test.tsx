@@ -1,9 +1,10 @@
 import { expect, test } from 'vitest';
-import { render } from 'vitest-browser-react';
+import { cleanup, render } from 'vitest-browser-react';
 import { ComponentPage } from '../gallery/ComponentPage';
 import { entries } from '../gallery/entries';
 import { tokenNames } from './css';
 import { cases, notTested } from './propagation.cases';
+import { runCase } from './propagation';
 
 const tokenFiles = import.meta.glob<string>('../src/tokens/components/*.css', {
   query: '?raw',
@@ -15,6 +16,9 @@ const rendered = (selector: string) =>
   [...document.querySelectorAll(selector)].filter((el) => el.closest('[data-gallery-render]'));
 
 test('every component token has a propagation case or a stated reason', () => {
+  for (const [file, css] of Object.entries(tokenFiles)) {
+    expect(tokenNames(css).length, `at least one token per file: ${file}`).toBeGreaterThan(0);
+  }
   const declared = Object.values(tokenFiles).flatMap(tokenNames);
   const covered = new Set<string>([...cases.map((c) => c.token), ...Object.keys(notTested)]);
   const missing = declared.filter((name) => !covered.has(name));
@@ -23,22 +27,16 @@ test('every component token has a propagation case or a stated reason', () => {
 });
 
 test.each(cases.map((c) => [`${c.token} on ${c.component}: ${c.select}`, c] as const))('%s', async (_name, c) => {
-  const entry = entries.find((e) => e.name === c.component);
-  expect(entry, `gallery entry ${c.component}`).toBeDefined();
-  await render(<ComponentPage entry={entry!} />);
+  await runCase(c);
+});
+
+test('the before-and-after guard fails when the sentinel equals the natural value', async () => {
+  const c = cases[0]!;
+  const entry = entries.find((e) => e.name === c.component)!;
+  await render(<ComponentPage entry={entry} />);
   await c.setup?.();
-
-  const kept = c.unchanged ? rendered(c.unchanged) : [];
-  if (c.unchanged) expect(kept.length, `no match for unchanged ${c.unchanged}`).toBeGreaterThan(0);
-  const before = kept.map((el) => c.read(el));
-
-  const style = document.createElement('style');
-  style.dataset.test = '';
-  style.textContent = `@layer themes { :root { ${c.token}: ${c.sentinel}; } }`;
-  document.head.append(style);
-
-  const matches = rendered(c.select);
-  expect(matches.length, `no match for ${c.select}`).toBeGreaterThan(0);
-  for (const el of matches) expect(c.read(el), c.select).toBe(c.expected);
-  kept.forEach((el, index) => expect(c.read(el), `${c.unchanged} must not change`).toBe(before[index]));
+  const natural = c.read(rendered(c.select)[0]!);
+  await cleanup();
+  const rigged = { ...c, expected: natural, sentinel: natural };
+  await expect(runCase(rigged)).rejects.toThrow(/equals the natural value/);
 });

@@ -14,6 +14,7 @@
     "lint:ts": "oxlint packages",
     "lint": "npm run lint:css && npm run lint:ts",
     "test:tools": "node --test \"tools/**/*.test.mjs\"",
+    "css:drift": "node packages/ui/scripts/check-css-drift.mjs",
     "icons:check": "npm run icons:check -w @anaya/ui"
   },
   "devDependencies": {
