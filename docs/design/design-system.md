@@ -231,7 +231,7 @@ The contrast test checks every material, the inset material, the selected row an
 
 **Fills** (backgrounds for controls, tracks and badges, after Apple's fill family): `--fill-primary` rgb(120 120 128) at 20% (dark 36%), `--fill-secondary` 16% (32%), `--fill-tertiary` 12% (24%), `--fill-quaternary` 8% (18%).
 
-**Lines:** `--separator` rgb(60 60 67 / .14) (dark: white at 9%); `--hairline` black at 7% (dark: black at 40%); `--field-border` #848488 (dark: #8B8B8F), at least 3:1 on every material.
+**Lines:** `--separator` rgb(60 60 67 / .14) (dark: white at 9%); `--hairline` black at 7% (dark: black at 40%); `--field-border` #848488 (dark: #9A9A9E), at least 3:1 on every material.
 
 **Selection and hover in chrome:** `--selection-fill` white at 82% (dark: white at 7%) with accent-ink label and icon; `--hover-fill` white at 40% (dark: white at 7%).
 
