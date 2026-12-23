@@ -6,6 +6,7 @@ export const appShellOptions = {
   density: ['regular', 'compact'],
 } as const;
 
+/** `medium` is reachable only via `auto`. */
 export type AppShellDensity = (typeof appShellOptions.density)[number];
 
 export interface AppShellProps {
