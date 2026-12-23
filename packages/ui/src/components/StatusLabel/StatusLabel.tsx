@@ -18,7 +18,7 @@ export interface StatusLabelProps {
 export function StatusLabel({ label, tone, hue, live }: StatusLabelProps) {
   if (import.meta.env.DEV && tone && hue) console.warn('StatusLabel: both tone and hue set; hue takes precedence');
   return (
-    <span className="a-status-label" data-tone={hue ? undefined : tone} data-hue={hue}>
+    <span className="a-status-label">
       <Dot hue={hue} tone={hue ? undefined : tone} live={live} />
       <Text>{label}</Text>
     </span>

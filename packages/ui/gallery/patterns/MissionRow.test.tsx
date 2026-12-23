@@ -25,7 +25,7 @@ test('renders the building mission as a pressable row with stage and progress', 
   }
   const status = row.querySelector('.a-status-label')!;
   expect(status.textContent).toBe('Building');
-  expect(status.getAttribute('data-hue')).toBe('blue');
+  expect(status.querySelector('.a-dot')!.getAttribute('data-hue')).toBe('blue');
   expect(status.querySelector('.a-dot')!.hasAttribute('data-live')).toBe(true);
   const bar = row.querySelector('.a-progress-bar')!;
   expect(bar.getAttribute('aria-valuenow')).toBe('60');
