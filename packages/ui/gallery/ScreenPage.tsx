@@ -5,6 +5,7 @@ import { readState, writeState, type GalleryState } from './url';
 /** One screen at both viewports, stacked: the regular view takes the full width, and the phone frame never overflows. */
 export function ScreenPage({ entry, settings = readState('') }: { entry: ScreenEntry; settings?: GalleryState }) {
   // The phone view is this same page in an iframe, so its viewport is the phone's.
+  // Compact preview routes by screen + viewport, not embed.
   const source = writeState({ ...settings, screen: entry.name, viewport: 'compact', embed: false });
   return (
     <Stack gap="lg">
