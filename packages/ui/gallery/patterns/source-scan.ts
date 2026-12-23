@@ -1,6 +1,6 @@
 import { expect } from 'vitest';
 
-const allowed = /^(@anaya\/ui|@anaya\/ui\/gallery|react|\.\/.*|\.\.\/(content|patterns)\/[\w-]+)$/;
+const allowed = /^(@anaya\/ui|@anaya\/ui\/gallery|react|\.\/[\w-]+|\.\.\/(content|patterns)\/[\w-]+)$/;
 
 /** §6.5: a pattern only composes. It imports no stylesheet or package source, and styles nothing. */
 export function expectCompositionOnly(source: string): void {
