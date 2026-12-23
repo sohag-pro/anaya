@@ -187,6 +187,7 @@
   --chrome-inset: var(--ref-space-8);
   --chrome-gap: var(--ref-space-8);
   --scroll-edge-height-toolbar: 64px;
+  /* Kept until ScrollEdge.position adds bottom and inline variants. */
   --scroll-edge-height-tab-bar: 132px;
   --scroll-edge-height-status: 96px;
   /* Opaque against the chrome, clear at the far end. Alpha only, so no color is involved. */
