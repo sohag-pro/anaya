@@ -72,4 +72,16 @@ pub static REGISTRY: &[Setting] = &[
         kind: Kind::Int { min: 0, max: 23 },
         default: "7",
     },
+    Setting {
+        key: "internet.monitoring",
+        section: "internet",
+        kind: Kind::Bool,
+        default: "true",
+    },
+    Setting {
+        key: "internet.writes",
+        section: "internet",
+        kind: Kind::Bool,
+        default: "true",
+    },
 ];
