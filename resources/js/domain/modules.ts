@@ -32,7 +32,7 @@ export const modules: Module[] = [
   { id: 'power', label: 'Power', icon: 'power', hue: 'yellow', group: 'Home', route: '/power', enabled: false },
   { id: 'internet', label: 'Internet', icon: 'internet', hue: 'blue', group: 'Home', route: '/internet', enabled: false },
   { id: 'car', label: 'Car', icon: 'car', hue: 'orange', group: 'Home', route: '/car', enabled: false },
-  { id: 'server', label: 'Server', icon: 'server', hue: 'indigo', group: 'Home', route: '/server', enabled: false },
+  { id: 'server', label: 'Server', icon: 'server', hue: 'indigo', group: 'Home', route: '/server', badge: 'need you', enabled: true },
   { id: 'services', label: 'Services', icon: 'services', hue: 'green', group: 'Home', route: '/services', badge: 'down', enabled: true },
   { id: 'backups', label: 'Backups', icon: 'backups', hue: 'green', group: 'Home', route: '/backups', enabled: false },
   { id: 'settings', label: 'Settings', icon: 'settings', hue: 'gray', route: '/settings', enabled: true },

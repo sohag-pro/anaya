@@ -14,6 +14,7 @@ impl inertia::Middleware for HandleInertiaRequests {
             Some(user) => json!({
                 "tasks": crate::tasks::badge(user.id).await?,
                 "services": crate::uptime::attention().await?,
+                "server": crate::server::badge().await?,
             }),
             None => json!({}),
         };
