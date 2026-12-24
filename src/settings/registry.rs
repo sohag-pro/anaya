@@ -3,6 +3,13 @@
 use super::{Kind, Setting};
 
 pub static REGISTRY: &[Setting] = &[
+    // General.
+    Setting {
+        key: "general.timezone",
+        section: "general",
+        kind: Kind::Timezone,
+        default: "\"UTC\"",
+    },
     // Appearance (§6.8). The values match `UiSettings` in `@anaya/ui`.
     Setting {
         key: "appearance.mode",

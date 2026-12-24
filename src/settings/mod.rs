@@ -15,8 +15,15 @@ pub use registry::REGISTRY;
 pub enum Kind {
     Bool,
     Choice(&'static [&'static str]),
-    Int { min: i64, max: i64 },
-    Text { max: usize },
+    Int {
+        min: i64,
+        max: i64,
+    },
+    Text {
+        max: usize,
+    },
+    /// An IANA timezone name, such as `Asia/Dhaka`.
+    Timezone,
 }
 
 pub struct Setting {
@@ -61,6 +68,10 @@ impl Setting {
                 }
             }
             (Kind::Text { .. }, _) => Err("Enter some text.".into()),
+            (Kind::Timezone, Value::String(name)) if laravel::time::tz::TimeZone::get(name).is_ok() => {
+                Ok(value.clone())
+            }
+            (Kind::Timezone, _) => Err("Choose a timezone from the list.".into()),
         }
     }
 }
@@ -122,6 +133,12 @@ pub async fn get_int(key: &str) -> laravel::Result<i64> {
 
 pub async fn get_str(key: &str) -> laravel::Result<String> {
     Ok(get(key).await?.as_str().unwrap_or_default().to_owned())
+}
+
+/// The owner's timezone, for dates in notifications and for presets such as "tomorrow at 9".
+pub async fn timezone() -> laravel::Result<laravel::time::tz::TimeZone> {
+    let name = get_str("general.timezone").await?;
+    Ok(laravel::time::tz::TimeZone::get(&name).unwrap_or(laravel::time::tz::TimeZone::UTC))
 }
 
 /// Saves an already validated value.
