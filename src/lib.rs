@@ -14,5 +14,6 @@ pub mod settings;
 pub mod tasks;
 pub mod testing;
 pub mod two_factor;
+pub mod uptime;
 
 pub use app::{configure, create};

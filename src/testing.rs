@@ -26,6 +26,9 @@ pub fn configure() -> ApplicationBuilder {
             ("WORKFLOW_STORE", "memory"),
             ("WEBPUSH_VAPID_PUBLIC_KEY", ""),
             ("WEBPUSH_VAPID_PRIVATE_KEY", ""),
+            ("ONEUPTIME_URL", ""),
+            ("ONEUPTIME_PROJECT_ID", ""),
+            ("ONEUPTIME_API_KEY", ""),
         ])
         .refresh_database()
 }
