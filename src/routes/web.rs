@@ -1,7 +1,7 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{auth, home, more, privacy, settings};
+use crate::http::handlers::{auth, home, more, privacy, push, settings};
 use crate::http::middleware::ensure_two_factor;
 
 pub fn routes(route: &mut Router) {
@@ -22,6 +22,11 @@ pub fn routes(route: &mut Router) {
         .group(|route| {
             route.get("/", home::show);
             route.get("/more", more::show);
+            route.get("/settings/notifications", settings::notifications::show);
+            route.post("/settings/notifications/test", push::test);
+            route.delete("/settings/notifications/browsers/{id}", push::destroy);
+            route.post("/push/subscriptions", push::subscribe);
+            route.delete("/push/subscriptions", push::unsubscribe);
             route.get("/settings/security", settings::security::show);
             route.post(
                 "/settings/security/confirm-password",

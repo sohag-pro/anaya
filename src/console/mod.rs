@@ -1,3 +1,4 @@
+mod push_vapid;
 mod reset_two_factor;
 mod user_create;
 
