@@ -121,7 +121,10 @@ function ConfirmPassword({ sudoSecondsLeft }: { sudoSecondsLeft: number | null }
               autoComplete="current-password"
               isRequired
               value={form.data.password}
-              onChange={(value) => form.setData('password', value)}
+              onChange={(value) => {
+                  form.setData('password', value);
+                  form.clearErrors('password');
+                }}
             />
           </FormRow>
           <FormRow variant="actions">
@@ -174,7 +177,10 @@ function AuthenticatorApp({ totp, sudoOpen }: { totp: Props['totp']; sudoOpen: b
                   maxLength={6}
                   isRequired
                   value={code.data.code}
-                  onChange={(value) => code.setData('code', value)}
+                  onChange={(value) => {
+                    code.setData('code', value);
+                    code.clearErrors('code');
+                  }}
                 />
               </FormRow>
               <FormRow variant="actions">
@@ -254,7 +260,10 @@ function RemoveAuthenticator({ isOpen, onOpenChange }: { isOpen: boolean; onOpen
                 autoComplete="current-password"
                 isRequired
                 value={form.data.password}
-                onChange={(value) => form.setData('password', value)}
+                onChange={(value) => {
+                  form.setData('password', value);
+                  form.clearErrors('password');
+                }}
               />
             </FormRow>
           </FormSection>
@@ -437,7 +446,10 @@ function SignedInBrowsers({ browsers }: { browsers: SignedInBrowser[] }) {
                   autoComplete="current-password"
                   isRequired
                   value={form.data.password}
-                  onChange={(value) => form.setData('password', value)}
+                  onChange={(value) => {
+                  form.setData('password', value);
+                  form.clearErrors('password');
+                }}
                 />
               </FormRow>
             </FormSection>

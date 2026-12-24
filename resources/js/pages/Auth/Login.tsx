@@ -26,6 +26,12 @@ export default function Login() {
   const [passkeyError, setPasskeyError] = useState<string | null>(null);
   const [passkeyBusy, setPasskeyBusy] = useState(false);
 
+  // The server puts a wrong-credentials message on the email field, so any edit clears it.
+  const edit = (field: 'email' | 'password', value: string) => {
+    form.setData(field, value);
+    form.clearErrors();
+  };
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
     form.post('/login', { onFinish: () => form.reset('password') });
@@ -65,7 +71,7 @@ export default function Login() {
                 isRequired
                 autoFocus
                 value={form.data.email}
-                onChange={(value) => form.setData('email', value)}
+                onChange={(value) => edit('email', value)}
               />
             </FormRow>
             <FormRow>
@@ -76,7 +82,7 @@ export default function Login() {
                 autoComplete="current-password"
                 isRequired
                 value={form.data.password}
-                onChange={(value) => form.setData('password', value)}
+                onChange={(value) => edit('password', value)}
               />
             </FormRow>
             <FormRow>

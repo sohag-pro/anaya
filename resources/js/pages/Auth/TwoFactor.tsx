@@ -71,7 +71,10 @@ export default function TwoFactor({ email, hasTotp, hasPasskey }: Props) {
                   isRequired
                   autoFocus
                   value={form.data.code}
-                  onChange={(value) => form.setData('code', value)}
+                  onChange={(value) => {
+                    form.setData('code', value);
+                    form.clearErrors('code');
+                  }}
                 />
               </FormRow>
               <FormRow>
