@@ -684,12 +684,12 @@ The target catalog for version 1 of `@anaya/ui`. A component is built when a scr
 | `TextField`, `TextArea`, `NumberField` | Text entry; bordered capsule or rounded field |
 | `SearchField` | Search capsule (R1 toolbar); `variant` glass or inline |
 | `Select`, `ComboBox` | Choose from a list |
-| `DatePicker`, `DateRangePicker` | Dates, in the user's time zone |
+| `DateTimeField`, `DateRangePicker` | Dates and times, in the user's time zone. `DateTimeField` takes `granularity` day or minute |
 | `Checkbox`, `RadioGroup`, `Switch`, `Slider` | Standard choices |
 | `SegmentedControl` | Two to five mutually exclusive views |
 | `Form`, `FormSection`, `FormRow` | Grouped inset forms in the style of System Settings |
 
-`TextField`, `Checkbox`, `Form`, `FormSection` and `FormRow` are built. A field sits on a material: a card, a sheet, or the group a `FormSection` draws, which is opaque when it stands on the backdrop.
+`TextField`, `Checkbox`, `DateTimeField`, `Form`, `FormSection` and `FormRow` are built. `DateTimeField` is React Aria's `DatePicker`: typed segments plus a button that opens a calendar on thick glass, like a menu. It takes `@internationalized/date` values, and a `ZonedDateTime` keeps its time zone. A field sits on a material: a card, a sheet, or the group a `FormSection` draws, which is opaque when it stands on the backdrop.
 
 ### 7.4 Navigation and chrome
 
