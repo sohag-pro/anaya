@@ -69,3 +69,12 @@ pub async fn forget(request: &Request) -> laravel::Result<()> {
     }
     Ok(())
 }
+
+/// Deletes trusted browsers whose 30 days have run out.
+pub async fn prune_expired() -> laravel::Result<()> {
+    TrustedDevice::query()
+        .filter(TrustedDevice::expires_at.le(laravel::now()))
+        .delete()
+        .await?;
+    Ok(())
+}
