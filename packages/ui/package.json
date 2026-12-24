@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.1",
+    "@internationalized/date": "3.12.4",
     "react-aria-components": "1.23.0"
   },
   "peerDependencies": {
