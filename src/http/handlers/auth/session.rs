@@ -6,8 +6,10 @@ use laravel::rate_limit::{self, Limit};
 use laravel::time::ToSpan;
 use laravel::validation::{ValidRequest, invalid};
 
+use crate::http::handlers::auth::two_factor;
 use crate::http::handlers::home;
 use crate::models::User;
+use crate::two_factor::{PASSED, PENDING_REMEMBER, PENDING_USER, trusted};
 
 #[laravel::input]
 #[validate(anyone)]
@@ -35,7 +37,7 @@ pub async fn create() -> Page {
     inertia::render("Auth/Login", ())
 }
 
-pub async fn store(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Result<Redirect> {
+pub async fn store(auth: Auth<User>, session: Session, login: ValidRequest<Login>) -> laravel::Result<Redirect> {
     let buckets = throttle_buckets(&login.email, &login.request().ip_network().to_string());
 
     let mut wait = 0;
@@ -58,14 +60,24 @@ pub async fn store(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
     for (key, _) in &buckets {
         rate_limit::clear(key).await?;
     }
+
+    if user.has_second_factor() && !trusted::is_trusted(&user, login.request()).await? {
+        session.regenerate()?;
+        session.put(PENDING_USER, user.id);
+        session.put(PENDING_REMEMBER, login.remember);
+        return Ok(redirect!(two_factor::create));
+    }
+
     auth.login(&user).remember(login.remember).await?;
+    session.put(PASSED, true);
 
     Ok(Redirect::intended(home::show, ()))
 }
 
-pub async fn destroy(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redirect> {
+pub async fn destroy(auth: Auth<User>, inertia: Inertia, request: Request) -> laravel::Result<Redirect> {
+    trusted::forget(&request).await?;
     auth.logout_current_device().await?;
     inertia.clear_history();
 
-    Ok(redirect!(create))
+    Ok(redirect!(create).without_cookie(trusted::COOKIE))
 }
