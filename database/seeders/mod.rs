@@ -1,6 +1,8 @@
 mod deadlines;
+mod services;
 
 pub use deadlines::deadlines;
+pub use services::services;
 
 use laravel::db::seeder;
 use laravel::model::create;
