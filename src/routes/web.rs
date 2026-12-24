@@ -26,6 +26,11 @@ pub fn routes(route: &mut Router) {
             route.post("/settings/security/totp/confirm", settings::security::confirm_totp);
             route.delete("/settings/security/totp/pending", settings::security::cancel_totp);
             route.delete("/settings/security/totp", settings::security::disable_totp);
+            route.delete(
+                "/settings/security/trusted-browsers/{id}",
+                settings::devices::forget_browser,
+            );
+            route.post("/settings/security/sign-out-others", settings::devices::sign_out_others);
             route.post("/logout", auth::session::destroy);
         });
 

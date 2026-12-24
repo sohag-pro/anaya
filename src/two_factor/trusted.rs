@@ -16,6 +16,11 @@ fn hash(token: &str) -> String {
     hex::encode(Sha256::digest(token.as_bytes()))
 }
 
+/// The stored hash of this browser's trust token, if it sent one.
+pub fn current_hash(request: &Request) -> Option<String> {
+    request.cookie(COOKIE).map(|token| hash(&token))
+}
+
 /// Trusts this browser for 30 days and returns the cookie that proves it.
 pub async fn trust(user: &User, request: &Request) -> laravel::Result<Cookie> {
     let token = laravel::str::random(TOKEN_LENGTH);

@@ -7,6 +7,7 @@ use laravel::time::Timestamp;
 use laravel::validation::{ValidRequest, invalid};
 use serde_json::json;
 
+use crate::http::handlers::settings::devices;
 use crate::models::User;
 use crate::two_factor::{MUST_ENROLL, PASSED, sudo, totp};
 
@@ -28,7 +29,7 @@ fn unix_now() -> u64 {
     u64::try_from(laravel::now().timestamp().as_second()).unwrap_or_default()
 }
 
-pub async fn show(user: Authenticated<User>, session: Session) -> Page {
+pub async fn show(user: Authenticated<User>, session: Session, request: Request) -> laravel::Result<Page> {
     let enrolling = match (&user.two_factor_secret, user.has_totp()) {
         (Some(secret), false) => {
             let url = totp::provisioning_url(secret, &user.email);
@@ -40,7 +41,10 @@ pub async fn show(user: Authenticated<User>, session: Session) -> Page {
         _ => None,
     };
 
-    inertia::render(
+    let sessions = devices::sessions(&user, &session).await?;
+    let trusted_browsers = devices::trusted_browsers(&user, &request).await?;
+
+    Ok(inertia::render(
         "Settings/Security",
         json!({
             "email": user.email,
@@ -51,8 +55,10 @@ pub async fn show(user: Authenticated<User>, session: Session) -> Page {
                 "confirmedAt": user.two_factor_confirmed_at,
                 "enrolling": enrolling,
             },
+            "sessions": sessions,
+            "trustedBrowsers": trusted_browsers,
         }),
-    )
+    ))
 }
 
 /// Opens the sudo window.
