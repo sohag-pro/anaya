@@ -54,6 +54,8 @@
   padding-inline: var(--date-time-field-segment-padding-inline);
   border-radius: var(--date-time-field-segment-radius);
   font-variant-numeric: tabular-nums;
+  /* A literal such as ", " is its own flex item, which would otherwise drop its trailing space */
+  white-space: pre;
   outline: none;
   caret-color: transparent;
 
