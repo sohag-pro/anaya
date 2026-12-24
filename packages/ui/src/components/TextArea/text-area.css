@@ -1,0 +1,63 @@
+.a-text-area {
+  /* Private slots: the base rule reads only these */
+  --_border: var(--text-area-border);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--text-area-gap);
+  min-inline-size: 0;
+
+  &[data-invalid] { --_border: var(--text-area-border-invalid); }
+  &[data-disabled] { opacity: var(--text-area-disabled-opacity); }
+}
+
+.a-text-area-label {
+  font: var(--text-area-label-font);
+  letter-spacing: var(--text-area-label-tracking);
+  color: var(--text-area-label-color);
+  overflow-wrap: anywhere;
+}
+
+.a-text-area-input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding-block: var(--text-area-padding-block);
+  padding-inline: var(--text-area-padding-inline);
+  border: var(--text-area-border-width) solid var(--_border);
+  border-radius: var(--text-area-radius);
+  background: var(--text-area-bg);
+  color: var(--text-area-color);
+  font: var(--text-area-font);
+  letter-spacing: var(--text-area-tracking);
+  /* Taller only: a wider field would break the form's column */
+  resize: block;
+
+  &::placeholder {
+    color: var(--text-area-placeholder-color);
+    opacity: 1;
+  }
+
+  &[data-focused] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &[data-disabled] { resize: none; }
+}
+
+.a-text-area-description,
+.a-text-area-error {
+  font: var(--text-area-help-font);
+  letter-spacing: var(--text-area-help-tracking);
+  overflow-wrap: anywhere;
+}
+
+.a-text-area-description {
+  color: var(--text-area-description-color);
+}
+
+.a-text-area-error {
+  color: var(--text-area-error-color);
+}

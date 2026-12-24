@@ -126,7 +126,10 @@ test('useShell throws outside a shell', async () => {
 test('useShell inside a shell returns the overlays, the density, the scroll root and announce', async () => {
   let seen: ShellContext | undefined;
   function Probe() {
-    seen = useShell();
+    const shell = useShell();
+    useEffect(() => {
+      seen = shell;
+    });
     return null;
   }
   await render(<AppShell><Probe /></AppShell>);
@@ -141,7 +144,10 @@ test('useShell inside a shell returns the overlays, the density, the scroll root
 test('announce writes to one polite, atomic region inside the shell', async () => {
   let announce: ShellContext['live'] | undefined;
   function Probe() {
-    announce = useShell().live;
+    const { live } = useShell();
+    useEffect(() => {
+      announce = live;
+    });
     return null;
   }
   await render(<AppShell><Probe /></AppShell>);

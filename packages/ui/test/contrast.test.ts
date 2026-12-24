@@ -289,7 +289,7 @@ describe('gate pins', () => {
 
   // A form field and an empty checkbox paint the inset fill. It sits on a material, never straight on the backdrop: a card, a sheet,
   // or the opaque group a FormSection draws for itself.
-  test('the text field and checkbox colors pass on the inset fill over every material a form sits on', () => {
+  test('the field and checkbox colors pass on the inset fill over every material a form sits on', () => {
     for (const appearance of ['light', 'dark'] as const) {
       for (const [mode, flags] of Object.entries(modes)) {
         applySettings({ ...base, appearance, ...flags });
@@ -298,6 +298,17 @@ describe('gate pins', () => {
         const group = read('--form-section-bg-standalone');
         const bases = [...s.regular, ...s.thick, ...s.backdrop.map((b) => ({ name: `group/${b.name}`, color: composite(group, b.color) }))];
         const fields = bases.map((b) => ({ name: `field/${b.name}`, color: composite(fill, b.color) }));
+        const areaFill = read('--text-area-bg');
+        const areas = bases.map((b) => ({ name: `text area/${b.name}`, color: composite(areaFill, b.color) }));
+        const numberFill = read('--number-field-bg');
+        const numbers = bases.map((b) => ({ name: `number field/${b.name}`, color: composite(numberFill, b.color) }));
+        const selectFill = read('--select-bg');
+        const selects = bases.map((b) => ({ name: `select/${b.name}`, color: composite(selectFill, b.color) }));
+        const steps = [
+          ...numbers,
+          ...tinted(read('--number-field-step-bg-hover'), numbers, 'hovered step'),
+          ...tinted(read('--number-field-step-bg-pressed'), numbers, 'pressed step'),
+        ];
         const failures: string[] = [];
         const prefix = `${appearance} ${mode}`;
         check(failures, prefix, '--text-field-color', read('--text-field-color'), fields, 4.5);
@@ -305,10 +316,101 @@ describe('gate pins', () => {
         check(failures, prefix, '--text-field-border', read('--text-field-border'), fields, 3);
         check(failures, prefix, '--text-field-border-invalid', read('--text-field-border-invalid'), fields, 3);
         check(failures, prefix, '--text-field-error-color', read('--text-field-error-color'), [...bases, ...s.backdrop], 4.5);
+        check(failures, prefix, '--text-area-color', read('--text-area-color'), areas, 4.5);
+        check(failures, prefix, '--text-area-placeholder-color', read('--text-area-placeholder-color'), areas, 4.5);
+        check(failures, prefix, '--text-area-border', read('--text-area-border'), areas, 3);
+        check(failures, prefix, '--text-area-border-invalid', read('--text-area-border-invalid'), areas, 3);
+        check(failures, prefix, '--text-area-error-color', read('--text-area-error-color'), [...bases, ...s.backdrop], 4.5);
+        check(failures, prefix, '--number-field-color', read('--number-field-color'), numbers, 4.5);
+        check(failures, prefix, '--number-field-border', read('--number-field-border'), numbers, 3);
+        check(failures, prefix, '--number-field-border-invalid', read('--number-field-border-invalid'), numbers, 3);
+        check(failures, prefix, '--number-field-error-color', read('--number-field-error-color'), [...bases, ...s.backdrop], 4.5);
+        check(failures, prefix, '--number-field-step-color', read('--number-field-step-color'), steps, 3);
+        check(failures, prefix, '--select-color', read('--select-color'), selects, 4.5);
+        check(failures, prefix, '--select-placeholder-color', read('--select-placeholder-color'), selects, 4.5);
+        check(failures, prefix, '--select-border', read('--select-border'), selects, 3);
+        check(failures, prefix, '--select-border-invalid', read('--select-border-invalid'), selects, 3);
+        check(failures, prefix, '--select-chevron-color', read('--select-chevron-color'), selects, 3);
+        check(failures, prefix, '--select-error-color', read('--select-error-color'), [...bases, ...s.backdrop], 4.5);
         check(failures, prefix, '--checkbox-border', read('--checkbox-border'), fields, 3);
         check(failures, prefix, '--checkbox-border-invalid', read('--checkbox-border-invalid'), fields, 3);
         check(failures, prefix, '--checkbox-color', read('--checkbox-color'), [...bases, ...s.backdrop], 4.5);
         check(failures, prefix, '--checkbox-error-color', read('--checkbox-error-color'), [...bases, ...s.backdrop], 4.5);
+        expect(failures).toEqual([]);
+      }
+    }
+  });
+
+  // A switch sits straight on the material a form row sits on: a card, a sheet, or a FormSection's own group.
+  test('switch tracks, thumbs and text pass on every material a form sits on, in every accent', () => {
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const [mode, flags] of Object.entries(modes)) {
+        const failures: string[] = [];
+        for (const accent of accents) {
+          applySettings({ ...base, appearance, accent, ...flags });
+          const s = buildSurfaces(mode === 'default' ? readSaturation() : null);
+          const group = read('--form-section-bg-standalone');
+          const bases = [...s.regular, ...s.thick, ...s.backdrop.map((b) => ({ name: `group/${b.name}`, color: composite(group, b.color) }))];
+          const on = tinted(read('--switch-track-bg-on'), bases, 'on track');
+          const prefix = `${appearance} ${mode} accent ${accent}`;
+          check(failures, prefix, '--switch-track-border', read('--switch-track-border'), bases, 3);
+          check(failures, prefix, '--switch-track-border-invalid', read('--switch-track-border-invalid'), bases, 3);
+          // The on state shows by the track against the surface, or, where an accent's fill is too light for
+          // that (Yellow on light glass), by its dark thumb against the surface.
+          const trackOn = read('--switch-track-bg-on');
+          const thumbOn = read('--switch-thumb-bg-on');
+          for (const surface of bases) {
+            const track = contrastRatio(composite(trackOn, surface.color), surface.color);
+            const thumb = contrastRatio(composite(thumbOn, surface.color), surface.color);
+            if (track < 3 && thumb < 3) failures.push(`${prefix} --switch-track-bg-on and --switch-thumb-bg-on on ${surface.name}: ${track.toFixed(3)}, ${thumb.toFixed(3)}`);
+          }
+          check(failures, prefix, '--switch-thumb-bg-on', read('--switch-thumb-bg-on'), on, 3);
+          check(failures, prefix, '--switch-color', read('--switch-color'), bases, 4.5);
+          check(failures, prefix, '--switch-description-color', read('--switch-description-color'), bases, 4.5);
+          check(failures, prefix, '--switch-error-color', read('--switch-error-color'), bases, 4.5);
+        }
+        expect(failures).toEqual([]);
+      }
+    }
+  });
+
+  // A segmented control sits on a card or a sheet, like a form field. Its track is a fill, and the selected
+  // segment is the selection fill over that track. On clear chrome glass the accent label would drop below 4.5:1
+  // in dark, so the control does not go in the toolbar.
+  test('segmented control labels pass on the track and on the selected pill, in every accent', () => {
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const [mode, flags] of Object.entries(modes)) {
+        const failures: string[] = [];
+        for (const accent of accents) {
+          applySettings({ ...base, appearance, accent, ...flags });
+          const s = buildSurfaces(mode === 'default' ? readSaturation() : null);
+          const track = tinted(read('--segmented-control-bg'), [...s.regular, ...s.thick], 'track');
+          const hovered = tinted(read('--segmented-control-segment-bg-hover'), track, 'hovered');
+          const selected = tinted(read('--segmented-control-selected-bg'), track, 'selected');
+          const prefix = `${appearance} ${mode} accent ${accent}`;
+          check(failures, prefix, '--segmented-control-segment-color', read('--segmented-control-segment-color'), [...track, ...hovered], 4.5);
+          check(failures, prefix, '--segmented-control-selected-color', read('--segmented-control-selected-color'), selected, 4.5);
+          check(failures, prefix, '--segmented-control-label-color', read('--segmented-control-label-color'), [...s.regular, ...s.thick], 4.5);
+        }
+        expect(failures).toEqual([]);
+      }
+    }
+  });
+
+  // A select's list is a menu: rows on thick glass, with the hover fill under the focused row.
+  test('select list rows pass on thick glass and under the hover fill, in every accent', () => {
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const [mode, flags] of Object.entries(modes)) {
+        const failures: string[] = [];
+        for (const accent of accents) {
+          applySettings({ ...base, appearance, accent, ...flags });
+          const s = buildSurfaces(mode === 'default' ? readSaturation() : null);
+          const rows = [...s.thick, ...tinted(read('--select-item-bg-hover'), s.thick, 'hovered')];
+          const prefix = `${appearance} ${mode} accent ${accent}`;
+          check(failures, prefix, '--select-item-color', read('--select-item-color'), rows, 4.5);
+          check(failures, prefix, '--select-item-description-color', read('--select-item-description-color'), rows, 4.5);
+          check(failures, prefix, '--select-item-check-color', read('--select-item-check-color'), rows, 3);
+        }
         expect(failures).toEqual([]);
       }
     }

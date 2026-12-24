@@ -1,0 +1,170 @@
+.a-select {
+  /* Private slots: the base rule reads only these */
+  --_border: var(--select-border);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--select-gap);
+  min-inline-size: 0;
+
+  &[data-invalid] { --_border: var(--select-border-invalid); }
+  &[data-disabled] { opacity: var(--select-disabled-opacity); }
+}
+
+.a-select-label {
+  font: var(--select-label-font);
+  letter-spacing: var(--select-label-tracking);
+  color: var(--select-label-color);
+  overflow-wrap: anywhere;
+}
+
+/* Looks like a text field, with the chevron at the end */
+.a-select-trigger {
+  --icon-context-size: var(--select-chevron-size);
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--select-trigger-gap);
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--select-min-block-size);
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--select-padding-inline);
+  border: var(--select-border-width) solid var(--_border);
+  border-radius: var(--select-radius);
+  background: var(--select-bg);
+  color: var(--select-color);
+  font: var(--select-font);
+  letter-spacing: var(--select-tracking);
+  text-align: start;
+  cursor: pointer;
+  outline: none;
+
+  .a-icon {
+    flex: none;
+    color: var(--select-chevron-color);
+  }
+
+  &[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &[data-disabled] { cursor: default; }
+}
+
+.a-select-value {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &[data-placeholder] { color: var(--select-placeholder-color); }
+}
+
+.a-select-description,
+.a-select-error {
+  font: var(--select-help-font);
+  letter-spacing: var(--select-help-tracking);
+  overflow-wrap: anywhere;
+}
+
+.a-select-description {
+  color: var(--select-description-color);
+}
+
+.a-select-error {
+  color: var(--select-error-color);
+}
+
+/* At least as wide as the trigger */
+.a-select-popover {
+  box-sizing: border-box;
+  /* React Aria sets --trigger-width on the popover from the trigger's measured width */
+  /* stylelint-disable-next-line csstools/value-no-unknown-custom-properties */
+  min-inline-size: var(--trigger-width);
+  border-radius: var(--select-popover-radius);
+  outline: none;
+  overflow: hidden;
+}
+
+.a-select-list {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: var(--select-popover-padding);
+  max-block-size: inherit;
+  overflow-block: auto;
+  outline: none;
+}
+
+.a-select-item {
+  --icon-context-size: var(--select-item-check-size);
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--select-item-gap);
+  padding-block: var(--select-item-padding-block);
+  padding-inline: var(--select-item-padding-inline);
+  border-radius: var(--select-item-radius);
+  color: var(--select-item-color);
+  font: var(--select-item-font);
+  letter-spacing: var(--select-item-tracking);
+  cursor: default;
+  outline: none;
+  forced-color-adjust: none;
+
+  &[data-hovered],
+  &[data-focused] {
+    background: var(--select-item-bg-hover);
+  }
+
+  &[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: 0;
+  }
+}
+
+/* Keeps the labels lined up whether or not the row is checked */
+.a-select-item-check {
+  display: inline-flex;
+  flex: none;
+  inline-size: var(--select-item-check-size);
+  color: var(--select-item-check-color);
+}
+
+.a-select-item-text {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.a-select-item-label {
+  overflow-wrap: anywhere;
+}
+
+.a-select-item-description {
+  font: var(--select-item-description-font);
+  letter-spacing: var(--select-item-description-tracking);
+  color: var(--select-item-description-color);
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  .a-select-item {
+    color: CanvasText;
+  }
+
+  .a-select-item:is([data-hovered], [data-focused]) {
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .a-select-item:is([data-hovered], [data-focused]) .a-select-item-check,
+  .a-select-item:is([data-hovered], [data-focused]) .a-select-item-description {
+    color: HighlightText;
+  }
+}

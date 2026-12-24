@@ -42,6 +42,11 @@
 @import "./tokens/components/checkbox.css" layer(tokens);
 @import "./tokens/components/form.css" layer(tokens);
 @import "./tokens/components/banner.css" layer(tokens);
+@import "./tokens/components/switch.css" layer(tokens);
+@import "./tokens/components/text-area.css" layer(tokens);
+@import "./tokens/components/number-field.css" layer(tokens);
+@import "./tokens/components/segmented-control.css" layer(tokens);
+@import "./tokens/components/select.css" layer(tokens);
 @import "./tokens/themes/appearance.css" layer(themes);
 @import "./tokens/themes/accent.css" layer(themes);
 @import "./tokens/themes/text-size.css" layer(themes);
@@ -86,3 +91,8 @@
 @import "./components/Checkbox/checkbox.css" layer(components);
 @import "./components/Form/form.css" layer(components);
 @import "./components/Banner/banner.css" layer(components);
+@import "./components/Switch/switch.css" layer(components);
+@import "./components/TextArea/text-area.css" layer(components);
+@import "./components/NumberField/number-field.css" layer(components);
+@import "./components/SegmentedControl/segmented-control.css" layer(components);
+@import "./components/Select/select.css" layer(components);
