@@ -102,6 +102,8 @@ export { TextField, textFieldOptions } from './components/TextField/TextField';
 export type { TextFieldProps, TextFieldType } from './components/TextField/TextField';
 export { Checkbox } from './components/Checkbox/Checkbox';
 export type { CheckboxProps } from './components/Checkbox/Checkbox';
+export { DateTimeField, dateTimeFieldOptions } from './components/DateTimeField/DateTimeField';
+export type { DateTimeFieldGranularity, DateTimeFieldProps } from './components/DateTimeField/DateTimeField';
 export { Form } from './components/Form/Form';
 export type { FormProps } from './components/Form/Form';
 export { FormSection } from './components/Form/FormSection';
