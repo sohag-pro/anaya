@@ -3,6 +3,7 @@ mod passkey;
 mod push_subscription;
 mod task;
 mod trusted_device;
+mod uptime;
 mod user;
 
 pub use deadline::{DeadlineEvent, DeadlineFeed, DeadlineReminder, Override, SyncStatus};
@@ -10,4 +11,5 @@ pub use passkey::Passkey;
 pub use push_subscription::PushSubscription;
 pub use task::{Priority, ReminderStatus, Task, TaskReminder, TaskSource, TaskStatus};
 pub use trusted_device::TrustedDevice;
+pub use uptime::{AlertKind, MonitorState, UptimeEvent, UptimeMonitor, UptimeSync};
 pub use user::{User, UserFactory};
