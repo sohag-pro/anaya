@@ -1,3 +1,4 @@
+mod internet;
 mod push_vapid;
 mod reset_two_factor;
 mod server;
@@ -32,6 +33,23 @@ fn schedule(schedule: &mut Schedule) {
         .name("server-refresh")
         .cron("*/5 * * * *")
         .without_overlapping();
+    schedule
+        .call(sweep_lan)
+        .name("internet-sweep")
+        .every_minute()
+        .without_overlapping();
+    schedule
+        .call(watch_uplinks)
+        .name("internet-watch")
+        .every_minute()
+        .without_overlapping();
+    schedule
+        .call(test_speed)
+        .name("internet-speedtest")
+        .cron("*/30 * * * *")
+        .without_overlapping();
+    schedule.call(send_device_digest).cron("5 */3 * * *");
+    schedule.call(prune_wan_checks).daily();
 }
 
 async fn send_task_reminders() -> laravel::Result<()> {
@@ -60,4 +78,34 @@ async fn refresh_server() -> laravel::Result<()> {
     // A TrueNAS failure is saved for the Server screen; only database errors fail the run.
     let _ = crate::server::refresh().await?;
     Ok(())
+}
+
+async fn sweep_lan() -> laravel::Result<()> {
+    // A router failure only skips this minute; only database errors fail the run.
+    let _ = crate::internet::poll().await?;
+    Ok(())
+}
+
+async fn watch_uplinks() -> laravel::Result<()> {
+    let _ = crate::internet::watch().await?;
+    Ok(())
+}
+
+async fn test_speed() -> laravel::Result<()> {
+    let config = crate::internet::config();
+    if config.configured() {
+        let router = crate::internet::router();
+        let _ = crate::internet::speed::maybe_run(&router, &config, crate::internet::speed::Trigger::Auto).await?;
+    }
+    Ok(())
+}
+
+async fn send_device_digest() -> laravel::Result<()> {
+    crate::internet::alerts::send_digest().await.map(|_| ())
+}
+
+async fn prune_wan_checks() -> laravel::Result<()> {
+    crate::internet::wan::prune(&crate::internet::config())
+        .await
+        .map(|_| ())
 }
