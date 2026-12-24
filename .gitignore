@@ -31,3 +31,11 @@ dist/
 __screenshots__/
 !packages/ui/test/__screenshots__/
 __screenshot-diffs__/
+
+# Laravel Rust app
+/.cargo/config.local.toml
+/.vite
+/bootstrap/ssr
+/public/hot
+/storage/framework/sessions/
+/public/dev/
