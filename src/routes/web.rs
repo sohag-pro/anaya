@@ -1,7 +1,7 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{auth, home, more, privacy, push, settings};
+use crate::http::handlers::{auth, home, more, privacy, push, settings, tasks};
 use crate::http::middleware::ensure_two_factor;
 
 pub fn routes(route: &mut Router) {
@@ -22,6 +22,12 @@ pub fn routes(route: &mut Router) {
         .group(|route| {
             route.get("/", home::show);
             route.get("/more", more::show);
+            route.get("/tasks", tasks::index);
+            route.post("/tasks", tasks::store);
+            route.put("/tasks/{id}", tasks::update);
+            route.delete("/tasks/{id}", tasks::destroy);
+            route.post("/tasks/{id}/snooze/{preset}", tasks::snooze);
+            route.post("/tasks/{id}/{action}", tasks::act);
             route.get("/settings", settings::index::show);
             route.get("/settings/appearance", settings::appearance::show);
             route.get("/settings/general", settings::general::show);
