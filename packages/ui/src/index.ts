@@ -1,6 +1,7 @@
 export { accents, applySettings, textSizes } from './settings';
 export type { Accent, Appearance, TextSize, UiSettings } from './settings';
-export { Page } from './layout/Page';
+export { Page, pageWidths } from './layout/Page';
+export type { PageProps, PageWidth } from './layout/Page';
 export { gaps } from './layout/gap';
 export type { Gap } from './layout/gap';
 export { Stack } from './layout/Stack';
