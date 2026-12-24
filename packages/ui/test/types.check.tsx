@@ -1,4 +1,4 @@
-import { Banner, Button, Card, Checkbox, Form, FormRow, FormSection, SearchField, Switch, TextArea, NumberField, Columns, Icon, Link, Row, Stack, Surface, Text, TextField, gaps, ratios } from '../src/index';
+import { Banner, Button, Card, Checkbox, Form, FormRow, FormSection, SearchField, Switch, TextArea, NumberField, SegmentedControl, Columns, Icon, Link, Row, Stack, Surface, Text, TextField, gaps, ratios } from '../src/index';
 import type { CardProps, GridProps, IconProps, Ratio, RowProps, StackProps, SurfaceProps, TextProps } from '../src/index';
 
 // @ts-expect-error unknown icon names fail the type check (§5.10)
@@ -84,3 +84,11 @@ export type Exported = [CardProps, GridProps, IconProps, RowProps, StackProps, S
 <NumberField aria-label="Guests" />;
 // @ts-expect-error number fields take no className
 <NumberField className="x" label="Guests" />;
+
+<SegmentedControl label="Range" items={[{ id: 'day', label: 'Day', icon: 'calendar' }, { id: 'week', label: 'Week' }]} onSelectionChange={(key: string) => key} />;
+// @ts-expect-error a segmented control needs a label, visible or not
+<SegmentedControl items={[{ id: 'day', label: 'Day' }]} />;
+// @ts-expect-error unknown icon names fail the type check
+<SegmentedControl label="Range" items={[{ id: 'day', label: 'Day', icon: 'rocket' }]} />;
+// @ts-expect-error segmented controls take no className
+<SegmentedControl className="x" label="Range" items={[]} />;

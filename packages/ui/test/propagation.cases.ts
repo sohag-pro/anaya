@@ -1014,6 +1014,40 @@ const numberField: PropagationCase[] = [
   { token: '--number-field-step-disabled-opacity', sentinel: '0.7', component: 'NumberField', select: '.a-number-field:not([data-disabled]) .a-number-field-step[data-disabled]', read: style('opacity'), expected: '0.7', unchanged: '.a-number-field-step:not([data-disabled])' },
 ];
 
+const segmentGroup = '.a-segmented-control-group';
+const segment = '.a-segmented-control-segment';
+const selectedSegment = `${segment}[data-selected]`;
+const plainSegment = `${segment}:not([data-selected])`;
+const hoverPlainSegment = async () => {
+  const el = document.querySelector(`[data-gallery-render] .a-segmented-control-group:not([data-disabled]) ${plainSegment}`);
+  if (!el) throw new Error('no segment to hover');
+  await userEvent.hover(el);
+  await waitForHover(el);
+};
+
+const segmentedControl: PropagationCase[] = [
+  { token: '--segmented-control-gap', sentinel: length, component: 'SegmentedControl', select: '.a-segmented-control', read: style('row-gap'), expected: length },
+  { token: '--segmented-control-label-font', sentinel: font, component: 'SegmentedControl', select: '.a-segmented-control-label', read: style('font-size'), expected: '21px' },
+  { token: '--segmented-control-label-tracking', sentinel: length, component: 'SegmentedControl', select: '.a-segmented-control-label', read: style('letter-spacing'), expected: length },
+  { token: '--segmented-control-label-color', sentinel: color, component: 'SegmentedControl', select: '.a-segmented-control-label', read: style('color'), expected: color },
+  radius('--segmented-control-radius', 'SegmentedControl', `${segmentGroup}, ${segment}`),
+  { token: '--segmented-control-padding', sentinel: length, component: 'SegmentedControl', select: segmentGroup, read: style('padding-left'), expected: length },
+  { token: '--segmented-control-bg', sentinel: color, component: 'SegmentedControl', select: segmentGroup, read: style('background-color'), expected: color },
+  { token: '--segmented-control-disabled-opacity', sentinel: '0.7', component: 'SegmentedControl', select: `${segmentGroup}[data-disabled]`, read: style('opacity'), expected: '0.7', unchanged: `${segmentGroup}:not([data-disabled])` },
+  { token: '--segmented-control-forced-outline', sentinel: forcedOutline, component: 'SegmentedControl', select: segmentGroup, read: style('outline-width'), expected: length, setup: forcedColors },
+  { token: '--segmented-control-segment-block-size', sentinel: '70px', component: 'SegmentedControl', select: segment, read: style('min-height'), expected: '70px' },
+  { token: '--segmented-control-segment-padding-inline', sentinel: length, component: 'SegmentedControl', select: segment, read: style('padding-left'), expected: length },
+  { token: '--segmented-control-segment-gap', sentinel: length, component: 'SegmentedControl', select: segment, read: style('column-gap'), expected: length },
+  { token: '--segmented-control-segment-font', sentinel: font, component: 'SegmentedControl', select: segment, read: style('font-size'), expected: '21px' },
+  { token: '--segmented-control-segment-tracking', sentinel: length, component: 'SegmentedControl', select: segment, read: style('letter-spacing'), expected: length },
+  { token: '--segmented-control-segment-color', sentinel: color, component: 'SegmentedControl', select: plainSegment, read: style('color'), expected: color, unchanged: selectedSegment },
+  { token: '--segmented-control-segment-icon-size', sentinel: length, component: 'SegmentedControl', select: `${segment} .a-icon`, read: style('width'), expected: length },
+  { token: '--segmented-control-segment-bg-hover', sentinel: color, component: 'SegmentedControl', select: `${plainSegment}[data-hovered]`, read: style('background-color'), expected: color, setup: hoverPlainSegment },
+  { token: '--segmented-control-selected-bg', sentinel: color, component: 'SegmentedControl', select: selectedSegment, read: style('background-color'), expected: color, unchanged: plainSegment },
+  { token: '--segmented-control-selected-color', sentinel: color, component: 'SegmentedControl', select: selectedSegment, read: style('color'), expected: color, unchanged: plainSegment },
+  { token: '--segmented-control-selected-shadow', sentinel: shadow, component: 'SegmentedControl', select: selectedSegment, read: style('box-shadow'), expected: shadowComputed, unchanged: plainSegment },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -1026,4 +1060,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...system];

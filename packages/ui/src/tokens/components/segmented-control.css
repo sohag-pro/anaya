@@ -1,0 +1,33 @@
+:root {
+  --segmented-control-gap: var(--text-field-gap);
+  --segmented-control-label-font: var(--type-headline);
+  --segmented-control-label-tracking: var(--type-headline-tracking);
+  --segmented-control-label-color: var(--text-primary);
+
+  /* The track: a capsule of fill that holds the segments */
+  --segmented-control-radius: var(--radius-control);
+  --segmented-control-padding: var(--ref-space-2);
+  --segmented-control-bg: var(--fill-quaternary);
+  --segmented-control-disabled-opacity: 0.4;
+  /* Forced colors drop the fill, so the track draws a line instead */
+  --segmented-control-forced-outline: var(--forced-outline);
+
+  /* A segment */
+  --segmented-control-segment-block-size: var(--control-height-md);
+  --segmented-control-segment-padding-inline: var(--ref-space-12);
+  --segmented-control-segment-gap: var(--gap-xs);
+  --segmented-control-segment-font: var(--type-callout);
+  --segmented-control-segment-tracking: var(--type-callout-tracking);
+  --segmented-control-segment-color: var(--text-primary);
+  --segmented-control-segment-icon-size: var(--icon-sm);
+  --segmented-control-segment-bg-hover: var(--fill-quaternary);
+  /* The selected segment is a raised pill, with the accent label of a selected row (§5.5) */
+  --segmented-control-selected-bg: var(--selection-fill);
+  --segmented-control-selected-color: var(--accent-ink);
+  --segmented-control-selected-shadow: var(--shadow-control);
+
+  /* Each segment is a full touch target on a phone */
+  @media (--compact-metrics) {
+    --segmented-control-segment-block-size: var(--hit-min);
+  }
+}

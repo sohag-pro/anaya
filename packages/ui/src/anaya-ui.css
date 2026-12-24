@@ -45,6 +45,7 @@
 @import "./tokens/components/switch.css" layer(tokens);
 @import "./tokens/components/text-area.css" layer(tokens);
 @import "./tokens/components/number-field.css" layer(tokens);
+@import "./tokens/components/segmented-control.css" layer(tokens);
 @import "./tokens/themes/appearance.css" layer(themes);
 @import "./tokens/themes/accent.css" layer(themes);
 @import "./tokens/themes/text-size.css" layer(themes);
@@ -92,3 +93,4 @@
 @import "./components/Switch/switch.css" layer(components);
 @import "./components/TextArea/text-area.css" layer(components);
 @import "./components/NumberField/number-field.css" layer(components);
+@import "./components/SegmentedControl/segmented-control.css" layer(components);

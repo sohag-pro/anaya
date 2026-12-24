@@ -366,6 +366,29 @@ describe('gate pins', () => {
     }
   });
 
+  // A segmented control sits on a card or a sheet, like a form field. Its track is a fill, and the selected
+  // segment is the selection fill over that track. On clear chrome glass the accent label would drop below 4.5:1
+  // in dark, so the control does not go in the toolbar.
+  test('segmented control labels pass on the track and on the selected pill, in every accent', () => {
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const [mode, flags] of Object.entries(modes)) {
+        const failures: string[] = [];
+        for (const accent of accents) {
+          applySettings({ ...base, appearance, accent, ...flags });
+          const s = buildSurfaces(mode === 'default' ? readSaturation() : null);
+          const track = tinted(read('--segmented-control-bg'), [...s.regular, ...s.thick], 'track');
+          const hovered = tinted(read('--segmented-control-segment-bg-hover'), track, 'hovered');
+          const selected = tinted(read('--segmented-control-selected-bg'), track, 'selected');
+          const prefix = `${appearance} ${mode} accent ${accent}`;
+          check(failures, prefix, '--segmented-control-segment-color', read('--segmented-control-segment-color'), [...track, ...hovered], 4.5);
+          check(failures, prefix, '--segmented-control-selected-color', read('--segmented-control-selected-color'), selected, 4.5);
+          check(failures, prefix, '--segmented-control-label-color', read('--segmented-control-label-color'), [...s.regular, ...s.thick], 4.5);
+        }
+        expect(failures).toEqual([]);
+      }
+    }
+  });
+
   // A banner is a tone tint on the solid surface, so only the backdrop behind that surface varies.
   test('banner text, glyphs and actions pass on every tone tint', () => {
     for (const appearance of ['light', 'dark'] as const) {

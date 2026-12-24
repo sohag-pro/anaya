@@ -1,0 +1,85 @@
+.a-segmented-control {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--segmented-control-gap);
+  min-inline-size: 0;
+}
+
+.a-segmented-control-label {
+  font: var(--segmented-control-label-font);
+  letter-spacing: var(--segmented-control-label-tracking);
+  color: var(--segmented-control-label-color);
+  overflow-wrap: anywhere;
+}
+
+/* Equal columns, each as wide as the widest label */
+.a-segmented-control-group {
+  display: inline-grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  max-inline-size: 100%;
+  padding: var(--segmented-control-padding);
+  border-radius: var(--segmented-control-radius);
+  background-color: var(--segmented-control-bg);
+
+  &[data-disabled] { opacity: var(--segmented-control-disabled-opacity); }
+}
+
+.a-segmented-control-segment {
+  /* Private slots: the base rule reads only these */
+  --_bg: transparent;
+  --_color: var(--segmented-control-segment-color);
+  --_shadow: none;
+  --icon-context-size: var(--segmented-control-segment-icon-size);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--segmented-control-segment-gap);
+  min-inline-size: 0;
+  min-block-size: var(--segmented-control-segment-block-size);
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--segmented-control-segment-padding-inline);
+  border: none;
+  border-radius: var(--segmented-control-radius);
+  background-color: var(--_bg);
+  box-shadow: var(--_shadow);
+  color: var(--_color);
+  font: var(--segmented-control-segment-font);
+  letter-spacing: var(--segmented-control-segment-tracking);
+  cursor: pointer;
+  outline: none;
+
+  &[data-hovered] { --_bg: var(--segmented-control-segment-bg-hover); }
+
+  &[data-selected] {
+    --_bg: var(--segmented-control-selected-bg);
+    --_color: var(--segmented-control-selected-color);
+    --_shadow: var(--segmented-control-selected-shadow);
+  }
+
+  &[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: 0;
+  }
+
+  &[data-disabled] { cursor: default; }
+}
+
+.a-segmented-control-segment-label {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  .a-segmented-control-group {
+    outline: var(--segmented-control-forced-outline);
+  }
+
+  .a-segmented-control-segment[data-selected] {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
