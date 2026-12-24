@@ -1,0 +1,103 @@
+.a-number-field {
+  /* Private slots: the base rule reads only these */
+  --_border: var(--number-field-border);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--number-field-gap);
+  min-inline-size: 0;
+
+  &[data-invalid] { --_border: var(--number-field-border-invalid); }
+  &[data-disabled] { opacity: var(--number-field-disabled-opacity); }
+}
+
+.a-number-field-label {
+  font: var(--number-field-label-font);
+  letter-spacing: var(--number-field-label-tracking);
+  color: var(--number-field-label-color);
+  overflow-wrap: anywhere;
+}
+
+/* The bordered box: the input, then the two buttons */
+.a-number-field-group {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  min-inline-size: 0;
+  min-block-size: var(--number-field-min-block-size);
+  border: var(--number-field-border-width) solid var(--_border);
+  border-radius: var(--number-field-radius);
+  background: var(--number-field-bg);
+  overflow: hidden;
+
+  &[data-focus-within] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.a-number-field-input {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--number-field-padding-inline);
+  border: none;
+  background: none;
+  color: var(--number-field-color);
+  font: var(--number-field-font);
+  letter-spacing: var(--number-field-tracking);
+  font-variant-numeric: tabular-nums;
+  /* The box draws the focus ring */
+  outline: none;
+}
+
+.a-number-field-step {
+  --icon-context-size: var(--number-field-step-icon-size);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: var(--number-field-step-inline-size);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-inline-start: var(--number-field-border-width) solid var(--number-field-step-divider);
+  background: none;
+  color: var(--number-field-step-color);
+  cursor: pointer;
+
+  &[data-hovered] { background-color: var(--number-field-step-bg-hover); }
+  &[data-pressed] { background-color: var(--number-field-step-bg-pressed); }
+
+  &[data-disabled] {
+    opacity: var(--number-field-step-disabled-opacity);
+    cursor: default;
+  }
+}
+
+.a-number-field-description,
+.a-number-field-error {
+  font: var(--number-field-help-font);
+  letter-spacing: var(--number-field-help-tracking);
+  overflow-wrap: anywhere;
+}
+
+.a-number-field-description {
+  color: var(--number-field-description-color);
+}
+
+.a-number-field-error {
+  color: var(--number-field-error-color);
+}
+
+@media (forced-colors: active) {
+  .a-number-field-step {
+    color: ButtonText;
+  }
+
+  .a-number-field-step[data-disabled] {
+    color: GrayText;
+  }
+}

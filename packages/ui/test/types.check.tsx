@@ -1,4 +1,4 @@
-import { Banner, Button, Card, Checkbox, Form, FormRow, FormSection, SearchField, Switch, TextArea, Columns, Icon, Link, Row, Stack, Surface, Text, TextField, gaps, ratios } from '../src/index';
+import { Banner, Button, Card, Checkbox, Form, FormRow, FormSection, SearchField, Switch, TextArea, NumberField, Columns, Icon, Link, Row, Stack, Surface, Text, TextField, gaps, ratios } from '../src/index';
 import type { CardProps, GridProps, IconProps, Ratio, RowProps, StackProps, SurfaceProps, TextProps } from '../src/index';
 
 // @ts-expect-error unknown icon names fail the type check (§5.10)
@@ -78,3 +78,9 @@ export type Exported = [CardProps, GridProps, IconProps, RowProps, StackProps, S
 <TextArea aria-label="Notes" />;
 // @ts-expect-error text areas take no className
 <TextArea className="x" label="Notes" />;
+
+<NumberField label="Remind me before" minValue={0} maxValue={120} step={5} formatOptions={{ style: 'unit', unit: 'minute' }} />;
+// @ts-expect-error a number field needs a visible label
+<NumberField aria-label="Guests" />;
+// @ts-expect-error number fields take no className
+<NumberField className="x" label="Guests" />;

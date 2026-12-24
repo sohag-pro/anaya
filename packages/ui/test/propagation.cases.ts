@@ -966,6 +966,54 @@ const textArea: PropagationCase[] = [
   { token: '--text-area-disabled-opacity', sentinel: '0.7', component: 'TextArea', select: '.a-text-area[data-disabled]', read: style('opacity'), expected: '0.7', unchanged: '.a-text-area:not([data-disabled])' },
 ];
 
+const numberGroup = '.a-number-field-group';
+const numberInput = '.a-number-field-input';
+const numberHelp = '.a-number-field-description, .a-number-field-error';
+const numberStep = '.a-number-field-step';
+const invalidNumber = '.a-number-field[data-invalid] .a-number-field-group';
+const validNumber = '.a-number-field:not([data-invalid]) .a-number-field-group';
+const hoverFirstStep = async () => {
+  const step = document.querySelector('[data-gallery-render] .a-number-field:not([data-disabled]) .a-number-field-step:not([data-disabled])');
+  if (!step) throw new Error('no step button to hover');
+  await userEvent.hover(step);
+  await waitForHover(step);
+};
+/** Marks the first enabled step button pressed, as a held pointer would. */
+const pressFirstStep = async () => {
+  const step = document.querySelector('[data-gallery-render] .a-number-field:not([data-disabled]) .a-number-field-step:not([data-disabled])');
+  if (!step) throw new Error('no step button to press');
+  step.setAttribute('data-pressed', 'true');
+};
+
+const numberField: PropagationCase[] = [
+  { token: '--number-field-gap', sentinel: length, component: 'NumberField', select: '.a-number-field', read: style('row-gap'), expected: length },
+  { token: '--number-field-label-font', sentinel: font, component: 'NumberField', select: '.a-number-field-label', read: style('font-size'), expected: '21px' },
+  { token: '--number-field-label-tracking', sentinel: length, component: 'NumberField', select: '.a-number-field-label', read: style('letter-spacing'), expected: length },
+  { token: '--number-field-label-color', sentinel: color, component: 'NumberField', select: '.a-number-field-label', read: style('color'), expected: color },
+  { token: '--number-field-min-block-size', sentinel: '70px', component: 'NumberField', select: numberGroup, read: style('min-height'), expected: '70px' },
+  { token: '--number-field-padding-inline', sentinel: length, component: 'NumberField', select: numberInput, read: style('padding-left'), expected: length },
+  radius('--number-field-radius', 'NumberField', numberGroup),
+  { token: '--number-field-border-width', sentinel: length, component: 'NumberField', select: `${numberGroup}, ${numberStep}`, read: (el) => getComputedStyle(el).getPropertyValue(el.matches(numberStep) ? 'border-inline-start-width' : 'border-left-width'), expected: length },
+  { token: '--number-field-border', sentinel: color, component: 'NumberField', select: validNumber, read: style('border-left-color'), expected: color, unchanged: invalidNumber },
+  { token: '--number-field-border-invalid', sentinel: color, component: 'NumberField', select: invalidNumber, read: style('border-left-color'), expected: color, unchanged: validNumber },
+  { token: '--number-field-bg', sentinel: color, component: 'NumberField', select: numberGroup, read: style('background-color'), expected: color },
+  { token: '--number-field-color', sentinel: color, component: 'NumberField', select: numberInput, read: style('color'), expected: color },
+  { token: '--number-field-font', sentinel: font, component: 'NumberField', select: numberInput, read: style('font-size'), expected: '21px' },
+  { token: '--number-field-tracking', sentinel: length, component: 'NumberField', select: numberInput, read: style('letter-spacing'), expected: length },
+  { token: '--number-field-help-font', sentinel: font, component: 'NumberField', select: numberHelp, read: style('font-size'), expected: '21px' },
+  { token: '--number-field-help-tracking', sentinel: length, component: 'NumberField', select: numberHelp, read: style('letter-spacing'), expected: length },
+  { token: '--number-field-description-color', sentinel: color, component: 'NumberField', select: '.a-number-field-description', read: style('color'), expected: color },
+  { token: '--number-field-error-color', sentinel: color, component: 'NumberField', select: '.a-number-field-error', read: style('color'), expected: color },
+  { token: '--number-field-disabled-opacity', sentinel: '0.7', component: 'NumberField', select: '.a-number-field[data-disabled]', read: style('opacity'), expected: '0.7', unchanged: '.a-number-field:not([data-disabled])' },
+  { token: '--number-field-step-inline-size', sentinel: '70px', component: 'NumberField', select: numberStep, read: style('width'), expected: '70px' },
+  { token: '--number-field-step-icon-size', sentinel: length, component: 'NumberField', select: `${numberStep} .a-icon`, read: style('width'), expected: length },
+  { token: '--number-field-step-color', sentinel: color, component: 'NumberField', select: numberStep, read: style('color'), expected: color },
+  { token: '--number-field-step-bg-hover', sentinel: color, component: 'NumberField', select: `${numberStep}[data-hovered]`, read: style('background-color'), expected: color, setup: hoverFirstStep },
+  { token: '--number-field-step-bg-pressed', sentinel: color, component: 'NumberField', select: `${numberStep}[data-pressed]`, read: style('background-color'), expected: color, setup: pressFirstStep },
+  { token: '--number-field-step-divider', sentinel: color, component: 'NumberField', select: numberStep, read: style('border-inline-start-color'), expected: color },
+  { token: '--number-field-step-disabled-opacity', sentinel: '0.7', component: 'NumberField', select: '.a-number-field:not([data-disabled]) .a-number-field-step[data-disabled]', read: style('opacity'), expected: '0.7', unchanged: '.a-number-field-step:not([data-disabled])' },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -978,4 +1026,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...system];

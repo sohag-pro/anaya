@@ -289,7 +289,7 @@ describe('gate pins', () => {
 
   // A form field and an empty checkbox paint the inset fill. It sits on a material, never straight on the backdrop: a card, a sheet,
   // or the opaque group a FormSection draws for itself.
-  test('the text field, text area and checkbox colors pass on the inset fill over every material a form sits on', () => {
+  test('the text field, text area, number field and checkbox colors pass on the inset fill over every material a form sits on', () => {
     for (const appearance of ['light', 'dark'] as const) {
       for (const [mode, flags] of Object.entries(modes)) {
         applySettings({ ...base, appearance, ...flags });
@@ -300,6 +300,13 @@ describe('gate pins', () => {
         const fields = bases.map((b) => ({ name: `field/${b.name}`, color: composite(fill, b.color) }));
         const areaFill = read('--text-area-bg');
         const areas = bases.map((b) => ({ name: `text area/${b.name}`, color: composite(areaFill, b.color) }));
+        const numberFill = read('--number-field-bg');
+        const numbers = bases.map((b) => ({ name: `number field/${b.name}`, color: composite(numberFill, b.color) }));
+        const steps = [
+          ...numbers,
+          ...tinted(read('--number-field-step-bg-hover'), numbers, 'hovered step'),
+          ...tinted(read('--number-field-step-bg-pressed'), numbers, 'pressed step'),
+        ];
         const failures: string[] = [];
         const prefix = `${appearance} ${mode}`;
         check(failures, prefix, '--text-field-color', read('--text-field-color'), fields, 4.5);
@@ -312,6 +319,11 @@ describe('gate pins', () => {
         check(failures, prefix, '--text-area-border', read('--text-area-border'), areas, 3);
         check(failures, prefix, '--text-area-border-invalid', read('--text-area-border-invalid'), areas, 3);
         check(failures, prefix, '--text-area-error-color', read('--text-area-error-color'), [...bases, ...s.backdrop], 4.5);
+        check(failures, prefix, '--number-field-color', read('--number-field-color'), numbers, 4.5);
+        check(failures, prefix, '--number-field-border', read('--number-field-border'), numbers, 3);
+        check(failures, prefix, '--number-field-border-invalid', read('--number-field-border-invalid'), numbers, 3);
+        check(failures, prefix, '--number-field-error-color', read('--number-field-error-color'), [...bases, ...s.backdrop], 4.5);
+        check(failures, prefix, '--number-field-step-color', read('--number-field-step-color'), steps, 3);
         check(failures, prefix, '--checkbox-border', read('--checkbox-border'), fields, 3);
         check(failures, prefix, '--checkbox-border-invalid', read('--checkbox-border-invalid'), fields, 3);
         check(failures, prefix, '--checkbox-color', read('--checkbox-color'), [...bases, ...s.backdrop], 4.5);
