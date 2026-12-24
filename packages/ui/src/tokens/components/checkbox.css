@@ -1,0 +1,21 @@
+:root {
+  --checkbox-size: var(--ref-space-18);
+  --checkbox-radius: var(--ref-radius-6);
+  --checkbox-border-width: 1.5px;
+  --checkbox-border: var(--field-border);
+  --checkbox-border-invalid: var(--tone-critical-ink);
+  --checkbox-bg: var(--material-inset);
+  --checkbox-bg-checked: var(--accent-solid);
+  --checkbox-color-checked: var(--accent-on);
+  --checkbox-glyph-size: var(--icon-sm);
+  --checkbox-gap: var(--gap-sm);
+  /* The whole label row is the target */
+  --checkbox-min-block-size: var(--hit-min);
+  --checkbox-font: var(--type-body);
+  --checkbox-tracking: var(--type-body-tracking);
+  --checkbox-color: var(--text-primary);
+  --checkbox-error-font: var(--type-footnote);
+  --checkbox-error-tracking: var(--type-footnote-tracking);
+  --checkbox-error-color: var(--tone-critical-ink);
+  --checkbox-disabled-opacity: 0.4;
+}

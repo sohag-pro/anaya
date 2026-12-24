@@ -809,6 +809,33 @@ const textField: PropagationCase[] = [
   { token: '--text-field-disabled-opacity', sentinel: '0.7', component: 'TextField', select: '.a-text-field[data-disabled]', read: style('opacity'), expected: '0.7', unchanged: '.a-text-field:not([data-disabled])' },
 ];
 
+const checkboxBox = '.a-checkbox-box';
+const filledBox = '.a-checkbox:is([data-selected], [data-indeterminate]) .a-checkbox-box';
+const emptyBox = '.a-checkbox:not([data-selected], [data-indeterminate]) .a-checkbox-box';
+const invalidBox = '.a-checkbox[data-invalid] .a-checkbox-box';
+const plainBox = '.a-checkbox:not([data-selected], [data-indeterminate], [data-invalid]) .a-checkbox-box';
+
+const checkbox: PropagationCase[] = [
+  { token: '--checkbox-size', sentinel: length, component: 'Checkbox', select: checkboxBox, read: style('width'), expected: length },
+  radius('--checkbox-radius', 'Checkbox', checkboxBox),
+  { token: '--checkbox-border-width', sentinel: length, component: 'Checkbox', select: checkboxBox, read: style('border-left-width'), expected: length },
+  { token: '--checkbox-border', sentinel: color, component: 'Checkbox', select: plainBox, read: style('border-left-color'), expected: color, unchanged: filledBox },
+  { token: '--checkbox-border-invalid', sentinel: color, component: 'Checkbox', select: invalidBox, read: style('border-left-color'), expected: color, unchanged: plainBox },
+  { token: '--checkbox-bg', sentinel: color, component: 'Checkbox', select: emptyBox, read: style('background-color'), expected: color, unchanged: filledBox },
+  { token: '--checkbox-bg-checked', sentinel: color, component: 'Checkbox', select: filledBox, read: style('background-color'), expected: color, unchanged: emptyBox },
+  { token: '--checkbox-color-checked', sentinel: color, component: 'Checkbox', select: filledBox, read: style('color'), expected: color },
+  { token: '--checkbox-glyph-size', sentinel: length, component: 'Checkbox', select: `${checkboxBox} .a-icon`, read: style('width'), expected: length },
+  { token: '--checkbox-gap', sentinel: length, component: 'Checkbox', select: '.a-checkbox-button', read: style('column-gap'), expected: length },
+  { token: '--checkbox-min-block-size', sentinel: '70px', component: 'Checkbox', select: '.a-checkbox-button', read: style('min-height'), expected: '70px' },
+  { token: '--checkbox-font', sentinel: font, component: 'Checkbox', select: '.a-checkbox-label', read: style('font-size'), expected: '21px' },
+  { token: '--checkbox-tracking', sentinel: length, component: 'Checkbox', select: '.a-checkbox-label', read: style('letter-spacing'), expected: length },
+  { token: '--checkbox-color', sentinel: color, component: 'Checkbox', select: '.a-checkbox-label', read: style('color'), expected: color },
+  { token: '--checkbox-error-font', sentinel: font, component: 'Checkbox', select: '.a-checkbox-error', read: style('font-size'), expected: '21px' },
+  { token: '--checkbox-error-tracking', sentinel: length, component: 'Checkbox', select: '.a-checkbox-error', read: style('letter-spacing'), expected: length },
+  { token: '--checkbox-error-color', sentinel: color, component: 'Checkbox', select: '.a-checkbox-error', read: style('color'), expected: color },
+  { token: '--checkbox-disabled-opacity', sentinel: '0.7', component: 'Checkbox', select: '.a-checkbox[data-disabled]', read: style('opacity'), expected: '0.7', unchanged: '.a-checkbox:not([data-disabled])' },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -821,4 +848,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...system];

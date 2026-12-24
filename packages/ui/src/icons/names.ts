@@ -22,6 +22,7 @@ export const iconNames = [
   'inbox',
   'internet',
   'mail',
+  'minus',
   'missions',
   'money',
   'notes',

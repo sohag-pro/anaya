@@ -95,3 +95,5 @@ export { RouterProvider } from './router';
 export type { RouterConfig } from './router';
 export { TextField, textFieldOptions } from './components/TextField/TextField';
 export type { TextFieldProps, TextFieldType } from './components/TextField/TextField';
+export { Checkbox } from './components/Checkbox/Checkbox';
+export type { CheckboxProps } from './components/Checkbox/Checkbox';
