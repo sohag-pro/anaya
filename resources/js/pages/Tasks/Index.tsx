@@ -1,9 +1,11 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { parseAbsolute, type ZonedDateTime } from '@internationalized/date';
 import {
   Banner,
   Button,
   CheckCircle,
+  DateTimeField,
   Dot,
   Form,
   FormRow,
@@ -284,8 +286,10 @@ interface FormData {
   title: string;
   notes: string;
   priority: Priority;
-  due: DuePreset | 'keep';
+  due: DuePreset | 'custom';
 }
+
+const customDue = { id: 'custom', label: 'Pick a date and time' };
 
 function TaskSheet({
   task,
@@ -302,18 +306,25 @@ function TaskSheet({
     title: task?.title ?? '',
     notes: task?.notes ?? '',
     priority: task?.priority ?? 'p2',
-    due: task?.dueAt ? 'keep' : 'none',
+    due: task?.dueAt ? 'custom' : 'none',
   });
-
-  const dueItems = task?.dueAt ? [{ id: 'keep', label: formatDue(task.dueAt, timezone) }, ...duePresets] : duePresets;
+  // The picked moment, kept in the owner's timezone while it is edited.
+  const [picked, setPicked] = useState<ZonedDateTime | null>(() =>
+    task?.dueAt ? parseAbsolute(task.dueAt, timezone).set({ second: 0, millisecond: 0 }) : null,
+  );
+  const [pickError, setPickError] = useState<string | undefined>();
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    if (form.data.due === 'custom' && !picked) {
+      setPickError('Pick a date and time, or choose No due date.');
+      return;
+    }
     form.transform((data) => ({
       title: data.title,
       notes: data.notes,
       priority: data.priority,
-      due_at: data.due === 'keep' ? task?.dueAt : presetDue(data.due, timezone),
+      due_at: data.due === 'custom' ? picked?.toDate().toISOString() : presetDue(data.due, timezone),
     }));
     const options = { ...keep, onSuccess: onClose };
     if (task) form.put(`/tasks/${task.id}`, options);
@@ -343,11 +354,33 @@ function TaskSheet({
               <Select
                 label="Due"
                 name="due"
-                items={dueItems}
+                items={[...duePresets, customDue]}
                 selectedKey={form.data.due}
-                onSelectionChange={(key) => key && form.setData('due', key as FormData['due'])}
+                errorMessage={(form.errors as Partial<Record<string, string>>).due_at}
+                onSelectionChange={(key) => {
+                  if (!key) return;
+                  form.setData('due', key as FormData['due']);
+                  // Start the picker from tomorrow at 9:00 when nothing is picked yet.
+                  if (key === 'custom' && !picked) {
+                    setPicked(parseAbsolute(presetDue('tomorrow', timezone)!, timezone));
+                  }
+                }}
               />
             </FormRow>
+            {form.data.due === 'custom' ? (
+              <FormRow>
+                <DateTimeField
+                  label="Due date and time"
+                  value={picked}
+                  errorMessage={pickError}
+                  hideTimeZone
+                  onChange={(value) => {
+                    setPicked(value);
+                    setPickError(undefined);
+                  }}
+                />
+              </FormRow>
+            ) : null}
             <FormRow>
               <Select
                 label="Priority"
