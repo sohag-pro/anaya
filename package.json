@@ -13,7 +13,7 @@
     "dev:vite": "vite",
     "build": "vite build",
     "gallery": "npm run dev -w @anaya/ui",
-    "test": "npm run test:tools && npm test -w @anaya/ui",
+    "test": "npm run test:tools && npm run test:app && npm test -w @anaya/ui",
     "test:visual": "bash tools/visual.sh",
     "typecheck": "npm run typecheck -w @anaya/ui && tsc -p tsconfig.json",
     "lint:css": "stylelint \"packages/**/*.css\"",
@@ -21,11 +21,13 @@
     "lint": "npm run lint:css && npm run lint:ts",
     "test:tools": "node --test \"tools/**/*.test.mjs\"",
     "css:drift": "node packages/ui/scripts/check-css-drift.mjs",
-    "icons:check": "npm run icons:check -w @anaya/ui"
+    "icons:check": "npm run icons:check -w @anaya/ui",
+    "test:app": "node --test \"resources/js/**/*.test.ts\""
   },
   "dependencies": {
     "@anaya/ui": "0.1.0",
     "@inertiajs/react": "3.12.0",
+    "@internationalized/date": "3.12.4",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

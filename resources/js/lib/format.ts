@@ -45,3 +45,40 @@ export function formatMinutes(seconds: number): string {
   const minutes = Math.max(1, Math.ceil(seconds / 60));
   return minutes === 1 ? '1 minute' : `${minutes} minutes`;
 }
+
+const dayKeyFormats = new Map<string, Intl.DateTimeFormat>();
+
+/** The calendar day of an instant in a timezone, as "2026-12-25", for comparing days. */
+export function dayKey(date: Date, timeZone: string): string {
+  let format = dayKeyFormats.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
+    dayKeyFormats.set(timeZone, format);
+  }
+  return format.format(date);
+}
+
+/** Whole days from `from` to `to`, counted on the calendar in the timezone. */
+export function daysBetween(from: Date, to: Date, timeZone: string): number {
+  const utc = (key: string) => Date.parse(`${key}T00:00:00Z`);
+  return Math.round((utc(dayKey(to, timeZone)) - utc(dayKey(from, timeZone))) / 86_400_000);
+}
+
+/** "Today, 14:00", "Tomorrow, 09:00", "Yesterday, 18:30" or "Mon 28 Dec, 14:00" in the timezone. */
+export function formatDue(iso: string, timeZone: string, now: Date = new Date()): string {
+  const date = new Date(iso);
+  const time = new Intl.DateTimeFormat(undefined, { timeZone, hour: 'numeric', minute: '2-digit' }).format(date);
+  const days = daysBetween(now, date, timeZone);
+  if (days === 0) return `Today, ${time}`;
+  if (days === 1) return `Tomorrow, ${time}`;
+  if (days === -1) return `Yesterday, ${time}`;
+  const sameYear = dayKey(date, timeZone).slice(0, 4) === dayKey(now, timeZone).slice(0, 4);
+  const day = new Intl.DateTimeFormat(undefined, {
+    timeZone,
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    ...(sameYear ? {} : { year: 'numeric' }),
+  }).format(date);
+  return `${day}, ${time}`;
+}
