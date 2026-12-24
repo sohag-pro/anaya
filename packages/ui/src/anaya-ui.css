@@ -43,6 +43,7 @@
 @import "./tokens/components/form.css" layer(tokens);
 @import "./tokens/components/banner.css" layer(tokens);
 @import "./tokens/components/switch.css" layer(tokens);
+@import "./tokens/components/text-area.css" layer(tokens);
 @import "./tokens/themes/appearance.css" layer(themes);
 @import "./tokens/themes/accent.css" layer(themes);
 @import "./tokens/themes/text-size.css" layer(themes);
@@ -88,3 +89,4 @@
 @import "./components/Form/form.css" layer(components);
 @import "./components/Banner/banner.css" layer(components);
 @import "./components/Switch/switch.css" layer(components);
+@import "./components/TextArea/text-area.css" layer(components);

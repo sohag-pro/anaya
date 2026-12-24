@@ -938,6 +938,34 @@ const switchCases: PropagationCase[] = [
   { token: '--switch-thumb-easing', sentinel: 'linear', component: 'Switch', select: '.a-switch-thumb', read: style('transition-timing-function'), expected: 'linear' },
 ];
 
+const areaInput = '.a-text-area-input';
+const areaHelp = '.a-text-area-description, .a-text-area-error';
+const invalidArea = '.a-text-area[data-invalid] .a-text-area-input';
+const validArea = '.a-text-area:not([data-invalid]) .a-text-area-input';
+
+const textArea: PropagationCase[] = [
+  { token: '--text-area-gap', sentinel: length, component: 'TextArea', select: '.a-text-area', read: style('row-gap'), expected: length },
+  { token: '--text-area-label-font', sentinel: font, component: 'TextArea', select: '.a-text-area-label', read: style('font-size'), expected: '21px' },
+  { token: '--text-area-label-tracking', sentinel: length, component: 'TextArea', select: '.a-text-area-label', read: style('letter-spacing'), expected: length },
+  { token: '--text-area-label-color', sentinel: color, component: 'TextArea', select: '.a-text-area-label', read: style('color'), expected: color },
+  { token: '--text-area-padding-inline', sentinel: length, component: 'TextArea', select: areaInput, read: style('padding-left'), expected: length },
+  { token: '--text-area-padding-block', sentinel: length, component: 'TextArea', select: areaInput, read: style('padding-top'), expected: length },
+  radius('--text-area-radius', 'TextArea', areaInput),
+  { token: '--text-area-border-width', sentinel: length, component: 'TextArea', select: areaInput, read: style('border-left-width'), expected: length },
+  { token: '--text-area-border', sentinel: color, component: 'TextArea', select: validArea, read: style('border-left-color'), expected: color, unchanged: invalidArea },
+  { token: '--text-area-border-invalid', sentinel: color, component: 'TextArea', select: invalidArea, read: style('border-left-color'), expected: color, unchanged: validArea },
+  { token: '--text-area-bg', sentinel: color, component: 'TextArea', select: areaInput, read: style('background-color'), expected: color },
+  { token: '--text-area-color', sentinel: color, component: 'TextArea', select: areaInput, read: style('color'), expected: color },
+  { token: '--text-area-font', sentinel: font, component: 'TextArea', select: areaInput, read: style('font-size'), expected: '21px' },
+  { token: '--text-area-tracking', sentinel: length, component: 'TextArea', select: areaInput, read: style('letter-spacing'), expected: length },
+  { token: '--text-area-placeholder-color', sentinel: color, component: 'TextArea', select: `${areaInput}[placeholder]`, read: (el) => getComputedStyle(el, '::placeholder').getPropertyValue('color'), expected: color },
+  { token: '--text-area-help-font', sentinel: font, component: 'TextArea', select: areaHelp, read: style('font-size'), expected: '21px' },
+  { token: '--text-area-help-tracking', sentinel: length, component: 'TextArea', select: areaHelp, read: style('letter-spacing'), expected: length },
+  { token: '--text-area-description-color', sentinel: color, component: 'TextArea', select: '.a-text-area-description', read: style('color'), expected: color },
+  { token: '--text-area-error-color', sentinel: color, component: 'TextArea', select: '.a-text-area-error', read: style('color'), expected: color },
+  { token: '--text-area-disabled-opacity', sentinel: '0.7', component: 'TextArea', select: '.a-text-area[data-disabled]', read: style('opacity'), expected: '0.7', unchanged: '.a-text-area:not([data-disabled])' },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -950,4 +978,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...system];

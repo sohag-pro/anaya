@@ -112,3 +112,5 @@ export { Banner, bannerTones } from './components/Banner/Banner';
 export type { BannerProps, BannerTone } from './components/Banner/Banner';
 export { Switch } from './components/Switch/Switch';
 export type { SwitchProps } from './components/Switch/Switch';
+export { TextArea } from './components/TextArea/TextArea';
+export type { TextAreaProps } from './components/TextArea/TextArea';

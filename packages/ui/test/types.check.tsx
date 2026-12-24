@@ -1,4 +1,4 @@
-import { Banner, Button, Card, Checkbox, Form, FormRow, FormSection, SearchField, Switch, Columns, Icon, Link, Row, Stack, Surface, Text, TextField, gaps, ratios } from '../src/index';
+import { Banner, Button, Card, Checkbox, Form, FormRow, FormSection, SearchField, Switch, TextArea, Columns, Icon, Link, Row, Stack, Surface, Text, TextField, gaps, ratios } from '../src/index';
 import type { CardProps, GridProps, IconProps, Ratio, RowProps, StackProps, SurfaceProps, TextProps } from '../src/index';
 
 // @ts-expect-error unknown icon names fail the type check (§5.10)
@@ -72,3 +72,9 @@ export type Exported = [CardProps, GridProps, IconProps, RowProps, StackProps, S
 <Switch aria-label="Show badges" />;
 // @ts-expect-error switches take no className
 <Switch className="x">Show badges</Switch>;
+
+<TextArea label="Notes" rows={6} />;
+// @ts-expect-error a text area needs a visible label
+<TextArea aria-label="Notes" />;
+// @ts-expect-error text areas take no className
+<TextArea className="x" label="Notes" />;

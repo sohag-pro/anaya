@@ -289,7 +289,7 @@ describe('gate pins', () => {
 
   // A form field and an empty checkbox paint the inset fill. It sits on a material, never straight on the backdrop: a card, a sheet,
   // or the opaque group a FormSection draws for itself.
-  test('the text field and checkbox colors pass on the inset fill over every material a form sits on', () => {
+  test('the text field, text area and checkbox colors pass on the inset fill over every material a form sits on', () => {
     for (const appearance of ['light', 'dark'] as const) {
       for (const [mode, flags] of Object.entries(modes)) {
         applySettings({ ...base, appearance, ...flags });
@@ -298,6 +298,8 @@ describe('gate pins', () => {
         const group = read('--form-section-bg-standalone');
         const bases = [...s.regular, ...s.thick, ...s.backdrop.map((b) => ({ name: `group/${b.name}`, color: composite(group, b.color) }))];
         const fields = bases.map((b) => ({ name: `field/${b.name}`, color: composite(fill, b.color) }));
+        const areaFill = read('--text-area-bg');
+        const areas = bases.map((b) => ({ name: `text area/${b.name}`, color: composite(areaFill, b.color) }));
         const failures: string[] = [];
         const prefix = `${appearance} ${mode}`;
         check(failures, prefix, '--text-field-color', read('--text-field-color'), fields, 4.5);
@@ -305,6 +307,11 @@ describe('gate pins', () => {
         check(failures, prefix, '--text-field-border', read('--text-field-border'), fields, 3);
         check(failures, prefix, '--text-field-border-invalid', read('--text-field-border-invalid'), fields, 3);
         check(failures, prefix, '--text-field-error-color', read('--text-field-error-color'), [...bases, ...s.backdrop], 4.5);
+        check(failures, prefix, '--text-area-color', read('--text-area-color'), areas, 4.5);
+        check(failures, prefix, '--text-area-placeholder-color', read('--text-area-placeholder-color'), areas, 4.5);
+        check(failures, prefix, '--text-area-border', read('--text-area-border'), areas, 3);
+        check(failures, prefix, '--text-area-border-invalid', read('--text-area-border-invalid'), areas, 3);
+        check(failures, prefix, '--text-area-error-color', read('--text-area-error-color'), [...bases, ...s.backdrop], 4.5);
         check(failures, prefix, '--checkbox-border', read('--checkbox-border'), fields, 3);
         check(failures, prefix, '--checkbox-border-invalid', read('--checkbox-border-invalid'), fields, 3);
         check(failures, prefix, '--checkbox-color', read('--checkbox-color'), [...bases, ...s.backdrop], 4.5);
