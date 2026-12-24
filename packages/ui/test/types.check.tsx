@@ -1,4 +1,4 @@
-import { Button, Card, SearchField, Columns, Icon, Link, Row, Stack, Surface, Text, gaps, ratios } from '../src/index';
+import { Banner, Button, Card, Checkbox, Form, FormRow, FormSection, SearchField, Columns, Icon, Link, Row, Stack, Surface, Text, TextField, gaps, ratios } from '../src/index';
 import type { CardProps, GridProps, IconProps, Ratio, RowProps, StackProps, SurfaceProps, TextProps } from '../src/index';
 
 // @ts-expect-error unknown icon names fail the type check (§5.10)
@@ -38,3 +38,32 @@ export type Exported = [CardProps, GridProps, IconProps, RowProps, StackProps, S
 <SearchField className="x" aria-label="Search" />;
 // @ts-expect-error unknown search field variants fail the type check
 <SearchField variant="big" aria-label="Search" />;
+
+<TextField label="Code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} />;
+// @ts-expect-error a text field needs a visible label
+<TextField aria-label="Email" />;
+// @ts-expect-error text fields take no className
+<TextField className="x" label="Email" />;
+// @ts-expect-error unknown text field types fail the type check
+<TextField type="number" label="Age" />;
+
+// @ts-expect-error a checkbox needs a visible label
+<Checkbox aria-label="Stay signed in" />;
+// @ts-expect-error checkboxes take no className
+<Checkbox className="x">Stay signed in</Checkbox>;
+
+// @ts-expect-error a form needs children
+<Form />;
+// @ts-expect-error forms take no className
+<Form className="x">x</Form>;
+// @ts-expect-error a form section takes no className
+<FormSection className="x">x</FormSection>;
+// @ts-expect-error unknown form row variants fail the type check
+<FormRow variant="buttons">x</FormRow>;
+
+// @ts-expect-error unknown banner tones fail the type check
+<Banner tone="neutral">x</Banner>;
+// @ts-expect-error a banner needs a message
+<Banner tone="info" />;
+// @ts-expect-error banners take no className
+<Banner className="x">x</Banner>;

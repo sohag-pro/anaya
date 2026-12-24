@@ -689,6 +689,8 @@ The target catalog for version 1 of `@anaya/ui`. A component is built when a scr
 | `SegmentedControl` | Two to five mutually exclusive views |
 | `Form`, `FormSection`, `FormRow` | Grouped inset forms in the style of System Settings |
 
+`TextField`, `Checkbox`, `Form`, `FormSection` and `FormRow` are built. A field sits on a material: a card, a sheet, or the group a `FormSection` draws, which is opaque when it stands on the backdrop.
+
 ### 7.4 Navigation and chrome
 
 | Component | Purpose |
@@ -737,7 +739,7 @@ The target catalog for version 1 of `@anaya/ui`. A component is built when a scr
 | `StatusLabel` | Dot plus text, such as "Building" with a live dot (R1) |
 | `Spinner` | Indeterminate activity |
 | `Skeleton` | Loading placeholder shaped like the content |
-| `Banner` | Inline message: info, warning, critical |
+| `Banner` | Inline message: info, success, warning, critical |
 | `Toast` | Transient message |
 | `EmptyState` | Nothing here yet, plus one action |
 

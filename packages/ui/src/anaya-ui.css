@@ -37,6 +37,10 @@
 @import "./tokens/components/meter.css" layer(tokens);
 @import "./tokens/components/progress-ring.css" layer(tokens);
 @import "./tokens/components/status-label.css" layer(tokens);
+@import "./tokens/components/text-field.css" layer(tokens);
+@import "./tokens/components/checkbox.css" layer(tokens);
+@import "./tokens/components/form.css" layer(tokens);
+@import "./tokens/components/banner.css" layer(tokens);
 @import "./tokens/themes/appearance.css" layer(themes);
 @import "./tokens/themes/accent.css" layer(themes);
 @import "./tokens/themes/text-size.css" layer(themes);
@@ -76,3 +80,7 @@
 @import "./components/Meter/meter.css" layer(components);
 @import "./components/ProgressRing/progress-ring.css" layer(components);
 @import "./components/StatusLabel/status-label.css" layer(components);
+@import "./components/TextField/text-field.css" layer(components);
+@import "./components/Checkbox/checkbox.css" layer(components);
+@import "./components/Form/form.css" layer(components);
+@import "./components/Banner/banner.css" layer(components);

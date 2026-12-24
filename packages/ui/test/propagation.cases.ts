@@ -786,6 +786,107 @@ const statusLabel: PropagationCase[] = [
   { token: '--status-label-gap', sentinel: length, component: 'StatusLabel', select: '.a-status-label', read: style('column-gap'), expected: length },
 ];
 
+const textInput = '.a-text-field-input';
+const textFieldError = '.a-text-field-error';
+const textFieldDescription = '.a-text-field-description';
+const invalidInput = '.a-text-field[data-invalid] .a-text-field-input';
+const validInput = '.a-text-field:not([data-invalid]) .a-text-field-input';
+
+const textField: PropagationCase[] = [
+  { token: '--text-field-gap', sentinel: length, component: 'TextField', select: '.a-text-field', read: style('row-gap'), expected: length },
+  { token: '--text-field-label-font', sentinel: font, component: 'TextField', select: '.a-text-field-label', read: style('font-size'), expected: '21px' },
+  { token: '--text-field-label-tracking', sentinel: length, component: 'TextField', select: '.a-text-field-label', read: style('letter-spacing'), expected: length },
+  { token: '--text-field-label-color', sentinel: color, component: 'TextField', select: '.a-text-field-label', read: style('color'), expected: color },
+  { token: '--text-field-min-block-size', sentinel: '70px', component: 'TextField', select: textInput, read: style('min-height'), expected: '70px' },
+  { token: '--text-field-padding-inline', sentinel: length, component: 'TextField', select: textInput, read: style('padding-left'), expected: length },
+  radius('--text-field-radius', 'TextField', textInput),
+  { token: '--text-field-border-width', sentinel: length, component: 'TextField', select: textInput, read: style('border-left-width'), expected: length },
+  { token: '--text-field-border', sentinel: color, component: 'TextField', select: validInput, read: style('border-left-color'), expected: color, unchanged: invalidInput },
+  { token: '--text-field-border-invalid', sentinel: color, component: 'TextField', select: invalidInput, read: style('border-left-color'), expected: color, unchanged: validInput },
+  { token: '--text-field-bg', sentinel: color, component: 'TextField', select: textInput, read: style('background-color'), expected: color },
+  { token: '--text-field-color', sentinel: color, component: 'TextField', select: textInput, read: style('color'), expected: color },
+  { token: '--text-field-font', sentinel: font, component: 'TextField', select: textInput, read: style('font-size'), expected: '21px' },
+  { token: '--text-field-tracking', sentinel: length, component: 'TextField', select: textInput, read: style('letter-spacing'), expected: length },
+  { token: '--text-field-placeholder-color', sentinel: color, component: 'TextField', select: `${textInput}[placeholder]`, read: (el) => getComputedStyle(el, '::placeholder').getPropertyValue('color'), expected: color },
+  { token: '--text-field-help-font', sentinel: font, component: 'TextField', select: `${textFieldDescription}, ${textFieldError}`, read: style('font-size'), expected: '21px' },
+  { token: '--text-field-help-tracking', sentinel: length, component: 'TextField', select: `${textFieldDescription}, ${textFieldError}`, read: style('letter-spacing'), expected: length },
+  { token: '--text-field-description-color', sentinel: color, component: 'TextField', select: textFieldDescription, read: style('color'), expected: color },
+  { token: '--text-field-error-color', sentinel: color, component: 'TextField', select: textFieldError, read: style('color'), expected: color },
+  { token: '--text-field-disabled-opacity', sentinel: '0.7', component: 'TextField', select: '.a-text-field[data-disabled]', read: style('opacity'), expected: '0.7', unchanged: '.a-text-field:not([data-disabled])' },
+];
+
+const checkboxBox = '.a-checkbox-box';
+const filledBox = '.a-checkbox:is([data-selected], [data-indeterminate]) .a-checkbox-box';
+const emptyBox = '.a-checkbox:not([data-selected], [data-indeterminate]) .a-checkbox-box';
+const invalidBox = '.a-checkbox[data-invalid] .a-checkbox-box';
+const plainBox = '.a-checkbox:not([data-selected], [data-indeterminate], [data-invalid]) .a-checkbox-box';
+
+const checkbox: PropagationCase[] = [
+  { token: '--checkbox-size', sentinel: length, component: 'Checkbox', select: checkboxBox, read: style('width'), expected: length },
+  radius('--checkbox-radius', 'Checkbox', checkboxBox),
+  { token: '--checkbox-border-width', sentinel: length, component: 'Checkbox', select: checkboxBox, read: style('border-left-width'), expected: length },
+  { token: '--checkbox-border', sentinel: color, component: 'Checkbox', select: plainBox, read: style('border-left-color'), expected: color, unchanged: filledBox },
+  { token: '--checkbox-border-invalid', sentinel: color, component: 'Checkbox', select: invalidBox, read: style('border-left-color'), expected: color, unchanged: plainBox },
+  { token: '--checkbox-bg', sentinel: color, component: 'Checkbox', select: emptyBox, read: style('background-color'), expected: color, unchanged: filledBox },
+  { token: '--checkbox-bg-checked', sentinel: color, component: 'Checkbox', select: filledBox, read: style('background-color'), expected: color, unchanged: emptyBox },
+  { token: '--checkbox-color-checked', sentinel: color, component: 'Checkbox', select: filledBox, read: style('color'), expected: color },
+  { token: '--checkbox-glyph-size', sentinel: length, component: 'Checkbox', select: `${checkboxBox} .a-icon`, read: style('width'), expected: length },
+  { token: '--checkbox-gap', sentinel: length, component: 'Checkbox', select: '.a-checkbox-button', read: style('column-gap'), expected: length },
+  { token: '--checkbox-min-block-size', sentinel: '70px', component: 'Checkbox', select: '.a-checkbox-button', read: style('min-height'), expected: '70px' },
+  { token: '--checkbox-font', sentinel: font, component: 'Checkbox', select: '.a-checkbox-label', read: style('font-size'), expected: '21px' },
+  { token: '--checkbox-tracking', sentinel: length, component: 'Checkbox', select: '.a-checkbox-label', read: style('letter-spacing'), expected: length },
+  { token: '--checkbox-color', sentinel: color, component: 'Checkbox', select: '.a-checkbox-label', read: style('color'), expected: color },
+  { token: '--checkbox-error-font', sentinel: font, component: 'Checkbox', select: '.a-checkbox-error', read: style('font-size'), expected: '21px' },
+  { token: '--checkbox-error-tracking', sentinel: length, component: 'Checkbox', select: '.a-checkbox-error', read: style('letter-spacing'), expected: length },
+  { token: '--checkbox-error-color', sentinel: color, component: 'Checkbox', select: '.a-checkbox-error', read: style('color'), expected: color },
+  { token: '--checkbox-disabled-opacity', sentinel: '0.7', component: 'Checkbox', select: '.a-checkbox[data-disabled]', read: style('opacity'), expected: '0.7', unchanged: '.a-checkbox:not([data-disabled])' },
+];
+
+const standaloneGroup = '.a-form-section-body:not(.a-surface .a-form-section-body)';
+const nestedGroup = '.a-surface .a-form-section-body';
+
+const form: PropagationCase[] = [
+  { token: '--form-gap', sentinel: length, component: 'Form', select: '.a-form', read: style('row-gap'), expected: length },
+  { token: '--form-section-gap', sentinel: length, component: 'Form', select: '.a-form-section', read: style('row-gap'), expected: length },
+  { token: '--form-section-padding-inline', sentinel: length, component: 'Form', select: '.a-form-section-title, .a-form-section-footer', read: style('padding-left'), expected: length },
+  { token: '--form-section-title-font', sentinel: font, component: 'Form', select: '.a-form-section-title', read: style('font-size'), expected: '21px' },
+  { token: '--form-section-title-tracking', sentinel: length, component: 'Form', select: '.a-form-section-title', read: style('letter-spacing'), expected: length },
+  { token: '--form-section-title-color', sentinel: color, component: 'Form', select: '.a-form-section-title', read: style('color'), expected: color },
+  { token: '--form-section-footer-font', sentinel: font, component: 'Form', select: '.a-form-section-footer', read: style('font-size'), expected: '21px' },
+  { token: '--form-section-footer-tracking', sentinel: length, component: 'Form', select: '.a-form-section-footer', read: style('letter-spacing'), expected: length },
+  { token: '--form-section-footer-color', sentinel: color, component: 'Form', select: '.a-form-section-footer', read: style('color'), expected: color },
+  { token: '--form-section-bg-standalone', sentinel: color, component: 'Form', select: standaloneGroup, read: style('background-color'), expected: color, unchanged: nestedGroup },
+  { token: '--form-section-shadow-standalone', sentinel: shadow, component: 'Form', select: standaloneGroup, read: style('box-shadow'), expected: shadowComputed, unchanged: nestedGroup },
+  { token: '--form-row-padding-block', sentinel: length, component: 'FormRow', select: '.a-form-row', read: style('padding-top'), expected: length },
+  { token: '--form-row-padding-inline', sentinel: length, component: 'FormRow', select: '.a-form-row', read: style('padding-left'), expected: length },
+];
+
+const bannerContent = '.a-banner-content';
+const bannerIcon = '.a-banner-content > .a-icon';
+
+const banner: PropagationCase[] = [
+  radius('--banner-radius', 'Banner', '.a-banner, .a-banner-content'),
+  { token: '--banner-padding-block', sentinel: length, component: 'Banner', select: bannerContent, read: style('padding-top'), expected: length },
+  { token: '--banner-padding-inline', sentinel: length, component: 'Banner', select: bannerContent, read: style('padding-left'), expected: length },
+  { token: '--banner-gap', sentinel: length, component: 'Banner', select: `${bannerContent}, .a-banner-main`, read: style('column-gap'), expected: length },
+  { token: '--banner-body-min-inline-size', sentinel: length, component: 'Banner', select: '.a-banner-body', read: style('min-inline-size'), expected: `min(100%, ${length})` },
+  { token: '--banner-icon-size', sentinel: length, component: 'Banner', select: bannerIcon, read: style('width'), expected: length },
+  { token: '--banner-icon-block-size', sentinel: length, component: 'Banner', select: bannerIcon, read: style('height'), expected: length },
+  { token: '--banner-title-font', sentinel: font, component: 'Banner', select: '.a-banner-title', read: style('font-size'), expected: '21px' },
+  { token: '--banner-title-tracking', sentinel: length, component: 'Banner', select: '.a-banner-title', read: style('letter-spacing'), expected: length },
+  { token: '--banner-font', sentinel: font, component: 'Banner', select: '.a-banner-body > div', read: style('font-size'), expected: '21px' },
+  { token: '--banner-tracking', sentinel: length, component: 'Banner', select: '.a-banner-body > div', read: style('letter-spacing'), expected: length },
+  { token: '--banner-color', sentinel: color, component: 'Banner', select: '.a-banner-body > div', read: style('color'), expected: color },
+  { token: '--banner-bg-info', sentinel: color, component: 'Banner', select: '.a-banner[data-tone="info"] .a-banner-content', read: style('background-color'), expected: color, unchanged: '.a-banner:not([data-tone="info"]) .a-banner-content' },
+  { token: '--banner-ink-info', sentinel: color, component: 'Banner', select: '.a-banner[data-tone="info"] .a-banner-content > .a-icon', read: style('color'), expected: color, unchanged: '.a-banner:not([data-tone="info"]) .a-banner-content > .a-icon' },
+  { token: '--banner-bg-success', sentinel: color, component: 'Banner', select: '.a-banner[data-tone="success"] .a-banner-content', read: style('background-color'), expected: color, unchanged: '.a-banner:not([data-tone="success"]) .a-banner-content' },
+  { token: '--banner-ink-success', sentinel: color, component: 'Banner', select: '.a-banner[data-tone="success"] .a-banner-content > .a-icon', read: style('color'), expected: color, unchanged: '.a-banner:not([data-tone="success"]) .a-banner-content > .a-icon' },
+  { token: '--banner-bg-warning', sentinel: color, component: 'Banner', select: '.a-banner[data-tone="warning"] .a-banner-content', read: style('background-color'), expected: color, unchanged: '.a-banner:not([data-tone="warning"]) .a-banner-content' },
+  { token: '--banner-ink-warning', sentinel: color, component: 'Banner', select: '.a-banner[data-tone="warning"] .a-banner-content > .a-icon', read: style('color'), expected: color, unchanged: '.a-banner:not([data-tone="warning"]) .a-banner-content > .a-icon' },
+  { token: '--banner-bg-critical', sentinel: color, component: 'Banner', select: '.a-banner[data-tone="critical"] .a-banner-content', read: style('background-color'), expected: color, unchanged: '.a-banner:not([data-tone="critical"]) .a-banner-content' },
+  { token: '--banner-ink-critical', sentinel: color, component: 'Banner', select: '.a-banner[data-tone="critical"] .a-banner-content > .a-icon', read: style('color'), expected: color, unchanged: '.a-banner:not([data-tone="critical"]) .a-banner-content > .a-icon' },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -798,4 +899,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...system];

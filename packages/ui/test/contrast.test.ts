@@ -287,6 +287,56 @@ describe('gate pins', () => {
     }
   });
 
+  // A form field and an empty checkbox paint the inset fill. It sits on a material, never straight on the backdrop: a card, a sheet,
+  // or the opaque group a FormSection draws for itself.
+  test('the text field and checkbox colors pass on the inset fill over every material a form sits on', () => {
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const [mode, flags] of Object.entries(modes)) {
+        applySettings({ ...base, appearance, ...flags });
+        const s = buildSurfaces(mode === 'default' ? readSaturation() : null);
+        const fill = read('--text-field-bg');
+        const group = read('--form-section-bg-standalone');
+        const bases = [...s.regular, ...s.thick, ...s.backdrop.map((b) => ({ name: `group/${b.name}`, color: composite(group, b.color) }))];
+        const fields = bases.map((b) => ({ name: `field/${b.name}`, color: composite(fill, b.color) }));
+        const failures: string[] = [];
+        const prefix = `${appearance} ${mode}`;
+        check(failures, prefix, '--text-field-color', read('--text-field-color'), fields, 4.5);
+        check(failures, prefix, '--text-field-placeholder-color', read('--text-field-placeholder-color'), fields, 4.5);
+        check(failures, prefix, '--text-field-border', read('--text-field-border'), fields, 3);
+        check(failures, prefix, '--text-field-border-invalid', read('--text-field-border-invalid'), fields, 3);
+        check(failures, prefix, '--text-field-error-color', read('--text-field-error-color'), [...bases, ...s.backdrop], 4.5);
+        check(failures, prefix, '--checkbox-border', read('--checkbox-border'), fields, 3);
+        check(failures, prefix, '--checkbox-border-invalid', read('--checkbox-border-invalid'), fields, 3);
+        check(failures, prefix, '--checkbox-color', read('--checkbox-color'), [...bases, ...s.backdrop], 4.5);
+        check(failures, prefix, '--checkbox-error-color', read('--checkbox-error-color'), [...bases, ...s.backdrop], 4.5);
+        expect(failures).toEqual([]);
+      }
+    }
+  });
+
+  // A banner is a tone tint on the solid surface, so only the backdrop behind that surface varies.
+  test('banner text, glyphs and actions pass on every tone tint', () => {
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const [mode, flags] of Object.entries(modes)) {
+        const failures: string[] = [];
+        for (const accent of accents) {
+          applySettings({ ...base, appearance, accent, ...flags });
+          const solid = read('--surface-solid-bg');
+          const surfaces = buildSurfaces(null).backdrop.map((b) => ({ name: `solid/${b.name}`, color: composite(solid, b.color) }));
+          for (const tone of ['info', 'success', 'warning', 'critical'] as const) {
+            const banner = tinted(read(`--banner-bg-${tone}`), surfaces, `banner ${tone}`);
+            const prefix = `${appearance} ${mode} accent ${accent}`;
+            check(failures, prefix, '--banner-color', read('--banner-color'), banner, 4.5);
+            check(failures, prefix, `--banner-ink-${tone}`, read(`--banner-ink-${tone}`), banner, 3);
+            // A plain button or a link in the action slot, hovered or not.
+            check(failures, prefix, '--accent-ink', read('--accent-ink'), [...banner, ...washed(readWash(), banner)], 4.5);
+          }
+        }
+        expect(failures).toEqual([]);
+      }
+    }
+  });
+
   test('the inset surface list includes inset over clear', () => {
     applySettings({ ...base, appearance: 'light' });
     const s = buildSurfaces(null);

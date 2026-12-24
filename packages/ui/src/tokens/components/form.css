@@ -1,0 +1,21 @@
+:root {
+  /* Between sections and the rows that stand outside one */
+  --form-gap: var(--gap-xl);
+
+  /* Section: an optional title, a grouped surface and an optional footer */
+  --form-section-gap: var(--gap-sm);
+  --form-section-padding-inline: var(--gap-md);
+  --form-section-title-font: var(--type-headline);
+  --form-section-title-tracking: var(--type-headline-tracking);
+  --form-section-title-color: var(--text-primary);
+  --form-section-footer-font: var(--type-footnote);
+  --form-section-footer-tracking: var(--type-footnote-tracking);
+  --form-section-footer-color: var(--text-secondary);
+  /* A group straight on the backdrop is opaque: the inset material is too thin there, and glass would blur */
+  --form-section-bg-standalone: var(--material-regular-solid);
+  --form-section-shadow-standalone: var(--shadow-glass);
+
+  /* Row: the inline padding matches the inset of the separators between rows */
+  --form-row-padding-block: var(--gap-md);
+  --form-row-padding-inline: var(--gap-md);
+}

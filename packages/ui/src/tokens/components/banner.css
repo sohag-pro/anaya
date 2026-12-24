@@ -1,0 +1,25 @@
+:root {
+  --banner-radius: var(--radius-panel);
+  --banner-padding-block: var(--gap-md);
+  --banner-padding-inline: var(--gap-lg);
+  --banner-gap: var(--gap-sm);
+  /* The message wraps under the action's space only below this width */
+  --banner-body-min-inline-size: 12rem;
+  --banner-icon-size: var(--icon-md);
+  /* One line tall, so the glyph centres on the first line of text */
+  --banner-icon-block-size: 1lh;
+  --banner-title-font: var(--type-headline);
+  --banner-title-tracking: var(--type-headline-tracking);
+  --banner-font: var(--type-subheadline);
+  --banner-tracking: var(--type-subheadline-tracking);
+  --banner-color: var(--text-primary);
+
+  --banner-bg-info: var(--tone-info-tint);
+  --banner-bg-success: var(--tone-success-tint);
+  --banner-bg-warning: var(--tone-warning-tint);
+  --banner-bg-critical: var(--tone-critical-tint);
+  --banner-ink-info: var(--tone-info-ink);
+  --banner-ink-success: var(--tone-success-ink);
+  --banner-ink-warning: var(--tone-warning-ink);
+  --banner-ink-critical: var(--tone-critical-ink);
+}
