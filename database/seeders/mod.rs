@@ -1,8 +1,10 @@
 mod deadlines;
+mod internet;
 mod server;
 mod services;
 
 pub use deadlines::deadlines;
+pub use internet::internet;
 pub use server::server;
 pub use services::services;
 
