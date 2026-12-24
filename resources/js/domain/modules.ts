@@ -30,7 +30,7 @@ export const modules: Module[] = [
   { id: 'money', label: 'Money', icon: 'money', hue: 'mint', group: 'Life', route: '/money', enabled: false },
   { id: 'mail', label: 'Mail', icon: 'mail', hue: 'blue', group: 'Life', route: '/mail', enabled: false },
   { id: 'power', label: 'Power', icon: 'power', hue: 'yellow', group: 'Home', route: '/power', enabled: false },
-  { id: 'internet', label: 'Internet', icon: 'internet', hue: 'blue', group: 'Home', route: '/internet', enabled: false },
+  { id: 'internet', label: 'Internet', icon: 'internet', hue: 'blue', group: 'Home', route: '/internet', badge: 'new', enabled: true },
   { id: 'car', label: 'Car', icon: 'car', hue: 'orange', group: 'Home', route: '/car', enabled: false },
   { id: 'server', label: 'Server', icon: 'server', hue: 'indigo', group: 'Home', route: '/server', badge: 'need you', enabled: true },
   { id: 'services', label: 'Services', icon: 'services', hue: 'green', group: 'Home', route: '/services', badge: 'down', enabled: true },
