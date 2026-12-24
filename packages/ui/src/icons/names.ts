@@ -15,6 +15,8 @@ export const iconNames = [
   'clock',
   'close',
   'cloud',
+  'cpu',
+  'drive',
   'ellipsis',
   'error',
   'gauge',
@@ -24,6 +26,7 @@ export const iconNames = [
   'info',
   'internet',
   'mail',
+  'memory',
   'minus',
   'missions',
   'money',
@@ -41,6 +44,8 @@ export const iconNames = [
   'settings',
   'sidebar',
   'tasks',
+  'temperature',
+  'transfer',
   'warning',
 ] as const;
 
