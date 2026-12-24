@@ -46,6 +46,23 @@ export function formatMinutes(seconds: number): string {
   return minutes === 1 ? '1 minute' : `${minutes} minutes`;
 }
 
+/** "45 s", "12 min", "3 h 5 min", "2 d 4 h": a length of time in its two largest units. */
+export function formatDuration(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  if (s < 60) return `${s} s`;
+  const minutes = Math.round(s / 60);
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return minutes % 60 ? `${hours} h ${minutes % 60} min` : `${hours} h`;
+  const days = Math.floor(hours / 24);
+  return hours % 24 ? `${days} d ${hours % 24} h` : `${days} d`;
+}
+
+/** "99.98%", trimmed of trailing zeros: "100%", "99.9%". */
+export function formatPercent(value: number, places = 2): string {
+  return `${Number(value.toFixed(places))}%`;
+}
+
 const dayKeyFormats = new Map<string, Intl.DateTimeFormat>();
 
 /** The calendar day of an instant in a timezone, as "2026-12-25", for comparing days. */
