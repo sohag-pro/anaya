@@ -1,0 +1,21 @@
+.a-qr-code {
+  display: inline-block;
+  flex: none;
+  box-sizing: content-box;
+  inline-size: var(--qr-code-size);
+  block-size: var(--qr-code-size);
+  padding: var(--qr-code-padding);
+  border-radius: var(--qr-code-radius);
+  background: var(--qr-code-background);
+  color: var(--qr-code-ink);
+}
+
+.a-qr-code > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+@media (forced-colors: active) {
+  .a-qr-code { forced-color-adjust: none; }
+}

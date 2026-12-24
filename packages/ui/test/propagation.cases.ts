@@ -679,6 +679,14 @@ const logo: PropagationCase[] = [
   { token: '--logo-height-large', sentinel: length, component: 'Logo', select: '.a-logo[data-size="large"]', read: style('block-size'), expected: length },
 ];
 
+const qrCode: PropagationCase[] = [
+  { token: '--qr-code-size', sentinel: length, component: 'QrCode', select: '.a-qr-code', read: style('inline-size'), expected: length },
+  { token: '--qr-code-padding', sentinel: length, component: 'QrCode', select: '.a-qr-code', read: style('padding-top'), expected: length },
+  { token: '--qr-code-radius', sentinel: length, component: 'QrCode', select: '.a-qr-code', read: style('border-top-left-radius'), expected: length },
+  { token: '--qr-code-background', sentinel: color, component: 'QrCode', select: '.a-qr-code', read: style('background-color'), expected: color },
+  { token: '--qr-code-ink', sentinel: color, component: 'QrCode', select: '.a-qr-code', read: style('color'), expected: color },
+];
+
 const dotForced: PropagationCase = { token: '--dot-forced-fill', sentinel: color, component: 'Dot', select: '.a-dot', read: style('background-color'), expected: color, setup: forcedColors };
 const badgeForced: PropagationCase = { token: '--badge-forced-border', sentinel: forcedOutline, component: 'Badge', select: '.a-badge', read: style('border-top-width'), expected: length, setup: forcedColors };
 
@@ -906,4 +914,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...system];

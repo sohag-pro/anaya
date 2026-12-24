@@ -68,6 +68,8 @@ export { Dot, dotTones } from './components/Dot/Dot';
 export type { DotProps, DotTone } from './components/Dot/Dot';
 export { Logo } from './components/Logo/Logo';
 export type { LogoProps, LogoSize } from './components/Logo/Logo';
+export { QrCode } from './components/QrCode/QrCode';
+export type { QrCodeProps } from './components/QrCode/QrCode';
 export { Badge, badgeTones } from './components/Badge/Badge';
 export type { BadgeProps, BadgeTone } from './components/Badge/Badge';
 export { Separator, separatorInsets } from './components/Separator/Separator';
