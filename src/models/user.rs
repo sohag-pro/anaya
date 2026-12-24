@@ -29,6 +29,11 @@ impl User {
     pub fn has_totp(&self) -> bool {
         self.two_factor_confirmed_at.is_some() && self.two_factor_secret.is_some()
     }
+
+    /// Whether the account has any second factor. Passkeys join TOTP here later.
+    pub fn has_second_factor(&self) -> bool {
+        self.has_totp()
+    }
 }
 
 #[factory(User)]

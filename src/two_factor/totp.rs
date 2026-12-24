@@ -33,6 +33,11 @@ pub fn verify(secret: &str, code: &str, now: u64, last_used_step: Option<i64>) -
     }
 }
 
+/// The code an authenticator app shows at `time`.
+pub fn code_at(secret: &str, time: u64) -> Option<String> {
+    Some(totp(secret, "operator")?.generate(time).to_string())
+}
+
 /// The `otpauth://` link an authenticator app scans.
 pub fn provisioning_url(secret: &str, account: &str) -> Option<String> {
     totp(secret, account)?.to_url().ok()
@@ -57,36 +62,36 @@ mod tests {
 
     const SECRET: &str = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
 
-    fn code_at(time: u64) -> String {
-        totp(SECRET, "operator").unwrap().generate(time).to_string()
+    fn code(time: u64) -> String {
+        code_at(SECRET, time).unwrap()
     }
 
     #[test]
     fn a_current_code_matches_its_step() {
         let now = 1_800_000_000;
-        assert_eq!(verify(SECRET, &code_at(now), now, None), Some((now / 30) as i64));
+        assert_eq!(verify(SECRET, &code(now), now, None), Some((now / 30) as i64));
     }
 
     #[test]
     fn codes_one_step_away_still_match() {
         let now = 1_800_000_000;
-        assert!(verify(SECRET, &code_at(now - 30), now, None).is_some());
-        assert!(verify(SECRET, &code_at(now + 30), now, None).is_some());
-        assert!(verify(SECRET, &code_at(now - 90), now, None).is_none());
+        assert!(verify(SECRET, &code(now - 30), now, None).is_some());
+        assert!(verify(SECRET, &code(now + 30), now, None).is_some());
+        assert!(verify(SECRET, &code(now - 90), now, None).is_none());
     }
 
     #[test]
     fn a_used_code_is_refused_the_second_time() {
         let now = 1_800_000_000;
-        let step = verify(SECRET, &code_at(now), now, None);
+        let step = verify(SECRET, &code(now), now, None);
         assert!(step.is_some());
-        assert_eq!(verify(SECRET, &code_at(now), now, step), None);
+        assert_eq!(verify(SECRET, &code(now), now, step), None);
     }
 
     #[test]
     fn spaces_are_ignored_and_other_shapes_refused() {
         let now = 1_800_000_000;
-        let code = code_at(now);
+        let code = code(now);
         assert!(verify(SECRET, &format!("{} {}", &code[..3], &code[3..]), now, None).is_some());
         assert!(verify(SECRET, "12345", now, None).is_none());
         assert!(verify(SECRET, "abcdef", now, None).is_none());
