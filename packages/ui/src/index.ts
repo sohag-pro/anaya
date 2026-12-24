@@ -91,3 +91,5 @@ export { ProgressRing } from './components/ProgressRing/ProgressRing';
 export type { ProgressRingProps } from './components/ProgressRing/ProgressRing';
 export { StatusLabel } from './components/StatusLabel/StatusLabel';
 export type { StatusLabelProps } from './components/StatusLabel/StatusLabel';
+export { RouterProvider } from './router';
+export type { RouterConfig } from './router';
