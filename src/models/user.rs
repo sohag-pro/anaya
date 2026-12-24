@@ -4,6 +4,8 @@ use laravel::hash::PasswordHash;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
+use crate::models::Passkey;
+
 #[model]
 #[derive(Authenticatable)]
 pub struct User {
@@ -30,9 +32,13 @@ impl User {
         self.two_factor_confirmed_at.is_some() && self.two_factor_secret.is_some()
     }
 
-    /// Whether the account has any second factor. Passkeys join TOTP here later.
-    pub fn has_second_factor(&self) -> bool {
-        self.has_totp()
+    pub async fn has_passkey(&self) -> laravel::Result<bool> {
+        Ok(Passkey::query().filter(Passkey::user_id.eq(self.id)).count().await? > 0)
+    }
+
+    /// Whether the account has an authenticator app or a passkey.
+    pub async fn has_second_factor(&self) -> laravel::Result<bool> {
+        Ok(self.has_totp() || self.has_passkey().await?)
     }
 }
 

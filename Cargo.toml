@@ -21,6 +21,8 @@ thiserror = "2"
 tokio = { version = "1", features = ["fs", "io-util", "macros"] }
 totp-rs = { version = "6.0.0", features = ["otpauth", "gen_secret"] }
 tracing = "0.1"
+webauthn-rs = { version = "0.6.3", features = ["danger-allow-state-serialisation"] }
+url = "2"
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]
