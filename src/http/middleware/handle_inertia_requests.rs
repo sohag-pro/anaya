@@ -12,6 +12,7 @@ impl inertia::Middleware for HandleInertiaRequests {
 
         Ok(props! {
             auth => json!({ "user": user.map(|user| json!({ "name": user.name, "email": user.email })) }),
+            appearance => crate::http::handlers::settings::appearance::current().await?,
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
         })
     }

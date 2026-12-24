@@ -22,12 +22,16 @@ pub fn routes(route: &mut Router) {
         .group(|route| {
             route.get("/", home::show);
             route.get("/more", more::show);
+            route.get("/settings", settings::index::show);
+            route.get("/settings/appearance", settings::appearance::show);
+            route.get("/settings/general", settings::general::show);
             route.get("/settings/notifications", settings::notifications::show);
             route.post("/settings/notifications/test", push::test);
             route.delete("/settings/notifications/browsers/{id}", push::destroy);
             route.post("/push/subscriptions", push::subscribe);
             route.delete("/push/subscriptions", push::unsubscribe);
             route.get("/settings/security", settings::security::show);
+            route.put("/settings/{section}", settings::sections::update);
             route.post(
                 "/settings/security/confirm-password",
                 settings::security::confirm_password,
