@@ -61,7 +61,7 @@
   --accent-on: var(--ref-white);
   --accent-tint: var(--tint-blue);
 
-  /* Tones carry meaning (§5.5) */
+  /* Tones carry meaning (§5.5). Success, warning and critical also have a mark: a bar or other graphic that needs 3:1 on glass, the solid in light and the brighter hue in dark. */
   --tone-neutral-hue: var(--hue-gray);
   --tone-neutral-ink: var(--ink-gray);
   --tone-neutral-solid: var(--solid-gray);
@@ -74,14 +74,17 @@
   --tone-success-ink: var(--ink-green);
   --tone-success-solid: var(--solid-green);
   --tone-success-tint: var(--tint-green);
+  --tone-success-mark: light-dark(var(--solid-green), var(--hue-green));
   --tone-warning-hue: var(--hue-orange);
   --tone-warning-ink: var(--ink-orange);
   --tone-warning-solid: var(--solid-orange);
   --tone-warning-tint: var(--tint-orange);
+  --tone-warning-mark: light-dark(var(--solid-orange), var(--hue-orange));
   --tone-critical-hue: var(--hue-red);
   --tone-critical-ink: var(--ink-red);
   --tone-critical-solid: var(--solid-red);
   --tone-critical-tint: var(--tint-red);
+  --tone-critical-mark: light-dark(var(--solid-red), var(--hue-red));
 
   /* Chart palette (§5.11): one place to reorder */
   --chart-1: var(--hue-blue);

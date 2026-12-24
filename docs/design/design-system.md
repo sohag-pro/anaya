@@ -217,7 +217,7 @@ The contrast test checks every material, the inset material, the selected row an
 
 **Accent.** One set of five tokens: `--accent` (hue), `--accent-ink`, `--accent-solid`, `--accent-on` (label color on the solid: `--ref-white`, or `--ref-black` for Yellow), `--accent-tint`. The default accent, blue, is defined in `tokens/system.css`; the other choices are `data-accent` blocks in `tokens/themes/accent.css`. Settings offers Blue, Purple, Pink, Red, Orange, Yellow, Green and Graphite (gray), each of which points the five tokens at that hue's forms.
 
-**Tones** carry meaning: `neutral` (gray), `info` (blue), `success` (green), `warning` (orange), `critical` (red). Each tone has the same four forms: `--tone-critical-hue`, `-ink`, `-solid`, `-tint`.
+**Tones** carry meaning: `neutral` (gray), `info` (blue), `success` (green), `warning` (orange), `critical` (red). Each tone has the same four forms: `--tone-critical-hue`, `-ink`, `-solid`, `-tint`. Success, warning and critical add a fifth, `-mark`, for bars and other graphics that carry state: the solid in light and the brighter hue in dark, so each one reaches 3:1 on glass in both appearances.
 
 **Text:**
 
