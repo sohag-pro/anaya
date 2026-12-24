@@ -12,6 +12,22 @@ pub mod reminders;
 pub const TITLE_MAX: usize = 500;
 pub const NOTES_MAX: usize = 10_000;
 
+/// The sidebar badge: tasks waiting for a decision in the inbox plus open tasks past their due time.
+pub async fn badge(user_id: u64) -> laravel::Result<u64> {
+    let inbox = Task::query()
+        .filter(Task::user_id.eq(user_id))
+        .filter(Task::status.is_in(TaskStatus::INBOX))
+        .count()
+        .await?;
+    let overdue = Task::query()
+        .filter(Task::user_id.eq(user_id))
+        .filter(Task::status.is_in(TaskStatus::ACTIVE))
+        .filter(Task::due_at.lt(laravel::now().timestamp()))
+        .count()
+        .await?;
+    Ok(inbox + overdue)
+}
+
 /// What the owner typed into the task form.
 #[derive(Debug, Clone)]
 pub struct Draft {

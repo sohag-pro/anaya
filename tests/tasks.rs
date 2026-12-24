@@ -208,3 +208,39 @@ async fn editing_the_due_date_reschedules_and_delete_removes(app: Application) -
     app.assert_database_empty("task_reminders").await;
     Ok(())
 }
+
+#[laravel::test]
+async fn the_sidebar_badge_counts_the_inbox_and_overdue_tasks(app: Application) -> laravel::Result<()> {
+    let user = enrolled_operator().await?;
+    let now = laravel::now().timestamp();
+    let mut proposed = tasks::create(user.id, draft("Proposed")).await?;
+    update!(proposed {
+        status: TaskStatus::Proposed
+    })
+    .await?;
+    tasks::create(
+        user.id,
+        Draft {
+            due_at: Some(now + 1.hour()),
+            ..draft("Overdue soon")
+        },
+    )
+    .await?;
+    tasks::create(user.id, draft("Undated")).await?;
+
+    app.get("/settings")
+        .acting_as(&user)
+        .with_session(passed_session())
+        .await
+        .assert_inertia()
+        .equals("badges.tasks", 1);
+
+    app.travel(2.hours());
+    app.get("/settings")
+        .acting_as(&user)
+        .with_session(passed_session())
+        .await
+        .assert_inertia()
+        .equals("badges.tasks", 2);
+    Ok(())
+}

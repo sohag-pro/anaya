@@ -9,10 +9,16 @@ pub struct HandleInertiaRequests;
 impl inertia::Middleware for HandleInertiaRequests {
     async fn share(&self, request: &Request) -> laravel::Result<Props> {
         let user: Option<User> = request.user().await?;
+        // Counts beside module names in the sidebar, keyed by module id. Zero hides the badge.
+        let badges = match &user {
+            Some(user) => json!({ "tasks": crate::tasks::badge(user.id).await? }),
+            None => json!({}),
+        };
 
         Ok(props! {
             auth => json!({ "user": user.map(|user| json!({ "name": user.name, "email": user.email })) }),
             appearance => crate::http::handlers::settings::appearance::current().await?,
+            badges => badges,
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
         })
     }

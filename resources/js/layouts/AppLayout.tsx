@@ -1,5 +1,5 @@
 import {
-  applySettings, AppShell, Button, Logo, Row, ScrollEdge, SearchField, Sidebar, SidebarGroup, SidebarItem, Tab, TabBar, Text, Toolbar,
+  applySettings, AppShell, Badge, Button, Logo, Row, ScrollEdge, SearchField, Sidebar, SidebarGroup, SidebarItem, Tab, TabBar, Text, Toolbar,
   useShell,
 } from '@anaya/ui';
 import { usePage } from '@inertiajs/react';
@@ -9,12 +9,27 @@ import { enabledModules, moduleForPath, tabModuleIds, type Module, type ModuleGr
 
 const groups: ModuleGroup[] = ['Engineering', 'Life', 'Home'];
 
-function sidebarGroup(key: string, members: Module[], label?: string) {
+type Badges = Partial<Record<string, number>>;
+
+function badgeFor(module: Module, badges: Badges) {
+  const count = badges[module.id] ?? 0;
+  if (!module.badge || count <= 0) return undefined;
+  return <Badge label={module.badge}>{count > 99 ? '99+' : count}</Badge>;
+}
+
+function sidebarGroup(key: string, members: Module[], badges: Badges, label?: string) {
   if (members.length === 0) return null;
   return (
     <SidebarGroup key={key} label={label}>
       {members.map((module) => (
-        <SidebarItem key={module.id} id={module.id} icon={module.icon} label={module.label} href={module.route} />
+        <SidebarItem
+          key={module.id}
+          id={module.id}
+          icon={module.icon}
+          label={module.label}
+          href={module.route}
+          badge={badgeFor(module, badges)}
+        />
       ))}
     </SidebarGroup>
   );
@@ -32,8 +47,9 @@ function AppToolbar({ onToggleSidebar }: { onToggleSidebar: () => void }) {
 }
 
 export function AppLayout({ children }: { children: ReactNode }) {
-  const { url, props } = usePage<{ appearance?: UiSettings }>();
+  const { url, props } = usePage<{ appearance?: UiSettings; badges?: Badges }>();
   const appearance = props.appearance;
+  const badges = props.badges ?? {};
   // The server renders the saved appearance on first paint; this keeps it in step after each visit.
   useEffect(() => {
     if (appearance) applySettings(appearance);
@@ -57,9 +73,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
       isOpen={sidebarOpen}
       items={
         <>
-          {sidebarGroup('top', ungrouped.filter((module) => module.id !== 'settings'))}
-          {groups.map((group) => sidebarGroup(group, enabledModules.filter((module) => module.group === group), group))}
-          {sidebarGroup('bottom', ungrouped.filter((module) => module.id === 'settings'))}
+          {sidebarGroup('top', ungrouped.filter((module) => module.id !== 'settings'), badges)}
+          {groups.map((group) => sidebarGroup(group, enabledModules.filter((module) => module.group === group), badges, group))}
+          {sidebarGroup('bottom', ungrouped.filter((module) => module.id === 'settings'), badges)}
         </>
       }
     />
