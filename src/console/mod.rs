@@ -1,5 +1,6 @@
 mod push_vapid;
 mod reset_two_factor;
+mod server;
 mod uptime;
 mod user_create;
 
@@ -26,6 +27,11 @@ fn schedule(schedule: &mut Schedule) {
         .every_minute()
         .without_overlapping();
     schedule.call(send_services_digest).hourly();
+    schedule
+        .call(refresh_server)
+        .name("server-refresh")
+        .cron("*/5 * * * *")
+        .without_overlapping();
 }
 
 async fn send_task_reminders() -> laravel::Result<()> {
@@ -48,4 +54,10 @@ async fn sync_services() -> laravel::Result<()> {
 
 async fn send_services_digest() -> laravel::Result<()> {
     crate::uptime::digest::run(false).await.map(|_| ())
+}
+
+async fn refresh_server() -> laravel::Result<()> {
+    // A TrueNAS failure is saved for the Server screen; only database errors fail the run.
+    let _ = crate::server::refresh().await?;
+    Ok(())
 }
