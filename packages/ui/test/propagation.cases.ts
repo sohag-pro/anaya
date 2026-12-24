@@ -666,6 +666,12 @@ const dot: PropagationCase[] = [
   { token: '--dot-live-easing', sentinel: 'linear', component: 'Dot', select: '.a-dot[data-live]', read: style('animation-timing-function'), expected: 'linear' },
 ];
 
+const logo: PropagationCase[] = [
+  { token: '--logo-height-small', sentinel: length, component: 'Logo', select: '.a-logo[data-size="small"]', read: style('block-size'), expected: length },
+  { token: '--logo-height-medium', sentinel: length, component: 'Logo', select: '.a-logo[data-size="medium"]', read: style('block-size'), expected: length },
+  { token: '--logo-height-large', sentinel: length, component: 'Logo', select: '.a-logo[data-size="large"]', read: style('block-size'), expected: length },
+];
+
 const dotForced: PropagationCase = { token: '--dot-forced-fill', sentinel: color, component: 'Dot', select: '.a-dot', read: style('background-color'), expected: color, setup: forcedColors };
 const badgeForced: PropagationCase = { token: '--badge-forced-border', sentinel: forcedOutline, component: 'Badge', select: '.a-badge', read: style('border-top-width'), expected: length, setup: forcedColors };
 
@@ -792,4 +798,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...system];

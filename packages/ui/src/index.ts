@@ -65,6 +65,8 @@ export { Symbol, symbolHues, symbolShapes, symbolSizes } from './components/Symb
 export type { SymbolHue, SymbolProps, SymbolShape, SymbolSize } from './components/Symbol/Symbol';
 export { Dot, dotTones } from './components/Dot/Dot';
 export type { DotProps, DotTone } from './components/Dot/Dot';
+export { Logo } from './components/Logo/Logo';
+export type { LogoProps, LogoSize } from './components/Logo/Logo';
 export { Badge, badgeTones } from './components/Badge/Badge';
 export type { BadgeProps, BadgeTone } from './components/Badge/Badge';
 export { Separator, separatorInsets } from './components/Separator/Separator';
