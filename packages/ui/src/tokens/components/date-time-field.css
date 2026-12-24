@@ -1,0 +1,61 @@
+:root {
+  /* The field matches TextField, so a form of both reads as one */
+  --date-time-field-gap: var(--gap-xs);
+  --date-time-field-label-font: var(--type-headline);
+  --date-time-field-label-tracking: var(--type-headline-tracking);
+  --date-time-field-label-color: var(--text-primary);
+  --date-time-field-min-block-size: var(--control-height-lg);
+  --date-time-field-padding-inline: var(--ref-space-10);
+  --date-time-field-radius: var(--radius-row);
+  --date-time-field-border-width: 1px;
+  --date-time-field-border: var(--field-border);
+  --date-time-field-border-invalid: var(--tone-critical-ink);
+  --date-time-field-bg: var(--material-inset);
+  --date-time-field-color: var(--text-primary);
+  /* Body is 17px in compact, so focusing a segment on a phone never zooms the page */
+  --date-time-field-font: var(--type-body);
+  --date-time-field-tracking: var(--type-body-tracking);
+  --date-time-field-placeholder-color: var(--text-secondary);
+  --date-time-field-segment-padding-inline: var(--ref-space-2);
+  --date-time-field-segment-radius: var(--radius-indicator);
+  --date-time-field-segment-bg-focus: var(--accent-solid);
+  --date-time-field-segment-color-focus: var(--accent-on);
+  /* The button fills the field's height, so it is 44px tall wherever the field is */
+  --date-time-field-button-inline-size: var(--hit-min);
+  --date-time-field-button-outset: calc(var(--date-time-field-border-width) * -1);
+  --date-time-field-button-icon-size: var(--icon-sm);
+  --date-time-field-button-color: var(--text-secondary);
+  --date-time-field-button-bg-hover: var(--hover-fill);
+  --date-time-field-help-font: var(--type-footnote);
+  --date-time-field-help-tracking: var(--type-footnote-tracking);
+  --date-time-field-description-color: var(--text-secondary);
+  --date-time-field-error-color: var(--tone-critical-ink);
+  --date-time-field-disabled-opacity: 0.4;
+
+  /* The calendar popover, a thick glass surface like Menu */
+  --date-time-field-popover-radius: var(--radius-sheet);
+  --date-time-field-popover-padding: var(--ref-space-12);
+  --date-time-field-calendar-gap: var(--gap-sm);
+  --date-time-field-calendar-heading-font: var(--type-headline);
+  --date-time-field-calendar-heading-tracking: var(--type-headline-tracking);
+  --date-time-field-calendar-heading-color: var(--text-primary);
+  --date-time-field-calendar-nav-size: var(--control-height-lg);
+  --date-time-field-calendar-nav-color: var(--accent-ink);
+  /* One chevron drawing: the previous arrow is the next one turned around */
+  --date-time-field-calendar-previous-rotate: 180deg;
+  --date-time-field-calendar-weekday-font: var(--type-caption);
+  --date-time-field-calendar-weekday-tracking: var(--type-caption-tracking);
+  --date-time-field-calendar-weekday-color: var(--text-secondary);
+  --date-time-field-calendar-cell-size: var(--control-height-lg);
+  --date-time-field-calendar-cell-radius: var(--ref-radius-capsule);
+  --date-time-field-calendar-cell-font: var(--type-body);
+  --date-time-field-calendar-cell-tracking: var(--type-body-tracking);
+  --date-time-field-calendar-cell-color: var(--text-primary);
+  --date-time-field-calendar-cell-bg-hover: var(--hover-fill);
+  --date-time-field-calendar-cell-color-today: var(--accent-ink);
+  --date-time-field-calendar-cell-bg-selected: var(--accent-solid);
+  --date-time-field-calendar-cell-color-selected: var(--accent-on);
+  --date-time-field-calendar-cell-disabled-opacity: 0.4;
+  /* Gallery only: room for the open calendar under the field */
+  --date-time-field-preview-block-size: 440px;
+}

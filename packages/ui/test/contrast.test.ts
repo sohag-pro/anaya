@@ -416,6 +416,40 @@ describe('gate pins', () => {
     }
   });
 
+  // A date and time field paints the same inset fill as a text field. Its calendar opens on thick glass, where a
+  // hovered day or arrow adds the hover fill and the selected day is the accent solid.
+  test('the date and time field and its calendar pass on their fills', () => {
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const [mode, flags] of Object.entries(modes)) {
+        applySettings({ ...base, appearance, ...flags });
+        const s = buildSurfaces(mode === 'default' ? readSaturation() : null);
+        const fill = read('--date-time-field-bg');
+        const group = read('--form-section-bg-standalone');
+        const bases = [...s.regular, ...s.thick, ...s.backdrop.map((b) => ({ name: `group/${b.name}`, color: composite(group, b.color) }))];
+        const fields = bases.map((b) => ({ name: `field/${b.name}`, color: composite(fill, b.color) }));
+        const hover = read('--date-time-field-button-bg-hover');
+        const hoveredFields = tinted(hover, fields, 'hover');
+        const calendar = [...s.thick, ...tinted(read('--date-time-field-calendar-cell-bg-hover'), s.thick, 'hover')];
+        const failures: string[] = [];
+        const prefix = `${appearance} ${mode}`;
+        check(failures, prefix, '--date-time-field-color', read('--date-time-field-color'), fields, 4.5);
+        check(failures, prefix, '--date-time-field-placeholder-color', read('--date-time-field-placeholder-color'), fields, 4.5);
+        check(failures, prefix, '--date-time-field-border', read('--date-time-field-border'), fields, 3);
+        check(failures, prefix, '--date-time-field-border-invalid', read('--date-time-field-border-invalid'), fields, 3);
+        check(failures, prefix, '--date-time-field-button-color', read('--date-time-field-button-color'), [...fields, ...hoveredFields], 3);
+        check(failures, prefix, '--date-time-field-error-color', read('--date-time-field-error-color'), [...bases, ...s.backdrop], 4.5);
+        check(failures, prefix, '--date-time-field-segment-color-focus', read('--date-time-field-segment-color-focus'), [{ name: 'segment-bg-focus', color: readOpaque('--date-time-field-segment-bg-focus') }], 4.5);
+        check(failures, prefix, '--date-time-field-calendar-heading-color', read('--date-time-field-calendar-heading-color'), s.thick, 4.5);
+        check(failures, prefix, '--date-time-field-calendar-weekday-color', read('--date-time-field-calendar-weekday-color'), s.thick, 4.5);
+        check(failures, prefix, '--date-time-field-calendar-cell-color', read('--date-time-field-calendar-cell-color'), calendar, 4.5);
+        check(failures, prefix, '--date-time-field-calendar-cell-color-today', read('--date-time-field-calendar-cell-color-today'), calendar, 4.5);
+        check(failures, prefix, '--date-time-field-calendar-nav-color', read('--date-time-field-calendar-nav-color'), calendar, 3);
+        check(failures, prefix, '--date-time-field-calendar-cell-color-selected', read('--date-time-field-calendar-cell-color-selected'), [{ name: 'cell-bg-selected', color: readOpaque('--date-time-field-calendar-cell-bg-selected') }], 4.5);
+        expect(failures).toEqual([]);
+      }
+    }
+  });
+
   // A banner is a tone tint on the solid surface, so only the backdrop behind that surface varies.
   test('banner text, glyphs and actions pass on every tone tint', () => {
     for (const appearance of ['light', 'dark'] as const) {

@@ -684,12 +684,12 @@ The target catalog for version 1 of `@anaya/ui`. A component is built when a scr
 | `TextField`, `TextArea`, `NumberField` | Text entry; bordered capsule or rounded field |
 | `SearchField` | Search capsule (R1 toolbar); `variant` glass or inline |
 | `Select`, `ComboBox` | Choose from a list |
-| `DatePicker`, `DateRangePicker` | Dates, in the user's time zone |
+| `DateTimeField`, `DateRangePicker` | Dates and times, in the user's time zone. `DateTimeField` takes `granularity` day or minute |
 | `Checkbox`, `RadioGroup`, `Switch`, `Slider` | Standard choices |
 | `SegmentedControl` | Two to five mutually exclusive views |
 | `Form`, `FormSection`, `FormRow` | Grouped inset forms in the style of System Settings |
 
-`TextField`, `TextArea`, `NumberField`, `Select`, `Checkbox`, `Switch`, `SegmentedControl`, `Form`, `FormSection` and `FormRow` are built. A field sits on a material: a card, a sheet, or the group a `FormSection` draws, which is opaque when it stands on the backdrop. `TextArea`, `NumberField` and `Select` take their field tokens from `TextField`'s, so a change to fields reaches all four, and the `Select` list takes the `Menu` row look. A `Switch` puts its label at the start of its row and the switch at the inline end, as in System Settings. A `SegmentedControl` goes on a card or a sheet, not on clear chrome glass, where its accent label would drop below 4.5:1 in dark.
+`TextField`, `TextArea`, `NumberField`, `Select`, `Checkbox`, `Switch`, `SegmentedControl`, `DateTimeField`, `Form`, `FormSection` and `FormRow` are built. A field sits on a material: a card, a sheet, or the group a `FormSection` draws, which is opaque when it stands on the backdrop. `TextArea`, `NumberField` and `Select` take their field tokens from `TextField`'s, so a change to fields reaches all four, and the `Select` list takes the `Menu` row look. `DateTimeField` is React Aria's `DatePicker`: typed segments plus a button that opens a calendar on thick glass, like a menu. It takes `@internationalized/date` values, and a `ZonedDateTime` keeps its time zone. A `Switch` puts its label at the start of its row and the switch at the inline end, as in System Settings. A `SegmentedControl` goes on a card or a sheet, not on clear chrome glass, where its accent label would drop below 4.5:1 in dark.
 
 ### 7.4 Navigation and chrome
 

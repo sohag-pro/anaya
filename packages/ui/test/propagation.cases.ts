@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { emulateMedia } from './css';
 
@@ -830,6 +831,103 @@ const textField: PropagationCase[] = [
   { token: '--text-field-disabled-opacity', sentinel: '0.7', component: 'TextField', select: '.a-text-field[data-disabled]', read: style('opacity'), expected: '0.7', unchanged: '.a-text-field:not([data-disabled])' },
 ];
 
+/** Hovers the first rendered match and waits for React Aria to mark it. */
+const hoverFirst = (selector: string, before?: () => Promise<void>) => async () => {
+  await before?.();
+  const el = document.querySelector(`[data-gallery-render] ${selector}`);
+  if (!el) throw new Error(`no ${selector} to hover`);
+  await userEvent.hover(el);
+  for (let i = 0; i < 50; i++) {
+    if (el.hasAttribute('data-hovered')) return;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  throw new Error(`${selector} never reported hover`);
+};
+
+const dtf = '.a-date-time-field';
+const dtfGroup = `${dtf}-group`;
+const dtfSegment = `${dtf}-segment:not([data-type="literal"])`;
+const dtfButton = `${dtf}-button`;
+const dtfHelp = `${dtf}-description, ${dtf}-error`;
+const dtfCell = `${dtf}-calendar-cell`;
+const dtfPlainCell = `${dtfCell}:not([data-today], [data-selected])`;
+const dtfSelectedCell = `${dtfCell}[data-selected]`;
+
+/** The gallery's open calendar holds focus and covers the page, so a focus or hover case closes it first. */
+const closeCalendar = async () => {
+  if (!document.querySelector('[data-gallery-render] .a-date-time-field-popover')) return;
+  await userEvent.keyboard('{Escape}');
+  await vi.waitFor(() => {
+    if (document.querySelector('[data-gallery-render] .a-date-time-field-popover')) throw new Error('the calendar never closed');
+  });
+};
+
+/** Focuses the first segment of the first field, which React Aria then marks. */
+const focusFirstSegment = async () => {
+  await closeCalendar();
+  const segment = document.querySelector<HTMLElement>(`[data-gallery-render] ${dtfSegment}`);
+  if (!segment) throw new Error('no segment to focus');
+  segment.focus();
+  await vi.waitFor(() => {
+    if (!segment.hasAttribute('data-focused')) throw new Error('the segment never reported focus');
+  });
+};
+
+const dateTimeField: PropagationCase[] = [
+  { token: '--date-time-field-gap', sentinel: length, component: 'DateTimeField', select: dtf, read: style('row-gap'), expected: length },
+  { token: '--date-time-field-label-font', sentinel: font, component: 'DateTimeField', select: `${dtf}-label`, read: style('font-size'), expected: '21px' },
+  { token: '--date-time-field-label-tracking', sentinel: length, component: 'DateTimeField', select: `${dtf}-label`, read: style('letter-spacing'), expected: length },
+  { token: '--date-time-field-label-color', sentinel: color, component: 'DateTimeField', select: `${dtf}-label`, read: style('color'), expected: color },
+  { token: '--date-time-field-min-block-size', sentinel: '70px', component: 'DateTimeField', select: dtfGroup, read: style('min-height'), expected: '70px' },
+  { token: '--date-time-field-padding-inline', sentinel: length, component: 'DateTimeField', select: dtfGroup, read: style('padding-left'), expected: length },
+  radius('--date-time-field-radius', 'DateTimeField', dtfGroup),
+  { token: '--date-time-field-border-width', sentinel: length, component: 'DateTimeField', select: dtfGroup, read: style('border-left-width'), expected: length },
+  { token: '--date-time-field-border', sentinel: color, component: 'DateTimeField', select: `${dtf}:not([data-invalid]) ${dtfGroup}`, read: style('border-left-color'), expected: color, unchanged: `${dtf}[data-invalid] ${dtfGroup}` },
+  { token: '--date-time-field-border-invalid', sentinel: color, component: 'DateTimeField', select: `${dtf}[data-invalid] ${dtfGroup}`, read: style('border-left-color'), expected: color, unchanged: `${dtf}:not([data-invalid]) ${dtfGroup}` },
+  { token: '--date-time-field-bg', sentinel: color, component: 'DateTimeField', select: dtfGroup, read: style('background-color'), expected: color },
+  { token: '--date-time-field-color', sentinel: color, component: 'DateTimeField', select: `${dtfSegment}:not([data-placeholder])`, read: style('color'), expected: color },
+  { token: '--date-time-field-font', sentinel: font, component: 'DateTimeField', select: dtfSegment, read: style('font-size'), expected: '21px' },
+  { token: '--date-time-field-tracking', sentinel: length, component: 'DateTimeField', select: dtfSegment, read: style('letter-spacing'), expected: length },
+  { token: '--date-time-field-placeholder-color', sentinel: color, component: 'DateTimeField', select: `${dtfSegment}[data-placeholder]`, read: style('color'), expected: color, unchanged: `${dtfSegment}:not([data-placeholder])` },
+  { token: '--date-time-field-segment-padding-inline', sentinel: length, component: 'DateTimeField', select: dtfSegment, read: style('padding-left'), expected: length },
+  radius('--date-time-field-segment-radius', 'DateTimeField', dtfSegment),
+  { token: '--date-time-field-segment-bg-focus', sentinel: color, component: 'DateTimeField', select: `${dtfSegment}[data-focused]`, read: style('background-color'), expected: color, setup: focusFirstSegment },
+  { token: '--date-time-field-segment-color-focus', sentinel: color, component: 'DateTimeField', select: `${dtfSegment}[data-focused]`, read: style('color'), expected: color, setup: focusFirstSegment },
+  { token: '--date-time-field-button-inline-size', sentinel: '70px', component: 'DateTimeField', select: dtfButton, read: style('width'), expected: '70px' },
+  { token: '--date-time-field-button-outset', sentinel: length, component: 'DateTimeField', select: dtfButton, read: style('margin-top'), expected: length },
+  { token: '--date-time-field-button-icon-size', sentinel: length, component: 'DateTimeField', select: `${dtfButton} .a-icon, ${dtf}-calendar-nav .a-icon`, read: style('width'), expected: length },
+  { token: '--date-time-field-button-color', sentinel: color, component: 'DateTimeField', select: dtfButton, read: style('color'), expected: color },
+  { token: '--date-time-field-button-bg-hover', sentinel: color, component: 'DateTimeField', select: `${dtfButton}[data-hovered]`, read: style('background-color'), expected: color, setup: hoverFirst(dtfButton, closeCalendar) },
+  { token: '--date-time-field-help-font', sentinel: font, component: 'DateTimeField', select: dtfHelp, read: style('font-size'), expected: '21px' },
+  { token: '--date-time-field-help-tracking', sentinel: length, component: 'DateTimeField', select: dtfHelp, read: style('letter-spacing'), expected: length },
+  { token: '--date-time-field-description-color', sentinel: color, component: 'DateTimeField', select: `${dtf}-description`, read: style('color'), expected: color },
+  { token: '--date-time-field-error-color', sentinel: color, component: 'DateTimeField', select: `${dtf}-error`, read: style('color'), expected: color },
+  { token: '--date-time-field-disabled-opacity', sentinel: '0.7', component: 'DateTimeField', select: `${dtf}[data-disabled]`, read: style('opacity'), expected: '0.7', unchanged: `${dtf}:not([data-disabled])` },
+  radius('--date-time-field-popover-radius', 'DateTimeField', `${dtf}-popover`),
+  { token: '--date-time-field-popover-padding', sentinel: length, component: 'DateTimeField', select: `${dtf}-popover`, read: style('padding-top'), expected: length },
+  { token: '--date-time-field-calendar-gap', sentinel: length, component: 'DateTimeField', select: `${dtf}-calendar, ${dtf}-calendar-header`, read: style('row-gap'), expected: length },
+  { token: '--date-time-field-calendar-heading-font', sentinel: font, component: 'DateTimeField', select: `${dtf}-calendar-heading`, read: style('font-size'), expected: '21px' },
+  { token: '--date-time-field-calendar-heading-tracking', sentinel: length, component: 'DateTimeField', select: `${dtf}-calendar-heading`, read: style('letter-spacing'), expected: length },
+  { token: '--date-time-field-calendar-heading-color', sentinel: color, component: 'DateTimeField', select: `${dtf}-calendar-heading`, read: style('color'), expected: color },
+  { token: '--date-time-field-calendar-nav-size', sentinel: '70px', component: 'DateTimeField', select: `${dtf}-calendar-nav`, read: style('height'), expected: '70px' },
+  { token: '--date-time-field-calendar-nav-color', sentinel: color, component: 'DateTimeField', select: `${dtf}-calendar-nav`, read: style('color'), expected: color },
+  { token: '--date-time-field-calendar-previous-rotate', sentinel: '90deg', component: 'DateTimeField', select: `${dtf}-calendar-nav[slot="previous"] .a-icon`, read: style('rotate'), expected: '90deg', unchanged: `${dtf}-calendar-nav[slot="next"] .a-icon` },
+  { token: '--date-time-field-calendar-weekday-font', sentinel: font, component: 'DateTimeField', select: `${dtf}-calendar-weekday`, read: style('font-size'), expected: '21px' },
+  { token: '--date-time-field-calendar-weekday-tracking', sentinel: length, component: 'DateTimeField', select: `${dtf}-calendar-weekday`, read: style('letter-spacing'), expected: length },
+  { token: '--date-time-field-calendar-weekday-color', sentinel: color, component: 'DateTimeField', select: `${dtf}-calendar-weekday`, read: style('color'), expected: color },
+  { token: '--date-time-field-calendar-cell-size', sentinel: '70px', component: 'DateTimeField', select: dtfCell, read: style('height'), expected: '70px' },
+  radius('--date-time-field-calendar-cell-radius', 'DateTimeField', `${dtfCell}, ${dtf}-calendar-nav`),
+  { token: '--date-time-field-calendar-cell-font', sentinel: font, component: 'DateTimeField', select: dtfCell, read: style('font-size'), expected: '21px' },
+  { token: '--date-time-field-calendar-cell-tracking', sentinel: length, component: 'DateTimeField', select: dtfCell, read: style('letter-spacing'), expected: length },
+  { token: '--date-time-field-calendar-cell-color', sentinel: color, component: 'DateTimeField', select: dtfPlainCell, read: style('color'), expected: color, unchanged: dtfSelectedCell },
+  { token: '--date-time-field-calendar-cell-bg-hover', sentinel: color, component: 'DateTimeField', select: `${dtfCell}[data-hovered]`, read: style('background-color'), expected: color, setup: hoverFirst(`${dtfPlainCell}:not([data-disabled])`) },
+  { token: '--date-time-field-calendar-cell-color-today', sentinel: color, component: 'DateTimeField', select: `${dtfCell}[data-today]`, read: style('color'), expected: color, unchanged: dtfPlainCell },
+  { token: '--date-time-field-calendar-cell-bg-selected', sentinel: color, component: 'DateTimeField', select: dtfSelectedCell, read: style('background-color'), expected: color },
+  { token: '--date-time-field-calendar-cell-color-selected', sentinel: color, component: 'DateTimeField', select: dtfSelectedCell, read: style('color'), expected: color, unchanged: dtfPlainCell },
+  { token: '--date-time-field-calendar-cell-disabled-opacity', sentinel: '0.7', component: 'DateTimeField', select: `${dtfCell}[data-disabled]:not([data-outside-month])`, read: style('opacity'), expected: '0.7', unchanged: `${dtfCell}:not([data-disabled])` },
+  { token: '--date-time-field-preview-block-size', sentinel: '777px', component: 'DateTimeField', select: `${dtf}-preview`, read: style('min-height'), expected: '777px' },
+];
+
 const checkboxBox = '.a-checkbox-box';
 const filledBox = '.a-checkbox:is([data-selected], [data-indeterminate]) .a-checkbox-box';
 const emptyBox = '.a-checkbox:not([data-selected], [data-indeterminate]) .a-checkbox-box';
@@ -1114,4 +1212,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...system, ...dateTimeField];
