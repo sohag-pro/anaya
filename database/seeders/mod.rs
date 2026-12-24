@@ -1,3 +1,7 @@
+mod deadlines;
+
+pub use deadlines::deadlines;
+
 use laravel::db::seeder;
 use laravel::model::create;
 
