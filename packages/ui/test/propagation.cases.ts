@@ -789,6 +789,21 @@ const meter: PropagationCase[] = [
   { token: '--meter-radius', sentinel: length, component: 'Meter', select: '.a-meter', read: style('border-top-left-radius'), expected: length },
 ];
 
+const dayStrip: PropagationCase[] = [
+  { token: '--day-strip-block-size', sentinel: length, component: 'DayStrip', select: '.a-day-strip-days', read: style('block-size'), expected: length },
+  { token: '--day-strip-gap', sentinel: length, component: 'DayStrip', select: '.a-day-strip-days', read: style('column-gap'), expected: length },
+  { token: '--day-strip-radius', sentinel: length, component: 'DayStrip', select: '.a-day-strip-day', read: style('border-top-left-radius'), expected: length },
+  { token: '--day-strip-success', sentinel: color, component: 'DayStrip', select: '.a-day-strip-day[data-tone="success"]', read: style('background-color'), expected: color },
+  { token: '--day-strip-warning', sentinel: color, component: 'DayStrip', select: '.a-day-strip-day[data-tone="warning"]', read: style('background-color'), expected: color },
+  { token: '--day-strip-critical', sentinel: color, component: 'DayStrip', select: '.a-day-strip-day[data-tone="critical"]', read: style('background-color'), expected: color },
+  { token: '--day-strip-none', sentinel: color, component: 'DayStrip', select: '.a-day-strip-day[data-tone="none"]', read: style('background-color'), expected: color },
+  { token: '--day-strip-caption-gap', sentinel: length, component: 'DayStrip', select: '.a-day-strip', read: style('row-gap'), expected: length },
+  { token: '--day-strip-caption-font', sentinel: font, component: 'DayStrip', select: '.a-day-strip-captions', read: style('font-size'), expected: '21px' },
+  { token: '--day-strip-caption-tracking', sentinel: length, component: 'DayStrip', select: '.a-day-strip-captions', read: style('letter-spacing'), expected: length },
+  { token: '--day-strip-caption-color', sentinel: color, component: 'DayStrip', select: '.a-day-strip-captions', read: style('color'), expected: color },
+];
+const dayStripForced: PropagationCase = { token: '--day-strip-forced-border', sentinel: forcedOutline, component: 'DayStrip', select: '.a-day-strip-day[data-tone="warning"]', read: style('border-top-width'), expected: length, setup: forcedColors };
+
 const progressRing: PropagationCase[] = [
   { token: '--progress-ring-size', sentinel: length, component: 'ProgressRing', select: '.a-progress-ring-svg', read: style('inline-size'), expected: length, setup: regularViewport },
   { token: '--progress-ring-size-compact', sentinel: length, component: 'ProgressRing', select: '.a-progress-ring-svg', read: style('inline-size'), expected: length, setup: compactViewport },
@@ -1212,4 +1227,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...system, ...dateTimeField];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...system, ...dateTimeField];

@@ -217,7 +217,7 @@ The contrast test checks every material, the inset material, the selected row an
 
 **Accent.** One set of five tokens: `--accent` (hue), `--accent-ink`, `--accent-solid`, `--accent-on` (label color on the solid: `--ref-white`, or `--ref-black` for Yellow), `--accent-tint`. The default accent, blue, is defined in `tokens/system.css`; the other choices are `data-accent` blocks in `tokens/themes/accent.css`. Settings offers Blue, Purple, Pink, Red, Orange, Yellow, Green and Graphite (gray), each of which points the five tokens at that hue's forms.
 
-**Tones** carry meaning: `neutral` (gray), `info` (blue), `success` (green), `warning` (orange), `critical` (red). Each tone has the same four forms: `--tone-critical-hue`, `-ink`, `-solid`, `-tint`.
+**Tones** carry meaning: `neutral` (gray), `info` (blue), `success` (green), `warning` (orange), `critical` (red). Each tone has the same four forms: `--tone-critical-hue`, `-ink`, `-solid`, `-tint`. Success, warning and critical add a fifth, `-mark`, for bars and other graphics that carry state: the solid in light and the brighter hue in dark, so each one reaches 3:1 on glass in both appearances.
 
 **Text:**
 
@@ -359,7 +359,7 @@ Motion shows where something came from or went. It never decorates.
 ### 5.11 Data visualization
 
 - **Rings** (usage): 64px regular, 72px compact, stroke 7, round caps. Track `--fill-secondary`, value in a hue or tone, number in the center. Each ring is a `meter` with an accessible value.
-- **Tracks and bars**: progress tracks 6px tall; segmented budget bars 8px tall with 2px gaps between segments.
+- **Tracks and bars**: progress tracks 6px tall; segmented budget bars 8px tall with 2px gaps between segments; day strips 28px tall with 2px gaps between days.
 - **Chart palette**: `--chart-1` to `--chart-8` = blue, teal, purple, orange, green, pink, indigo, yellow. One place to reorder. Money categories use the first four.
 - Charts use only chart, tone and text tokens.
 
@@ -736,6 +736,7 @@ The target catalog for version 1 of `@anaya/ui`. A component is built when a scr
 | `ProgressBar` | Progress track (R1 mission progress) |
 | `ProgressRing` | Usage ring (R1 Claude usage) |
 | `Meter` | Segmented bar (R1 budget by category) |
+| `DayStrip` | One thin bar per day for a service's daily status, oldest on the left and today on the right, with optional captions under the ends. Bars use the tone marks, and a day with no data yet uses a quiet fill. Screen readers get a labelled list with one item per day that reads the day's label, which is also its tooltip. The bars take no focus because they are not controls. It sits on a card, a sheet or a list row, which is where its bars reach 3:1. |
 | `StatusLabel` | Dot plus text, such as "Building" with a live dot (R1) |
 | `Spinner` | Indeterminate activity |
 | `Skeleton` | Loading placeholder shaped like the content |

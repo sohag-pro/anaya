@@ -219,6 +219,25 @@ describe('contrast gate', () => {
     expect(failures).toEqual([]);
   });
 
+  // A tone mark is a graphic that carries state, such as a day strip bar, so it is a UI part and needs 3:1. The strip sits on
+  // a card, a sheet or a list row, never on the bare backdrop or the clear chrome, so those are its surfaces (the
+  // same ruling as tinted buttons, R18). The empty day is no state, so its quiet fill has no minimum.
+  test('tone marks and day strip bars reach 3:1 on the materials a strip sits on', () => {
+    const failures: string[] = [];
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const [mode, flags] of Object.entries(modes)) {
+        applySettings({ ...base, appearance, ...flags });
+        const s = buildSurfaces(mode === 'default' ? readSaturation() : null);
+        const surfaces = [...s.regular, ...s.thick, ...s.inset];
+        for (const tone of ['success', 'warning', 'critical'] as const) {
+          check(failures, `${appearance} ${mode}`, `--tone-${tone}-mark`, read(`--tone-${tone}-mark`), surfaces, 3);
+          check(failures, `${appearance} ${mode}`, `--day-strip-${tone}`, read(`--day-strip-${tone}`), surfaces, 3);
+        }
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
   // Each button label over the hover wash. Buttons sit on the backdrop, on glass and on inset fills; the selected
   // row is a list state with its own hover fill, so it is no base here. The secondary and glass backgrounds are the
   // inset and clear surfaces. Tinted and secondary buttons sit on glass, never on the backdrop (rulings R18, R25).
