@@ -10,6 +10,7 @@ pub mod push;
 pub mod routes;
 #[path = "../database/seeders/mod.rs"]
 pub mod seeders;
+pub mod server;
 pub mod settings;
 pub mod tasks;
 pub mod testing;

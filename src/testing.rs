@@ -29,6 +29,9 @@ pub fn configure() -> ApplicationBuilder {
             ("ONEUPTIME_URL", ""),
             ("ONEUPTIME_PROJECT_ID", ""),
             ("ONEUPTIME_API_KEY", ""),
+            ("TRUENAS_HOST", ""),
+            ("TRUENAS_API_KEY", ""),
+            ("TRUENAS_PROBE_TOKEN", ""),
         ])
         .refresh_database()
 }
