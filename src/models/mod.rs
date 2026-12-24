@@ -1,4 +1,5 @@
 mod deadline;
+mod network;
 mod passkey;
 mod push_subscription;
 mod server_snapshot;
@@ -8,6 +9,7 @@ mod uptime;
 mod user;
 
 pub use deadline::{DeadlineEvent, DeadlineFeed, DeadlineReminder, Override, SyncStatus};
+pub use network::{AlertDelivery, DeviceStatus, NetworkDevice, WanCheck, WanOutage, WanSpeedTest};
 pub use passkey::Passkey;
 pub use push_subscription::PushSubscription;
 pub use server_snapshot::ServerSnapshot;
