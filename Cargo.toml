@@ -23,6 +23,8 @@ totp-rs = { version = "6.0.0", features = ["otpauth", "gen_secret"] }
 tracing = "0.1"
 webauthn-rs = { version = "0.6.3", features = ["danger-allow-state-serialisation"] }
 url = "2"
+web-push-native = "0.6"
+base64ct = { version = "1", features = ["alloc"] }
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]
