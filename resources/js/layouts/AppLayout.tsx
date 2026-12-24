@@ -1,5 +1,6 @@
 import {
-  AppShell, Button, ScrollEdge, SearchField, Sidebar, SidebarGroup, SidebarItem, Tab, TabBar, Text, Toolbar, useShell,
+  AppShell, Button, Logo, Row, ScrollEdge, SearchField, Sidebar, SidebarGroup, SidebarItem, Tab, TabBar, Text, Toolbar,
+  useShell,
 } from '@anaya/ui';
 import { usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
@@ -42,7 +43,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const ungrouped = enabledModules.filter((module) => !module.group);
   const sidebar = (
     <Sidebar
-      brand={<Text variant="headline">Anaya</Text>}
+      brand={
+        <Row gap="xs" align="center">
+          <Logo size="small" />
+          <Text variant="headline">Anaya</Text>
+        </Row>
+      }
       currentItemId={current}
       isOpen={sidebarOpen}
       items={
