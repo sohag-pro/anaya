@@ -1,9 +1,10 @@
-/* Reduce motion (§5.9). Presses stop scaling and slow transitions run as fast as the quick ones. The live pulse flattens the same way. */
+/* Reduce motion (§5.9). Presses stop scaling and slow transitions run as fast as the quick ones. The live pulse flattens the same way. A switch's thumb jumps instead of sliding. */
 :root[data-motion="reduced"] {
   --press-scale: 1;
   --duration-base: var(--duration-fast);
   --duration-slow: var(--duration-fast);
   --duration-live: var(--duration-fast);
+  --switch-thumb-duration: 0s;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -12,5 +13,6 @@
     --duration-base: var(--duration-fast);
     --duration-slow: var(--duration-fast);
     --duration-live: var(--duration-fast);
+    --switch-thumb-duration: 0s;
   }
 }
