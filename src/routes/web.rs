@@ -1,10 +1,12 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{auth, home, settings};
+use crate::http::handlers::{auth, home, privacy, settings};
 use crate::http::middleware::ensure_two_factor;
 
 pub fn routes(route: &mut Router) {
+    route.get("/privacy", privacy::show);
+
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", auth::session::create);
         route.post("/login", auth::session::store);

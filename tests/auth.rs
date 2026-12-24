@@ -127,3 +127,12 @@ async fn signed_in_visitors_skip_the_sign_in_page(app: Application) -> laravel::
     app.get("/login").acting_as(&user).await.assert_redirect_to("/");
     Ok(())
 }
+
+#[laravel::test]
+async fn the_privacy_policy_is_public(app: Application) {
+    app.get("/privacy")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Privacy");
+}

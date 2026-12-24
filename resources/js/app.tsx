@@ -4,7 +4,7 @@ import { createInertiaApp, router } from '@inertiajs/react';
 import { AppLayout } from './layouts/AppLayout';
 
 // Sign-in and error pages stand alone; every other page sits in the shell, which persists across visits.
-const standalone = (name: string) => name === 'Error' || name.startsWith('Auth/');
+const standalone = (name: string) => name === 'Error' || name === 'Privacy' || name.startsWith('Auth/');
 
 void createInertiaApp({
   serverHead: true,
