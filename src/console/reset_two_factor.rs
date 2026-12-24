@@ -2,7 +2,7 @@ use laravel::console::{Console, command};
 use laravel::model::update;
 use laravel::time::Timestamp;
 
-use crate::models::{TrustedDevice, User};
+use crate::models::{Passkey, TrustedDevice, User};
 
 /// Remove every second factor from an account and forget its trusted browsers, for when the
 /// authenticator app is lost. The operator then signs in with the password and enrolls again.
@@ -37,13 +37,14 @@ pub async fn reset_two_factor(
         two_factor_last_used_step: None::<i64>,
     })
     .await?;
+    let passkeys = Passkey::query().filter(Passkey::user_id.eq(user.id)).delete().await?;
     let forgotten = TrustedDevice::query()
         .filter(TrustedDevice::user_id.eq(user.id))
         .delete()
         .await?;
 
     console.success(format!(
-        "Removed the second factors from {email} and forgot {forgotten} trusted browsers."
+        "Removed the authenticator app and {passkeys} passkeys from {email}, and forgot {forgotten} trusted browsers."
     ));
     Ok(0)
 }

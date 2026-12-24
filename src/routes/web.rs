@@ -10,6 +10,8 @@ pub fn routes(route: &mut Router) {
         route.post("/login", auth::session::store);
         route.get("/login/two-factor", auth::two_factor::create);
         route.post("/login/two-factor", auth::two_factor::store);
+        route.post("/login/passkey/options", auth::passkey::options);
+        route.post("/login/passkey", auth::passkey::store);
     });
 
     route
@@ -31,6 +33,9 @@ pub fn routes(route: &mut Router) {
                 settings::devices::forget_browser,
             );
             route.post("/settings/security/sign-out-others", settings::devices::sign_out_others);
+            route.post("/settings/security/passkeys/options", settings::passkeys::options);
+            route.post("/settings/security/passkeys", settings::passkeys::store);
+            route.delete("/settings/security/passkeys/{id}", settings::passkeys::destroy);
             route.post("/logout", auth::session::destroy);
         });
 

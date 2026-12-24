@@ -61,7 +61,7 @@ pub async fn store(auth: Auth<User>, session: Session, login: ValidRequest<Login
         rate_limit::clear(key).await?;
     }
 
-    if user.has_second_factor() && !trusted::is_trusted(&user, login.request()).await? {
+    if user.has_second_factor().await? && !trusted::is_trusted(&user, login.request()).await? {
         session.regenerate()?;
         session.put(PENDING_USER, user.id);
         session.put(PENDING_REMEMBER, login.remember);

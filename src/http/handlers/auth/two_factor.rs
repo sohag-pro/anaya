@@ -23,11 +23,16 @@ pub struct Challenge {
 
 /// The user waiting on a second factor, reloaded on every request so that a factor reset or a
 /// stale tab sends the visitor back to the password step.
-async fn pending_user(session: &Session) -> laravel::Result<Option<User>> {
+pub async fn pending_user(session: &Session) -> laravel::Result<Option<User>> {
     let Some(id) = session.get::<u64>(PENDING_USER) else {
         return Ok(None);
     };
-    let user = User::find(id).await?.filter(User::has_totp);
+    let mut user = User::find(id).await?;
+    if let Some(found) = &user
+        && !found.has_second_factor().await?
+    {
+        user = None;
+    }
     if user.is_none() {
         session.forget(PENDING_USER);
         session.forget(PENDING_REMEMBER);
@@ -47,7 +52,11 @@ pub async fn create(session: Session) -> laravel::Result<Response> {
     let Some(user) = pending_user(&session).await? else {
         return Ok(redirect!(session::create).into_response());
     };
-    Ok(inertia::render("Auth/TwoFactor", json!({ "email": user.email })).into_response())
+    Ok(inertia::render(
+        "Auth/TwoFactor",
+        json!({ "email": user.email, "hasTotp": user.has_totp(), "hasPasskey": user.has_passkey().await? }),
+    )
+    .into_response())
 }
 
 pub async fn store(

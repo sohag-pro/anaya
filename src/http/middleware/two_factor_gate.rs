@@ -25,7 +25,7 @@ pub async fn ensure_two_factor(
         return Ok(next.run(request).await);
     };
 
-    if !user.has_second_factor() {
+    if !user.has_second_factor().await? {
         if reachable_without_factor(request.path()) {
             return Ok(next.run(request).await);
         }

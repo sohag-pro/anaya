@@ -9,7 +9,7 @@ use serde_json::json;
 
 use crate::http::handlers::settings::devices;
 use crate::models::User;
-use crate::two_factor::{MUST_ENROLL, PASSED, sudo, totp};
+use crate::two_factor::{self, MUST_ENROLL, PASSED, sudo, totp};
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -42,6 +42,18 @@ pub async fn show(user: Authenticated<User>, session: Session, request: Request)
     };
 
     let sessions = devices::sessions(&user, &session).await?;
+    let passkeys: Vec<_> = two_factor::passkeys::of(&user)
+        .await?
+        .into_iter()
+        .map(|passkey| {
+            json!({
+                "id": passkey.id,
+                "name": passkey.name,
+                "createdAt": passkey.created_at,
+                "lastUsedAt": passkey.last_used_at,
+            })
+        })
+        .collect();
     let trusted_browsers = devices::trusted_browsers(&user, &request).await?;
 
     Ok(inertia::render(
@@ -55,6 +67,7 @@ pub async fn show(user: Authenticated<User>, session: Session, request: Request)
                 "confirmedAt": user.two_factor_confirmed_at,
                 "enrolling": enrolling,
             },
+            "passkeys": passkeys,
             "sessions": sessions,
             "trustedBrowsers": trusted_browsers,
         }),
