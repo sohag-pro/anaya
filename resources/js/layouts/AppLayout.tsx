@@ -1,0 +1,78 @@
+import {
+  AppShell, Button, ScrollEdge, SearchField, Sidebar, SidebarGroup, SidebarItem, Tab, TabBar, Text, Toolbar, useShell,
+} from '@anaya/ui';
+import { usePage } from '@inertiajs/react';
+import { useState, type ReactNode } from 'react';
+import { enabledModules, moduleForPath, type Module, type ModuleGroup } from '../domain/modules';
+
+const groups: ModuleGroup[] = ['Engineering', 'Life', 'Home'];
+// The phone tab bar keeps the four most used sections; the rest sit behind More (design doc §9.1).
+const tabIds = ['overview', 'inbox', 'missions', 'assistant'];
+
+function sidebarGroup(key: string, members: Module[], label?: string) {
+  if (members.length === 0) return null;
+  return (
+    <SidebarGroup key={key} label={label}>
+      {members.map((module) => (
+        <SidebarItem key={module.id} id={module.id} icon={module.icon} label={module.label} href={module.route} />
+      ))}
+    </SidebarGroup>
+  );
+}
+
+function AppToolbar({ onToggleSidebar }: { onToggleSidebar: () => void }) {
+  const { densityComputed } = useShell();
+  return (
+    <Toolbar>
+      {densityComputed === 'medium' && <Button variant="glass" size="lg" icon="sidebar" label="Show sidebar" onPress={onToggleSidebar} />}
+      {/* On regular the capsule already blurs, so the field inside it does not (§5.3). */}
+      <SearchField variant={densityComputed === 'regular' ? 'inline' : 'glass'} aria-label="Search" placeholder="Search" />
+    </Toolbar>
+  );
+}
+
+export function AppLayout({ children }: { children: ReactNode }) {
+  const { url } = usePage();
+  const path = url.split('?')[0] ?? '/';
+  const current = moduleForPath(path)?.id ?? 'overview';
+  // At medium the sidebar floats over the page and stays open only on the page it was opened from.
+  const [sidebarOpenOn, setSidebarOpenOn] = useState<string | null>(null);
+  const sidebarOpen = sidebarOpenOn === path;
+
+  const ungrouped = enabledModules.filter((module) => !module.group);
+  const sidebar = (
+    <Sidebar
+      brand={<Text variant="headline">Anaya</Text>}
+      currentItemId={current}
+      isOpen={sidebarOpen}
+      items={
+        <>
+          {sidebarGroup('top', ungrouped.filter((module) => module.id !== 'settings'))}
+          {groups.map((group) => sidebarGroup(group, enabledModules.filter((module) => module.group === group), group))}
+          {sidebarGroup('bottom', ungrouped.filter((module) => module.id === 'settings'))}
+        </>
+      }
+    />
+  );
+  const tabs = tabIds.map((id) => enabledModules.find((module) => module.id === id)).filter((module) => module !== undefined);
+  const tabBar = (
+    <TabBar
+      currentItemId={tabs.some((module) => module.id === current) ? current : 'more'}
+      items={
+        <>
+          {tabs.map((module) => (
+            <Tab key={module.id} id={module.id} icon={module.icon} label={module.label} href={module.route} />
+          ))}
+          <Tab id="more" icon="ellipsis" label="More" href="/more" />
+        </>
+      }
+    />
+  );
+
+  return (
+    <AppShell sidebar={sidebar} toolbar={<AppToolbar onToggleSidebar={() => setSidebarOpenOn(sidebarOpen ? null : path)} />} tabBar={tabBar}>
+      <ScrollEdge />
+      {children}
+    </AppShell>
+  );
+}
