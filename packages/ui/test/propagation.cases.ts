@@ -836,6 +836,25 @@ const checkbox: PropagationCase[] = [
   { token: '--checkbox-disabled-opacity', sentinel: '0.7', component: 'Checkbox', select: '.a-checkbox[data-disabled]', read: style('opacity'), expected: '0.7', unchanged: '.a-checkbox:not([data-disabled])' },
 ];
 
+const standaloneGroup = '.a-form-section-body:not(.a-surface .a-form-section-body)';
+const nestedGroup = '.a-surface .a-form-section-body';
+
+const form: PropagationCase[] = [
+  { token: '--form-gap', sentinel: length, component: 'Form', select: '.a-form', read: style('row-gap'), expected: length },
+  { token: '--form-section-gap', sentinel: length, component: 'Form', select: '.a-form-section', read: style('row-gap'), expected: length },
+  { token: '--form-section-padding-inline', sentinel: length, component: 'Form', select: '.a-form-section-title, .a-form-section-footer', read: style('padding-left'), expected: length },
+  { token: '--form-section-title-font', sentinel: font, component: 'Form', select: '.a-form-section-title', read: style('font-size'), expected: '21px' },
+  { token: '--form-section-title-tracking', sentinel: length, component: 'Form', select: '.a-form-section-title', read: style('letter-spacing'), expected: length },
+  { token: '--form-section-title-color', sentinel: color, component: 'Form', select: '.a-form-section-title', read: style('color'), expected: color },
+  { token: '--form-section-footer-font', sentinel: font, component: 'Form', select: '.a-form-section-footer', read: style('font-size'), expected: '21px' },
+  { token: '--form-section-footer-tracking', sentinel: length, component: 'Form', select: '.a-form-section-footer', read: style('letter-spacing'), expected: length },
+  { token: '--form-section-footer-color', sentinel: color, component: 'Form', select: '.a-form-section-footer', read: style('color'), expected: color },
+  { token: '--form-section-bg-standalone', sentinel: color, component: 'Form', select: standaloneGroup, read: style('background-color'), expected: color, unchanged: nestedGroup },
+  { token: '--form-section-shadow-standalone', sentinel: shadow, component: 'Form', select: standaloneGroup, read: style('box-shadow'), expected: shadowComputed, unchanged: nestedGroup },
+  { token: '--form-row-padding-block', sentinel: length, component: 'FormRow', select: '.a-form-row', read: style('padding-top'), expected: length },
+  { token: '--form-row-padding-inline', sentinel: length, component: 'FormRow', select: '.a-form-row', read: style('padding-left'), expected: length },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -848,4 +867,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...system];

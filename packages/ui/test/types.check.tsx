@@ -1,4 +1,4 @@
-import { Button, Card, Checkbox, SearchField, Columns, Icon, Link, Row, Stack, Surface, Text, TextField, gaps, ratios } from '../src/index';
+import { Button, Card, Checkbox, Form, FormRow, FormSection, SearchField, Columns, Icon, Link, Row, Stack, Surface, Text, TextField, gaps, ratios } from '../src/index';
 import type { CardProps, GridProps, IconProps, Ratio, RowProps, StackProps, SurfaceProps, TextProps } from '../src/index';
 
 // @ts-expect-error unknown icon names fail the type check (§5.10)
@@ -51,3 +51,12 @@ export type Exported = [CardProps, GridProps, IconProps, RowProps, StackProps, S
 <Checkbox aria-label="Stay signed in" />;
 // @ts-expect-error checkboxes take no className
 <Checkbox className="x">Stay signed in</Checkbox>;
+
+// @ts-expect-error a form needs children
+<Form />;
+// @ts-expect-error forms take no className
+<Form className="x">x</Form>;
+// @ts-expect-error a form section takes no className
+<FormSection className="x">x</FormSection>;
+// @ts-expect-error unknown form row variants fail the type check
+<FormRow variant="buttons">x</FormRow>;

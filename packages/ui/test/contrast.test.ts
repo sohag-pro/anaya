@@ -295,7 +295,8 @@ describe('gate pins', () => {
         applySettings({ ...base, appearance, ...flags });
         const s = buildSurfaces(mode === 'default' ? readSaturation() : null);
         const fill = read('--text-field-bg');
-        const bases = [...s.regular, ...s.thick, { name: 'regular-solid', color: composite(read('--material-regular-solid'), read('--backdrop-base')) }];
+        const group = read('--form-section-bg-standalone');
+        const bases = [...s.regular, ...s.thick, ...s.backdrop.map((b) => ({ name: `group/${b.name}`, color: composite(group, b.color) }))];
         const fields = bases.map((b) => ({ name: `field/${b.name}`, color: composite(fill, b.color) }));
         const failures: string[] = [];
         const prefix = `${appearance} ${mode}`;
