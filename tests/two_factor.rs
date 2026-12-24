@@ -181,3 +181,14 @@ async fn signing_out_forgets_the_trusted_browser(app: Application) -> laravel::R
     app.assert_database_empty("trusted_devices").await;
     Ok(())
 }
+
+#[laravel::test]
+async fn form_posts_are_gated_too(app: Application) -> laravel::Result<()> {
+    let user = enrolled_operator().await?;
+
+    app.post("/settings/security/totp")
+        .acting_as(&user)
+        .await
+        .assert_redirect_to("/login/two-factor");
+    Ok(())
+}

@@ -18,6 +18,14 @@ pub fn routes(route: &mut Router) {
         .group(|route| {
             route.get("/", home::show);
             route.get("/settings/security", settings::security::show);
+            route.post(
+                "/settings/security/confirm-password",
+                settings::security::confirm_password,
+            );
+            route.post("/settings/security/totp", settings::security::start_totp);
+            route.post("/settings/security/totp/confirm", settings::security::confirm_totp);
+            route.delete("/settings/security/totp/pending", settings::security::cancel_totp);
+            route.delete("/settings/security/totp", settings::security::disable_totp);
             route.post("/logout", auth::session::destroy);
         });
 

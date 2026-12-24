@@ -1,3 +1,4 @@
+pub mod sudo;
 pub mod totp;
 pub mod trusted;
 
