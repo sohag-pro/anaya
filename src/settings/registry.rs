@@ -47,4 +47,29 @@ pub static REGISTRY: &[Setting] = &[
         kind: Kind::Bool,
         default: "false",
     },
+    // Deadlines: which calendar events count, and the morning list. One phrase per line.
+    Setting {
+        key: "deadlines.track_phrases",
+        section: "deadlines",
+        kind: Kind::Text { max: 2000 },
+        default: "\"assignment\\nquiz\\nexam\\ndeadline\\nlast day\\nwithdrawal\\ncourse drop\\nregistration period ends\\nlate registration ends\"",
+    },
+    Setting {
+        key: "deadlines.ignore_phrases",
+        section: "deadlines",
+        kind: Kind::Text { max: 2000 },
+        default: "\"grades published\\nfirst day of\\nstarts\\ndiscussion forum\\nkick off\\nregister for next term\"",
+    },
+    Setting {
+        key: "deadlines.digest",
+        section: "deadlines",
+        kind: Kind::Bool,
+        default: "true",
+    },
+    Setting {
+        key: "deadlines.digest_hour",
+        section: "deadlines",
+        kind: Kind::Int { min: 0, max: 23 },
+        default: "7",
+    },
 ];
