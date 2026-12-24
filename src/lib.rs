@@ -8,6 +8,7 @@ pub mod models;
 pub mod routes;
 #[path = "../database/seeders/mod.rs"]
 pub mod seeders;
+pub mod settings;
 pub mod testing;
 pub mod two_factor;
 

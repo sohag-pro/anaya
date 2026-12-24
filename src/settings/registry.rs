@@ -1,0 +1,43 @@
+//! Every setting the app reads. Modules add their section here when they land.
+
+use super::{Kind, Setting};
+
+pub static REGISTRY: &[Setting] = &[
+    // Appearance (§6.8). The values match `UiSettings` in `@anaya/ui`.
+    Setting {
+        key: "appearance.mode",
+        section: "appearance",
+        kind: Kind::Choice(&["system", "light", "dark"]),
+        default: "\"system\"",
+    },
+    Setting {
+        key: "appearance.accent",
+        section: "appearance",
+        kind: Kind::Choice(&["blue", "purple", "pink", "red", "orange", "yellow", "green", "graphite"]),
+        default: "\"blue\"",
+    },
+    Setting {
+        key: "appearance.text_size",
+        section: "appearance",
+        kind: Kind::Choice(&["smaller", "default", "larger", "largest"]),
+        default: "\"default\"",
+    },
+    Setting {
+        key: "appearance.reduce_transparency",
+        section: "appearance",
+        kind: Kind::Bool,
+        default: "false",
+    },
+    Setting {
+        key: "appearance.increase_contrast",
+        section: "appearance",
+        kind: Kind::Bool,
+        default: "false",
+    },
+    Setting {
+        key: "appearance.reduce_motion",
+        section: "appearance",
+        kind: Kind::Bool,
+        default: "false",
+    },
+];
