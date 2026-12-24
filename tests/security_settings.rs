@@ -2,15 +2,7 @@ mod support;
 
 use app::models::User;
 use laravel::testing::prelude::*;
-use serde_json::Value;
 use support::*;
-
-fn sudo_session() -> Value {
-    json!({
-        "two_factor": { "passed": true },
-        "auth": { "password_confirmed_at": laravel::now().timestamp().as_second() },
-    })
-}
 
 async fn reload(user: &User) -> laravel::Result<User> {
     Ok(User::find(user.id).await?.expect("the operator"))

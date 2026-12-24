@@ -45,3 +45,22 @@ pub fn pending_session(user: &User) -> Value {
 pub fn passed_session() -> Value {
     json!({ "two_factor": { "passed": true } })
 }
+
+/// A passkey row. Its credential is not a real key, so it can't sign in.
+pub async fn stored_passkey(user: &User) -> laravel::Result<app::models::Passkey> {
+    create!(app::models::Passkey {
+        user_id: user.id,
+        name: "Laptop",
+        credential_id: format!("credential-{}", user.id),
+        credential: "{}",
+    })
+    .await
+}
+
+/// A session that passed both steps and has the sudo window open.
+pub fn sudo_session() -> Value {
+    json!({
+        "two_factor": { "passed": true },
+        "auth": { "password_confirmed_at": laravel::now().timestamp().as_second() },
+    })
+}
