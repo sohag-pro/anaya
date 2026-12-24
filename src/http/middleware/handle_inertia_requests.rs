@@ -11,7 +11,10 @@ impl inertia::Middleware for HandleInertiaRequests {
         let user: Option<User> = request.user().await?;
         // Counts beside module names in the sidebar, keyed by module id. Zero hides the badge.
         let badges = match &user {
-            Some(user) => json!({ "tasks": crate::tasks::badge(user.id).await? }),
+            Some(user) => json!({
+                "tasks": crate::tasks::badge(user.id).await?,
+                "services": crate::uptime::attention().await?,
+            }),
             None => json!({}),
         };
 

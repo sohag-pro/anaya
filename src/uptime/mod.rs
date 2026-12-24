@@ -9,7 +9,7 @@ use laravel::time::tz::TimeZone;
 use laravel::time::{Timestamp, ToSpan};
 
 use crate::config::uptime::Uptime;
-use crate::models::{AlertKind, UptimeEvent, UptimeMonitor, UptimeSync};
+use crate::models::{AlertKind, MonitorState, UptimeEvent, UptimeMonitor, UptimeSync};
 
 pub mod client;
 pub mod digest;
@@ -338,6 +338,15 @@ pub async fn board() -> laravel::Result<Vec<UptimeMonitor>> {
         .await?;
     monitors.sort_by_key(|monitor| (monitor.state().rank(), monitor.name.to_lowercase()));
     Ok(monitors)
+}
+
+/// The sidebar badge: monitors on the board that are offline or degraded.
+pub async fn attention() -> laravel::Result<usize> {
+    Ok(board()
+        .await?
+        .iter()
+        .filter(|monitor| matches!(monitor.state(), MonitorState::Offline | MonitorState::Degraded))
+        .count())
 }
 
 /// The root domain a monitor watches, for grouping: the last two labels of its host.
