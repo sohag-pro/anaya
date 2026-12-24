@@ -6,6 +6,8 @@ pub mod alerts;
 pub mod devices;
 pub mod oui;
 pub mod router;
+pub mod speed;
+pub mod wan;
 
 pub const NOT_CONFIGURED: &str = "The router isn't set up.";
 
@@ -44,4 +46,13 @@ pub async fn poll() -> laravel::Result<Result<usize, router::RouterError>> {
         alerts::send_new_device(&mut device).await?;
     }
     Ok(Ok(fresh.len()))
+}
+
+/// The per-minute uplink check.
+pub async fn watch() -> laravel::Result<Result<Vec<wan::Sample>, router::RouterError>> {
+    let config = config();
+    if !config.configured() {
+        return Ok(Ok(Vec::new()));
+    }
+    wan::check(&router::Router::new(config.clone()), &config).await
 }

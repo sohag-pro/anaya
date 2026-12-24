@@ -32,6 +32,9 @@ pub fn configure() -> ApplicationBuilder {
             ("TRUENAS_HOST", ""),
             ("TRUENAS_API_KEY", ""),
             ("TRUENAS_PROBE_TOKEN", ""),
+            ("MIKROTIK_HOST", ""),
+            ("MIKROTIK_USER", ""),
+            ("MIKROTIK_PASSWORD", ""),
         ])
         .refresh_database()
 }
