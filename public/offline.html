@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <title>Offline · Anaya</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <style>
+      /* A standalone page the service worker serves without the app's CSS, so it carries its own few rules. */
+      :root { font-family: system-ui, sans-serif; background: light-dark(#EEF1F9, #0A0D24); color: light-dark(#1D1D1F, #FFFFFF); }
+      body { margin: 0; min-block-size: 100dvh; display: grid; place-items: center; text-align: center; padding: 24px; box-sizing: border-box; }
+      img { inline-size: 64px; block-size: 64px; }
+      h1 { font-size: 22px; font-weight: 600; margin: 16px 0 8px; }
+      p { margin: 0 0 20px; opacity: 0.7; }
+      button { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 10px 20px; background: #0A84FF; color: #FFFFFF; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icons/app-icon.svg" alt="">
+      <h1>You're offline</h1>
+      <p>Anaya can't reach its server. It will load again when the connection is back.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+  </body>
+</html>
