@@ -24,6 +24,8 @@ pub fn configure() -> ApplicationBuilder {
             ("SESSION_DRIVER", "memory"),
             ("SMS_SENDER", "log"),
             ("WORKFLOW_STORE", "memory"),
+            ("WEBPUSH_VAPID_PUBLIC_KEY", ""),
+            ("WEBPUSH_VAPID_PRIVATE_KEY", ""),
         ])
         .refresh_database()
 }
