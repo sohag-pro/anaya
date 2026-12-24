@@ -1,0 +1,385 @@
+import { useMemo, useState, type FormEvent } from 'react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
+import {
+  Banner,
+  Button,
+  CheckCircle,
+  Dot,
+  Form,
+  FormRow,
+  FormSection,
+  List,
+  ListRow,
+  Menu,
+  MenuItem,
+  MenuTrigger,
+  Page,
+  PageHeader,
+  Row,
+  Section,
+  SegmentedControl,
+  Select,
+  Sheet,
+  Stack,
+  Text,
+  TextArea,
+  TextField,
+  useShell,
+} from '@anaya/ui';
+import {
+  bucketTitles,
+  duePresets,
+  groupActive,
+  presetDue,
+  priorities,
+  priorityLabel,
+  priorityTone,
+  statusLabel,
+  type DuePreset,
+  type Priority,
+  type Task,
+} from '@/domain/tasks';
+import { formatDue, formatRelative } from '@/lib/format';
+
+type View = 'inbox' | 'active' | 'done';
+
+interface Props {
+  view: View;
+  tasks: Task[];
+  counts: { inbox: number; active: number; overdue: number };
+  timezone: string;
+  status: string | null;
+  [key: string]: unknown;
+}
+
+const keep = { preserveScroll: true } as const;
+
+export default function TasksIndex() {
+  const { view, tasks, counts, timezone, status } = usePage<Props>().props;
+  const compact = useShell().densityComputed === 'compact';
+  // A notification opens the task it is about: /tasks?task=12.
+  const [editing, setEditing] = useState<Task | 'new' | null>(() => {
+    const id = Number(new URLSearchParams(window.location.search).get('task'));
+    return (id && tasks.find((candidate) => candidate.id === id)) || null;
+  });
+  // The sheet keeps its task while it closes, so the content stays put during the animation.
+  const [sheetOpen, setSheetOpen] = useState(editing !== null);
+  const edit = (task: Task | 'new') => {
+    setEditing(task);
+    setSheetOpen(true);
+  };
+
+  const views = [
+    { id: 'inbox', label: counts.inbox > 0 ? `Inbox (${counts.inbox})` : 'Inbox' },
+    { id: 'active', label: 'Active' },
+    { id: 'done', label: 'Done' },
+  ];
+
+  const subtitle = counts.overdue > 0 ? `${counts.active} open · ${counts.overdue} overdue` : `${counts.active} open`;
+
+  return (
+    <Page width="readable">
+      <Head title="Tasks" />
+      <PageHeader
+        title="Tasks"
+        subtitle={subtitle}
+        actions={
+          compact ? undefined : (
+            <Button variant="primary" icon="plus" onPress={() => edit('new')}>
+              New task
+            </Button>
+          )
+        }
+      />
+      <Stack gap="section">
+        {status ? <Banner tone="success">{status}</Banner> : null}
+        <Row gap="sm" align="center" justify="between">
+          <SegmentedControl
+            label="Show"
+            items={views}
+            selectedKey={view}
+            onSelectionChange={(key) => router.get('/tasks', key === 'active' ? {} : { view: key }, keep)}
+          />
+          {/* On a phone the toolbar's search floats where the header action would sit. */}
+          {compact ? <Button variant="primary" icon="plus" label="New task" onPress={() => edit('new')} /> : null}
+        </Row>
+        {view === 'active' ? (
+          <ActiveList tasks={tasks} timezone={timezone} onEdit={edit} />
+        ) : view === 'inbox' ? (
+          <InboxList tasks={tasks} timezone={timezone} onEdit={edit} />
+        ) : (
+          <DoneList tasks={tasks} />
+        )}
+      </Stack>
+      {editing !== null ? (
+        <TaskSheet
+          key={editing === 'new' ? 'new' : editing.id}
+          task={editing === 'new' ? null : editing}
+          isOpen={sheetOpen}
+          timezone={timezone}
+          onClose={() => setSheetOpen(false)}
+        />
+      ) : null}
+    </Page>
+  );
+}
+
+function Empty({ children }: { children: string }) {
+  return (
+    <Text as="p" color="secondary">
+      {children}
+    </Text>
+  );
+}
+
+function dueLine(task: Task, timezone: string): string | null {
+  const parts: string[] = [];
+  if (task.dueAt) parts.push(formatDue(task.dueAt, timezone));
+  if (task.status === 'doing' || task.status === 'snoozed') parts.push(statusLabel[task.status]);
+  const firstLine = task.notes?.split('\n').find((line) => line.trim());
+  if (firstLine) parts.push(firstLine.trim());
+  return parts.length > 0 ? parts.join(' · ') : null;
+}
+
+/** The priority, when it stands out, then the due line. */
+function TaskSubtitle({ task, line }: { task: Task; line: string | null }) {
+  const tone = priorityTone(task.priority);
+  if (!tone) return line;
+  return (
+    <Row gap="xs" align="center">
+      <Dot tone={tone} />
+      <span>{line ? `${priorityLabel(task.priority)} · ${line}` : priorityLabel(task.priority)}</span>
+    </Row>
+  );
+}
+
+const act = (task: Task, action: string) => router.post(`/tasks/${task.id}/${action}`, {}, keep);
+const snooze = (task: Task, preset: string) => router.post(`/tasks/${task.id}/snooze/${preset}`, {}, keep);
+const remove = (task: Task) => router.delete(`/tasks/${task.id}`, keep);
+
+function ActiveList({ tasks, timezone, onEdit }: { tasks: Task[]; timezone: string; onEdit(task: Task): void }) {
+  // The clock when the list rendered from the server; each visit or reload brings a fresh one.
+  const [now] = useState(() => new Date());
+  const groups = useMemo(() => groupActive(tasks, now, timezone), [tasks, now, timezone]);
+  if (groups.length === 0) return <Empty>Nothing to do. Add a task with New task.</Empty>;
+
+  return (
+    <>
+      {groups.map(({ bucket, tasks: members }) => (
+        <Section key={bucket} title={bucketTitles[bucket]} count={members.length}>
+          <List>
+            {members.map((task) => (
+              <ListRow
+                key={task.id}
+                leading={
+                  <CheckCircle checked={false} label={`Mark ${task.title} done`} onChange={() => act(task, 'done')} />
+                }
+                title={task.title}
+                subtitle={<TaskSubtitle task={task} line={dueLine(task, timezone)} />}
+                trailing={
+                  <MenuTrigger>
+                    <Button variant="plain" icon="ellipsis" label={`Actions for ${task.title}`} />
+                    <Menu>
+                      {task.status !== 'doing' ? (
+                        <MenuItem id="start" label="Start" onAction={() => act(task, 'start')} />
+                      ) : null}
+                      <MenuItem id="1h" label="Snooze 1 hour" onAction={() => snooze(task, '1h')} />
+                      <MenuItem id="3h" label="Snooze 3 hours" onAction={() => snooze(task, '3h')} />
+                      <MenuItem id="tomorrow" label="Tomorrow at 9:00" onAction={() => snooze(task, 'tomorrow')} />
+                      <MenuItem id="next_week" label="Next Monday at 9:00" onAction={() => snooze(task, 'next_week')} />
+                      <MenuItem id="edit" label="Edit" onAction={() => onEdit(task)} />
+                      <MenuItem id="discard" label="Discard" onAction={() => act(task, 'discard')} />
+                      <MenuItem id="delete" label="Delete" destructive onAction={() => remove(task)} />
+                    </Menu>
+                  </MenuTrigger>
+                }
+              />
+            ))}
+          </List>
+        </Section>
+      ))}
+    </>
+  );
+}
+
+function InboxList({ tasks, timezone, onEdit }: { tasks: Task[]; timezone: string; onEdit(task: Task): void }) {
+  if (tasks.length === 0)
+    return <Empty>Nothing waiting. Tasks found in your notes and messages land here first.</Empty>;
+
+  return (
+    <List>
+      {tasks.map((task) => (
+        <ListRow
+          key={task.id}
+          title={task.title}
+          subtitle={
+            <TaskSubtitle
+              task={task}
+              line={task.status === 'needs_clarification' ? statusLabel[task.status] : dueLine(task, timezone)}
+            />
+          }
+          trailing={
+            <Row gap="xs" align="center">
+              {task.status === 'proposed' ? (
+                <Button variant="tinted" size="sm" onPress={() => act(task, 'approve')}>
+                  Add
+                </Button>
+              ) : null}
+              <MenuTrigger>
+                <Button variant="plain" icon="ellipsis" label={`Actions for ${task.title}`} />
+                <Menu>
+                  <MenuItem id="edit" label="Edit" onAction={() => onEdit(task)} />
+                  <MenuItem id="discard" label="Discard" onAction={() => act(task, 'discard')} />
+                </Menu>
+              </MenuTrigger>
+            </Row>
+          }
+        />
+      ))}
+    </List>
+  );
+}
+
+/** "just now", "2 hours ago". */
+const doneWhen = (iso: string) => {
+  const relative = formatRelative(iso);
+  return relative === 'now' ? 'just now' : relative;
+};
+
+function DoneList({ tasks }: { tasks: Task[] }) {
+  if (tasks.length === 0) return <Empty>Nothing done yet.</Empty>;
+
+  return (
+    <List>
+      {tasks.map((task) => (
+        <ListRow
+          key={task.id}
+          leading={
+            <CheckCircle
+              checked={task.status === 'done'}
+              label={`Reopen ${task.title}`}
+              onChange={() => act(task, 'reopen')}
+            />
+          }
+          title={task.title}
+          subtitle={
+            task.status === 'done' && task.completedAt ? `Done ${doneWhen(task.completedAt)}` : statusLabel[task.status]
+          }
+          trailing={
+            <MenuTrigger>
+              <Button variant="plain" icon="ellipsis" label={`Actions for ${task.title}`} />
+              <Menu>
+                <MenuItem id="reopen" label="Reopen" onAction={() => act(task, 'reopen')} />
+                <MenuItem id="delete" label="Delete" destructive onAction={() => remove(task)} />
+              </Menu>
+            </MenuTrigger>
+          }
+        />
+      ))}
+    </List>
+  );
+}
+
+interface FormData {
+  title: string;
+  notes: string;
+  priority: Priority;
+  due: DuePreset | 'keep';
+}
+
+function TaskSheet({
+  task,
+  isOpen,
+  timezone,
+  onClose,
+}: {
+  task: Task | null;
+  isOpen: boolean;
+  timezone: string;
+  onClose(): void;
+}) {
+  const form = useForm<FormData>({
+    title: task?.title ?? '',
+    notes: task?.notes ?? '',
+    priority: task?.priority ?? 'p2',
+    due: task?.dueAt ? 'keep' : 'none',
+  });
+
+  const dueItems = task?.dueAt ? [{ id: 'keep', label: formatDue(task.dueAt, timezone) }, ...duePresets] : duePresets;
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    form.transform((data) => ({
+      title: data.title,
+      notes: data.notes,
+      priority: data.priority,
+      due_at: data.due === 'keep' ? task?.dueAt : presetDue(data.due, timezone),
+    }));
+    const options = { ...keep, onSuccess: onClose };
+    if (task) form.put(`/tasks/${task.id}`, options);
+    else form.post('/tasks', options);
+  };
+
+  return (
+    <Sheet isOpen={isOpen} onOpenChange={(open) => !open && onClose()} title={task ? 'Edit task' : 'New task'}>
+      <Form onSubmit={submit} validationErrors={form.errors} aria-label={task ? 'Edit task' : 'New task'}>
+        <Stack gap="lg">
+          <FormSection>
+            <FormRow>
+              <TextField
+                label="Title"
+                name="title"
+                isRequired
+                autoFocus={!task}
+                value={form.data.title}
+                errorMessage={form.errors.title}
+                onChange={(value) => {
+                  form.setData('title', value);
+                  form.clearErrors('title');
+                }}
+              />
+            </FormRow>
+            <FormRow>
+              <Select
+                label="Due"
+                name="due"
+                items={dueItems}
+                selectedKey={form.data.due}
+                onSelectionChange={(key) => key && form.setData('due', key as FormData['due'])}
+              />
+            </FormRow>
+            <FormRow>
+              <Select
+                label="Priority"
+                name="priority"
+                items={priorities}
+                selectedKey={form.data.priority}
+                onSelectionChange={(key) => key && form.setData('priority', key as Priority)}
+              />
+            </FormRow>
+            <FormRow>
+              <TextArea
+                label="Notes"
+                name="notes"
+                value={form.data.notes}
+                errorMessage={form.errors.notes}
+                onChange={(value) => {
+                  form.setData('notes', value);
+                  form.clearErrors('notes');
+                }}
+              />
+            </FormRow>
+          </FormSection>
+          <FormRow variant="actions">
+            <Button variant="plain" onPress={onClose}>
+              Cancel
+            </Button>
+            <Button variant="primary" type="submit" isPending={form.processing}>
+              {task ? 'Save' : 'Add task'}
+            </Button>
+          </FormRow>
+        </Stack>
+      </Form>
+    </Sheet>
+  );
+}

@@ -21,7 +21,7 @@ export const modules: Module[] = [
   { id: 'missions', label: 'Missions', icon: 'missions', hue: 'purple', group: 'Engineering', route: '/missions', enabled: false },
   { id: 'reviews', label: 'Reviews', icon: 'reviews', hue: 'orange', group: 'Engineering', route: '/reviews', enabled: false },
   { id: 'security', label: 'Security', icon: 'security', hue: 'red', group: 'Engineering', route: '/security', enabled: false },
-  { id: 'tasks', label: 'Tasks', icon: 'tasks', hue: 'blue', group: 'Life', route: '/tasks', enabled: false },
+  { id: 'tasks', label: 'Tasks', icon: 'tasks', hue: 'blue', group: 'Life', route: '/tasks', enabled: true },
   { id: 'calendar', label: 'Calendar', icon: 'calendar', hue: 'indigo', group: 'Life', route: '/calendar', enabled: false },
   { id: 'notes', label: 'Notes', icon: 'notes', hue: 'yellow', group: 'Life', route: '/notes', enabled: false },
   { id: 'people', label: 'People', icon: 'people', hue: 'pink', group: 'Life', route: '/people', enabled: false },
