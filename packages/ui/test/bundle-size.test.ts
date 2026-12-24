@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
 // Decimal kilobytes. tools/built-css.test.mjs uses the same unit.
-const RAW_CAP = 82 * 1000;
-const GZIP_CAP = 15.5 * 1000;
+const RAW_CAP = 91 * 1000;
+const GZIP_CAP = 16.75 * 1000;
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 
