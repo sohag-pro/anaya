@@ -33,6 +33,13 @@ const sections: SettingsSection[] = [
     route: '/settings/notifications',
   },
   {
+    title: 'Deadlines',
+    subtitle: 'Calendar feeds and which events count',
+    icon: 'calendar',
+    hue: 'indigo',
+    route: '/settings/deadlines',
+  },
+  {
     title: 'Security',
     subtitle: 'Sign-in methods and browsers',
     icon: 'security',
