@@ -1,9 +1,10 @@
 import {
-  AppShell, Button, Logo, Row, ScrollEdge, SearchField, Sidebar, SidebarGroup, SidebarItem, Tab, TabBar, Text, Toolbar,
+  applySettings, AppShell, Button, Logo, Row, ScrollEdge, SearchField, Sidebar, SidebarGroup, SidebarItem, Tab, TabBar, Text, Toolbar,
   useShell,
 } from '@anaya/ui';
 import { usePage } from '@inertiajs/react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import type { UiSettings } from '@anaya/ui';
 import { enabledModules, moduleForPath, tabModuleIds, type Module, type ModuleGroup } from '../domain/modules';
 
 const groups: ModuleGroup[] = ['Engineering', 'Life', 'Home'];
@@ -31,7 +32,12 @@ function AppToolbar({ onToggleSidebar }: { onToggleSidebar: () => void }) {
 }
 
 export function AppLayout({ children }: { children: ReactNode }) {
-  const { url } = usePage();
+  const { url, props } = usePage<{ appearance?: UiSettings }>();
+  const appearance = props.appearance;
+  // The server renders the saved appearance on first paint; this keeps it in step after each visit.
+  useEffect(() => {
+    if (appearance) applySettings(appearance);
+  }, [appearance]);
   const path = url.split('?')[0] ?? '/';
   const current = path === '/more' ? 'more' : (moduleForPath(path)?.id ?? 'overview');
   // At medium the sidebar floats over the page and stays open only on the page it was opened from.

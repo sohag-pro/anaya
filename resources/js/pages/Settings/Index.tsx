@@ -1,0 +1,65 @@
+import { Head, router } from '@inertiajs/react';
+import { Icon, List, ListRow, Page, PageHeader, Stack, Symbol, type IconName, type SymbolHue } from '@anaya/ui';
+
+interface SettingsSection {
+  title: string;
+  subtitle: string;
+  icon: IconName;
+  hue: SymbolHue;
+  route: string;
+}
+
+/** Each module adds its section here when it lands. */
+const sections: SettingsSection[] = [
+  {
+    title: 'General',
+    subtitle: 'Timezone',
+    icon: 'clock',
+    hue: 'gray',
+    route: '/settings/general',
+  },
+  {
+    title: 'Appearance',
+    subtitle: 'Light or dark, accent color and text size',
+    icon: 'circle',
+    hue: 'blue',
+    route: '/settings/appearance',
+  },
+  {
+    title: 'Notifications',
+    subtitle: 'Alerts on this browser and others',
+    icon: 'bell',
+    hue: 'red',
+    route: '/settings/notifications',
+  },
+  {
+    title: 'Security',
+    subtitle: 'Sign-in methods and browsers',
+    icon: 'security',
+    hue: 'red',
+    route: '/settings/security',
+  },
+];
+
+export default function SettingsIndex() {
+  return (
+    <Page width="readable">
+      <Head title="Settings" />
+      <Stack gap="section">
+        <PageHeader title="Settings" />
+        <List>
+          {sections.map((section) => (
+            <ListRow
+              key={section.route}
+              leading={<Symbol icon={section.icon} hue={section.hue} size="sm" />}
+              title={section.title}
+              subtitle={section.subtitle}
+              trailing={<Icon name="chevron-right" />}
+              onPress={() => router.visit(section.route)}
+            />
+          ))}
+        </List>
+      </Stack>
+    </Page>
+  );
+}
