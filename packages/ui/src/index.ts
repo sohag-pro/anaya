@@ -118,3 +118,5 @@ export { NumberField } from './components/NumberField/NumberField';
 export type { NumberFieldProps } from './components/NumberField/NumberField';
 export { SegmentedControl } from './components/SegmentedControl/SegmentedControl';
 export type { SegmentedControlItem, SegmentedControlProps } from './components/SegmentedControl/SegmentedControl';
+export { Select } from './components/Select/Select';
+export type { SelectItem, SelectProps } from './components/Select/Select';

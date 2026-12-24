@@ -1,4 +1,4 @@
-import { Banner, Button, Card, Checkbox, Form, FormRow, FormSection, SearchField, Switch, TextArea, NumberField, SegmentedControl, Columns, Icon, Link, Row, Stack, Surface, Text, TextField, gaps, ratios } from '../src/index';
+import { Banner, Button, Card, Checkbox, Form, FormRow, FormSection, SearchField, Switch, TextArea, NumberField, SegmentedControl, Select, Columns, Icon, Link, Row, Stack, Surface, Text, TextField, gaps, ratios } from '../src/index';
 import type { CardProps, GridProps, IconProps, Ratio, RowProps, StackProps, SurfaceProps, TextProps } from '../src/index';
 
 // @ts-expect-error unknown icon names fail the type check (§5.10)
@@ -92,3 +92,9 @@ export type Exported = [CardProps, GridProps, IconProps, RowProps, StackProps, S
 <SegmentedControl label="Range" items={[{ id: 'day', label: 'Day', icon: 'rocket' }]} />;
 // @ts-expect-error segmented controls take no className
 <SegmentedControl className="x" label="Range" items={[]} />;
+
+<Select label="Reminder time" items={[{ id: '15m', label: '15 minutes' }]} onSelectionChange={(key: string | null) => key} />;
+// @ts-expect-error a select needs a visible label
+<Select aria-label="Reminder time" items={[]} />;
+// @ts-expect-error selects take no className
+<Select className="x" label="Reminder time" items={[]} />;

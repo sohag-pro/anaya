@@ -289,7 +289,7 @@ describe('gate pins', () => {
 
   // A form field and an empty checkbox paint the inset fill. It sits on a material, never straight on the backdrop: a card, a sheet,
   // or the opaque group a FormSection draws for itself.
-  test('the text field, text area, number field and checkbox colors pass on the inset fill over every material a form sits on', () => {
+  test('the field and checkbox colors pass on the inset fill over every material a form sits on', () => {
     for (const appearance of ['light', 'dark'] as const) {
       for (const [mode, flags] of Object.entries(modes)) {
         applySettings({ ...base, appearance, ...flags });
@@ -302,6 +302,8 @@ describe('gate pins', () => {
         const areas = bases.map((b) => ({ name: `text area/${b.name}`, color: composite(areaFill, b.color) }));
         const numberFill = read('--number-field-bg');
         const numbers = bases.map((b) => ({ name: `number field/${b.name}`, color: composite(numberFill, b.color) }));
+        const selectFill = read('--select-bg');
+        const selects = bases.map((b) => ({ name: `select/${b.name}`, color: composite(selectFill, b.color) }));
         const steps = [
           ...numbers,
           ...tinted(read('--number-field-step-bg-hover'), numbers, 'hovered step'),
@@ -324,6 +326,12 @@ describe('gate pins', () => {
         check(failures, prefix, '--number-field-border-invalid', read('--number-field-border-invalid'), numbers, 3);
         check(failures, prefix, '--number-field-error-color', read('--number-field-error-color'), [...bases, ...s.backdrop], 4.5);
         check(failures, prefix, '--number-field-step-color', read('--number-field-step-color'), steps, 3);
+        check(failures, prefix, '--select-color', read('--select-color'), selects, 4.5);
+        check(failures, prefix, '--select-placeholder-color', read('--select-placeholder-color'), selects, 4.5);
+        check(failures, prefix, '--select-border', read('--select-border'), selects, 3);
+        check(failures, prefix, '--select-border-invalid', read('--select-border-invalid'), selects, 3);
+        check(failures, prefix, '--select-chevron-color', read('--select-chevron-color'), selects, 3);
+        check(failures, prefix, '--select-error-color', read('--select-error-color'), [...bases, ...s.backdrop], 4.5);
         check(failures, prefix, '--checkbox-border', read('--checkbox-border'), fields, 3);
         check(failures, prefix, '--checkbox-border-invalid', read('--checkbox-border-invalid'), fields, 3);
         check(failures, prefix, '--checkbox-color', read('--checkbox-color'), [...bases, ...s.backdrop], 4.5);
@@ -383,6 +391,25 @@ describe('gate pins', () => {
           check(failures, prefix, '--segmented-control-segment-color', read('--segmented-control-segment-color'), [...track, ...hovered], 4.5);
           check(failures, prefix, '--segmented-control-selected-color', read('--segmented-control-selected-color'), selected, 4.5);
           check(failures, prefix, '--segmented-control-label-color', read('--segmented-control-label-color'), [...s.regular, ...s.thick], 4.5);
+        }
+        expect(failures).toEqual([]);
+      }
+    }
+  });
+
+  // A select's list is a menu: rows on thick glass, with the hover fill under the focused row.
+  test('select list rows pass on thick glass and under the hover fill, in every accent', () => {
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const [mode, flags] of Object.entries(modes)) {
+        const failures: string[] = [];
+        for (const accent of accents) {
+          applySettings({ ...base, appearance, accent, ...flags });
+          const s = buildSurfaces(mode === 'default' ? readSaturation() : null);
+          const rows = [...s.thick, ...tinted(read('--select-item-bg-hover'), s.thick, 'hovered')];
+          const prefix = `${appearance} ${mode} accent ${accent}`;
+          check(failures, prefix, '--select-item-color', read('--select-item-color'), rows, 4.5);
+          check(failures, prefix, '--select-item-description-color', read('--select-item-description-color'), rows, 4.5);
+          check(failures, prefix, '--select-item-check-color', read('--select-item-check-color'), rows, 3);
         }
         expect(failures).toEqual([]);
       }

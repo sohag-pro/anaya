@@ -1048,6 +1048,60 @@ const segmentedControl: PropagationCase[] = [
   { token: '--segmented-control-selected-shadow', sentinel: shadow, component: 'SegmentedControl', select: selectedSegment, read: style('box-shadow'), expected: shadowComputed, unchanged: plainSegment },
 ];
 
+const selectTrigger = '.a-select-trigger';
+const selectHelp = '.a-select-description, .a-select-error';
+const invalidTrigger = '.a-select[data-invalid] .a-select-trigger';
+const validTrigger = '.a-select:not([data-invalid]) .a-select-trigger';
+const selectItem = '.a-select-item';
+const waitForSelectItem = () => waitForMenuItem(selectItem);
+/** Hovers the first row of the open list and waits for React Aria to mark it. */
+const hoverSelectItem = async () => {
+  const item = await waitForSelectItem();
+  await userEvent.hover(item);
+  await waitForHover(item);
+};
+
+const select: PropagationCase[] = [
+  { token: '--select-gap', sentinel: length, component: 'Select', select: '.a-select', read: style('row-gap'), expected: length },
+  { token: '--select-label-font', sentinel: font, component: 'Select', select: '.a-select-label', read: style('font-size'), expected: '21px' },
+  { token: '--select-label-tracking', sentinel: length, component: 'Select', select: '.a-select-label', read: style('letter-spacing'), expected: length },
+  { token: '--select-label-color', sentinel: color, component: 'Select', select: '.a-select-label', read: style('color'), expected: color },
+  { token: '--select-min-block-size', sentinel: '70px', component: 'Select', select: selectTrigger, read: style('min-height'), expected: '70px' },
+  { token: '--select-padding-inline', sentinel: length, component: 'Select', select: selectTrigger, read: style('padding-left'), expected: length },
+  radius('--select-radius', 'Select', selectTrigger),
+  { token: '--select-border-width', sentinel: length, component: 'Select', select: selectTrigger, read: style('border-left-width'), expected: length },
+  { token: '--select-border', sentinel: color, component: 'Select', select: validTrigger, read: style('border-left-color'), expected: color, unchanged: invalidTrigger },
+  { token: '--select-border-invalid', sentinel: color, component: 'Select', select: invalidTrigger, read: style('border-left-color'), expected: color, unchanged: validTrigger },
+  { token: '--select-bg', sentinel: color, component: 'Select', select: selectTrigger, read: style('background-color'), expected: color },
+  { token: '--select-color', sentinel: color, component: 'Select', select: '.a-select-value:not([data-placeholder])', read: style('color'), expected: color, unchanged: '.a-select-value[data-placeholder]' },
+  { token: '--select-font', sentinel: font, component: 'Select', select: selectTrigger, read: style('font-size'), expected: '21px' },
+  { token: '--select-tracking', sentinel: length, component: 'Select', select: selectTrigger, read: style('letter-spacing'), expected: length },
+  { token: '--select-placeholder-color', sentinel: color, component: 'Select', select: '.a-select-value[data-placeholder]', read: style('color'), expected: color, unchanged: '.a-select-value:not([data-placeholder])' },
+  { token: '--select-help-font', sentinel: font, component: 'Select', select: selectHelp, read: style('font-size'), expected: '21px' },
+  { token: '--select-help-tracking', sentinel: length, component: 'Select', select: selectHelp, read: style('letter-spacing'), expected: length },
+  { token: '--select-description-color', sentinel: color, component: 'Select', select: '.a-select-description', read: style('color'), expected: color },
+  { token: '--select-error-color', sentinel: color, component: 'Select', select: '.a-select-error', read: style('color'), expected: color },
+  { token: '--select-disabled-opacity', sentinel: '0.7', component: 'Select', select: '.a-select[data-disabled]', read: style('opacity'), expected: '0.7', unchanged: '.a-select:not([data-disabled])' },
+  { token: '--select-trigger-gap', sentinel: length, component: 'Select', select: selectTrigger, read: style('column-gap'), expected: length },
+  { token: '--select-chevron-size', sentinel: length, component: 'Select', select: `${selectTrigger} .a-icon`, read: style('width'), expected: length },
+  { token: '--select-chevron-color', sentinel: color, component: 'Select', select: `${selectTrigger} .a-icon`, read: style('color'), expected: color },
+  { token: '--select-popover-radius', sentinel: length, component: 'Select', select: '.a-select-popover', read: style('border-top-left-radius'), expected: length, setup: async () => void (await waitForSelectItem()) },
+  { token: '--select-popover-padding', sentinel: length, component: 'Select', select: '.a-select-list', read: style('padding-block-start'), expected: length, setup: async () => void (await waitForSelectItem()) },
+  { token: '--select-item-radius', sentinel: length, component: 'Select', select: selectItem, read: style('border-top-left-radius'), expected: length, setup: async () => void (await waitForSelectItem()) },
+  { token: '--select-item-padding-inline', sentinel: length, component: 'Select', select: selectItem, read: style('padding-inline-start'), expected: length, setup: async () => void (await waitForSelectItem()) },
+  { token: '--select-item-padding-block', sentinel: length, component: 'Select', select: selectItem, read: style('padding-block-start'), expected: length, setup: async () => void (await waitForSelectItem()) },
+  { token: '--select-item-gap', sentinel: length, component: 'Select', select: selectItem, read: style('column-gap'), expected: length, setup: async () => void (await waitForSelectItem()) },
+  { token: '--select-item-color', sentinel: color, component: 'Select', select: selectItem, read: style('color'), expected: color, setup: async () => void (await waitForSelectItem()) },
+  { token: '--select-item-bg-hover', sentinel: color, component: 'Select', select: `${selectItem}[data-hovered]`, read: style('background-color'), expected: color, setup: hoverSelectItem },
+  { token: '--select-item-font', sentinel: font, component: 'Select', select: selectItem, read: style('font-size'), expected: '21px', setup: async () => void (await waitForSelectItem()) },
+  { token: '--select-item-tracking', sentinel: length, component: 'Select', select: selectItem, read: style('letter-spacing'), expected: length, setup: async () => void (await waitForSelectItem()) },
+  { token: '--select-item-description-font', sentinel: font, component: 'Select', select: '.a-select-item-description', read: style('font-size'), expected: '21px', setup: async () => void (await waitForSelectItem()) },
+  { token: '--select-item-description-tracking', sentinel: length, component: 'Select', select: '.a-select-item-description', read: style('letter-spacing'), expected: length, setup: async () => void (await waitForSelectItem()) },
+  { token: '--select-item-description-color', sentinel: color, component: 'Select', select: '.a-select-item-description', read: style('color'), expected: color, setup: async () => void (await waitForSelectItem()) },
+  { token: '--select-item-check-size', sentinel: length, component: 'Select', select: '.a-select-item-check', read: style('width'), expected: length, setup: async () => void (await waitForSelectItem()) },
+  { token: '--select-item-check-color', sentinel: color, component: 'Select', select: '.a-select-item-check', read: style('color'), expected: color, setup: async () => void (await waitForSelectItem()) },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -1060,4 +1114,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...system];
