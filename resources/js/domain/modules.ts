@@ -43,3 +43,6 @@ export function moduleForPath(path: string): Module | undefined {
     .filter((module) => (module.route === '/' ? path === '/' : path === module.route || path.startsWith(`${module.route}/`)))
     .sort((a, b) => b.route.length - a.route.length)[0];
 }
+
+/** The phone tab bar keeps the four most used sections; the rest sit behind More (design doc §9.1). */
+export const tabModuleIds = ['overview', 'inbox', 'missions', 'assistant'];

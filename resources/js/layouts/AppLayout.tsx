@@ -4,11 +4,9 @@ import {
 } from '@anaya/ui';
 import { usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
-import { enabledModules, moduleForPath, type Module, type ModuleGroup } from '../domain/modules';
+import { enabledModules, moduleForPath, tabModuleIds, type Module, type ModuleGroup } from '../domain/modules';
 
 const groups: ModuleGroup[] = ['Engineering', 'Life', 'Home'];
-// The phone tab bar keeps the four most used sections; the rest sit behind More (design doc §9.1).
-const tabIds = ['overview', 'inbox', 'missions', 'assistant'];
 
 function sidebarGroup(key: string, members: Module[], label?: string) {
   if (members.length === 0) return null;
@@ -35,7 +33,7 @@ function AppToolbar({ onToggleSidebar }: { onToggleSidebar: () => void }) {
 export function AppLayout({ children }: { children: ReactNode }) {
   const { url } = usePage();
   const path = url.split('?')[0] ?? '/';
-  const current = moduleForPath(path)?.id ?? 'overview';
+  const current = path === '/more' ? 'more' : (moduleForPath(path)?.id ?? 'overview');
   // At medium the sidebar floats over the page and stays open only on the page it was opened from.
   const [sidebarOpenOn, setSidebarOpenOn] = useState<string | null>(null);
   const sidebarOpen = sidebarOpenOn === path;
@@ -60,7 +58,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       }
     />
   );
-  const tabs = tabIds.map((id) => enabledModules.find((module) => module.id === id)).filter((module) => module !== undefined);
+  const tabs = tabModuleIds.map((id) => enabledModules.find((module) => module.id === id)).filter((module) => module !== undefined);
   const tabBar = (
     <TabBar
       currentItemId={tabs.some((module) => module.id === current) ? current : 'more'}

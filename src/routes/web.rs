@@ -1,7 +1,7 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{auth, home, privacy, settings};
+use crate::http::handlers::{auth, home, more, privacy, settings};
 use crate::http::middleware::ensure_two_factor;
 
 pub fn routes(route: &mut Router) {
@@ -21,6 +21,7 @@ pub fn routes(route: &mut Router) {
         .middleware(ensure_two_factor)
         .group(|route| {
             route.get("/", home::show);
+            route.get("/more", more::show);
             route.get("/settings/security", settings::security::show);
             route.post(
                 "/settings/security/confirm-password",
