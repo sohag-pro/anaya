@@ -1,4 +1,5 @@
 use laravel::auth::{Authenticatable, RememberToken};
+use laravel::crypt::Encrypted;
 use laravel::hash::PasswordHash;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
@@ -14,8 +15,20 @@ pub struct User {
     pub password: PasswordHash,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
+    /// Set while enrolling; the factor counts only once `two_factor_confirmed_at` is set.
+    #[serde(skip)]
+    pub two_factor_secret: Option<Encrypted<String>>,
+    pub two_factor_confirmed_at: Option<Timestamp>,
+    #[serde(skip)]
+    pub two_factor_last_used_step: Option<i64>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+}
+
+impl User {
+    pub fn has_totp(&self) -> bool {
+        self.two_factor_confirmed_at.is_some() && self.two_factor_secret.is_some()
+    }
 }
 
 #[factory(User)]
