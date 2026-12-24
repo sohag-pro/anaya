@@ -314,6 +314,39 @@ describe('gate pins', () => {
     }
   });
 
+  // A switch sits straight on the material a form row sits on: a card, a sheet, or a FormSection's own group.
+  test('switch tracks, thumbs and text pass on every material a form sits on, in every accent', () => {
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const [mode, flags] of Object.entries(modes)) {
+        const failures: string[] = [];
+        for (const accent of accents) {
+          applySettings({ ...base, appearance, accent, ...flags });
+          const s = buildSurfaces(mode === 'default' ? readSaturation() : null);
+          const group = read('--form-section-bg-standalone');
+          const bases = [...s.regular, ...s.thick, ...s.backdrop.map((b) => ({ name: `group/${b.name}`, color: composite(group, b.color) }))];
+          const on = tinted(read('--switch-track-bg-on'), bases, 'on track');
+          const prefix = `${appearance} ${mode} accent ${accent}`;
+          check(failures, prefix, '--switch-track-border', read('--switch-track-border'), bases, 3);
+          check(failures, prefix, '--switch-track-border-invalid', read('--switch-track-border-invalid'), bases, 3);
+          // The on state shows by the track against the surface, or, where an accent's fill is too light for
+          // that (Yellow on light glass), by its dark thumb against the surface.
+          const trackOn = read('--switch-track-bg-on');
+          const thumbOn = read('--switch-thumb-bg-on');
+          for (const surface of bases) {
+            const track = contrastRatio(composite(trackOn, surface.color), surface.color);
+            const thumb = contrastRatio(composite(thumbOn, surface.color), surface.color);
+            if (track < 3 && thumb < 3) failures.push(`${prefix} --switch-track-bg-on and --switch-thumb-bg-on on ${surface.name}: ${track.toFixed(3)}, ${thumb.toFixed(3)}`);
+          }
+          check(failures, prefix, '--switch-thumb-bg-on', read('--switch-thumb-bg-on'), on, 3);
+          check(failures, prefix, '--switch-color', read('--switch-color'), bases, 4.5);
+          check(failures, prefix, '--switch-description-color', read('--switch-description-color'), bases, 4.5);
+          check(failures, prefix, '--switch-error-color', read('--switch-error-color'), bases, 4.5);
+        }
+        expect(failures).toEqual([]);
+      }
+    }
+  });
+
   // A banner is a tone tint on the solid surface, so only the backdrop behind that surface varies.
   test('banner text, glyphs and actions pass on every tone tint', () => {
     for (const appearance of ['light', 'dark'] as const) {

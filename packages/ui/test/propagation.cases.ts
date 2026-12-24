@@ -902,6 +902,42 @@ const banner: PropagationCase[] = [
   { token: '--banner-ink-critical', sentinel: color, component: 'Banner', select: '.a-banner[data-tone="critical"] .a-banner-content > .a-icon', read: style('color'), expected: color, unchanged: '.a-banner:not([data-tone="critical"]) .a-banner-content > .a-icon' },
 ];
 
+const switchTrack = '.a-switch-track';
+const onTrack = '.a-switch[data-selected] .a-switch-track';
+const offTrack = '.a-switch:not([data-selected]) .a-switch-track';
+const plainTrack = '.a-switch:not([data-selected], [data-invalid]) .a-switch-track';
+const invalidTrack = '.a-switch[data-invalid]:not([data-selected]) .a-switch-track';
+const onThumb = '.a-switch[data-selected] .a-switch-thumb';
+const offThumb = '.a-switch:not([data-selected]) .a-switch-thumb';
+
+const switchCases: PropagationCase[] = [
+  { token: '--switch-gap', sentinel: length, component: 'Switch', select: '.a-switch', read: style('column-gap'), expected: length },
+  { token: '--switch-text-gap', sentinel: length, component: 'Switch', select: '.a-switch-description, .a-switch-error', read: style('margin-block-start'), expected: length },
+  { token: '--switch-min-block-size', sentinel: '70px', component: 'Switch', select: '.a-switch-label', read: style('min-height'), expected: '70px' },
+  { token: '--switch-font', sentinel: font, component: 'Switch', select: '.a-switch-label', read: style('font-size'), expected: '21px' },
+  { token: '--switch-tracking', sentinel: length, component: 'Switch', select: '.a-switch-label', read: style('letter-spacing'), expected: length },
+  { token: '--switch-color', sentinel: color, component: 'Switch', select: '.a-switch-label', read: style('color'), expected: color },
+  { token: '--switch-help-font', sentinel: font, component: 'Switch', select: '.a-switch-description, .a-switch-error', read: style('font-size'), expected: '21px' },
+  { token: '--switch-help-tracking', sentinel: length, component: 'Switch', select: '.a-switch-description, .a-switch-error', read: style('letter-spacing'), expected: length },
+  { token: '--switch-description-color', sentinel: color, component: 'Switch', select: '.a-switch-description', read: style('color'), expected: color },
+  { token: '--switch-error-color', sentinel: color, component: 'Switch', select: '.a-switch-error', read: style('color'), expected: color },
+  { token: '--switch-disabled-opacity', sentinel: '0.7', component: 'Switch', select: '.a-switch[data-disabled]', read: style('opacity'), expected: '0.7', unchanged: '.a-switch:not([data-disabled])' },
+  { token: '--switch-track-inline-size', sentinel: '77px', component: 'Switch', select: switchTrack, read: style('width'), expected: '77px' },
+  { token: '--switch-track-block-size', sentinel: '33px', component: 'Switch', select: switchTrack, read: style('height'), expected: '33px' },
+  radius('--switch-track-radius', 'Switch', `${switchTrack}, .a-switch-thumb`),
+  { token: '--switch-track-border-width', sentinel: length, component: 'Switch', select: switchTrack, read: style('border-left-width'), expected: length },
+  { token: '--switch-track-bg', sentinel: color, component: 'Switch', select: offTrack, read: style('background-color'), expected: color, unchanged: onTrack },
+  { token: '--switch-track-border', sentinel: color, component: 'Switch', select: plainTrack, read: style('border-left-color'), expected: color, unchanged: onTrack },
+  { token: '--switch-track-border-invalid', sentinel: color, component: 'Switch', select: invalidTrack, read: style('border-left-color'), expected: color, unchanged: plainTrack },
+  { token: '--switch-track-bg-on', sentinel: color, component: 'Switch', select: onTrack, read: style('background-color'), expected: color, unchanged: offTrack },
+  { token: '--switch-thumb-gap', sentinel: '5px', component: 'Switch', select: '.a-switch-thumb', read: style('inset-block-start'), expected: '5px' },
+  { token: '--switch-thumb-bg', sentinel: color, component: 'Switch', select: offThumb, read: style('background-color'), expected: color, unchanged: onThumb },
+  { token: '--switch-thumb-bg-on', sentinel: color, component: 'Switch', select: onThumb, read: style('background-color'), expected: color, unchanged: offThumb },
+  { token: '--switch-thumb-shadow', sentinel: shadow, component: 'Switch', select: '.a-switch-thumb', read: style('box-shadow'), expected: shadowComputed },
+  { token: '--switch-thumb-duration', sentinel: '0.7s', component: 'Switch', select: '.a-switch-thumb', read: style('transition-duration'), expected: '0.7s' },
+  { token: '--switch-thumb-easing', sentinel: 'linear', component: 'Switch', select: '.a-switch-thumb', read: style('transition-timing-function'), expected: 'linear' },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -914,4 +950,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...system];

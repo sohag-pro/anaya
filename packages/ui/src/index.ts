@@ -110,3 +110,5 @@ export { FormRow, formRowOptions } from './components/Form/FormRow';
 export type { FormRowProps, FormRowVariant } from './components/Form/FormRow';
 export { Banner, bannerTones } from './components/Banner/Banner';
 export type { BannerProps, BannerTone } from './components/Banner/Banner';
+export { Switch } from './components/Switch/Switch';
+export type { SwitchProps } from './components/Switch/Switch';
