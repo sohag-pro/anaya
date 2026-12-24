@@ -314,6 +314,29 @@ describe('gate pins', () => {
     }
   });
 
+  // A banner is a tone tint on the solid surface, so only the backdrop behind that surface varies.
+  test('banner text, glyphs and actions pass on every tone tint', () => {
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const [mode, flags] of Object.entries(modes)) {
+        const failures: string[] = [];
+        for (const accent of accents) {
+          applySettings({ ...base, appearance, accent, ...flags });
+          const solid = read('--surface-solid-bg');
+          const surfaces = buildSurfaces(null).backdrop.map((b) => ({ name: `solid/${b.name}`, color: composite(solid, b.color) }));
+          for (const tone of ['info', 'success', 'warning', 'critical'] as const) {
+            const banner = tinted(read(`--banner-bg-${tone}`), surfaces, `banner ${tone}`);
+            const prefix = `${appearance} ${mode} accent ${accent}`;
+            check(failures, prefix, '--banner-color', read('--banner-color'), banner, 4.5);
+            check(failures, prefix, `--banner-ink-${tone}`, read(`--banner-ink-${tone}`), banner, 3);
+            // A plain button or a link in the action slot, hovered or not.
+            check(failures, prefix, '--accent-ink', read('--accent-ink'), [...banner, ...washed(readWash(), banner)], 4.5);
+          }
+        }
+        expect(failures).toEqual([]);
+      }
+    }
+  });
+
   test('the inset surface list includes inset over clear', () => {
     applySettings({ ...base, appearance: 'light' });
     const s = buildSurfaces(null);

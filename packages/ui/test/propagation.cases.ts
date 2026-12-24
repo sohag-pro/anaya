@@ -855,6 +855,32 @@ const form: PropagationCase[] = [
   { token: '--form-row-padding-inline', sentinel: length, component: 'FormRow', select: '.a-form-row', read: style('padding-left'), expected: length },
 ];
 
+const bannerContent = '.a-banner-content';
+const bannerIcon = '.a-banner-content > .a-icon';
+
+const banner: PropagationCase[] = [
+  radius('--banner-radius', 'Banner', '.a-banner, .a-banner-content'),
+  { token: '--banner-padding-block', sentinel: length, component: 'Banner', select: bannerContent, read: style('padding-top'), expected: length },
+  { token: '--banner-padding-inline', sentinel: length, component: 'Banner', select: bannerContent, read: style('padding-left'), expected: length },
+  { token: '--banner-gap', sentinel: length, component: 'Banner', select: `${bannerContent}, .a-banner-main`, read: style('column-gap'), expected: length },
+  { token: '--banner-body-min-inline-size', sentinel: length, component: 'Banner', select: '.a-banner-body', read: style('min-inline-size'), expected: `min(100%, ${length})` },
+  { token: '--banner-icon-size', sentinel: length, component: 'Banner', select: bannerIcon, read: style('width'), expected: length },
+  { token: '--banner-icon-block-size', sentinel: length, component: 'Banner', select: bannerIcon, read: style('height'), expected: length },
+  { token: '--banner-title-font', sentinel: font, component: 'Banner', select: '.a-banner-title', read: style('font-size'), expected: '21px' },
+  { token: '--banner-title-tracking', sentinel: length, component: 'Banner', select: '.a-banner-title', read: style('letter-spacing'), expected: length },
+  { token: '--banner-font', sentinel: font, component: 'Banner', select: '.a-banner-body > div', read: style('font-size'), expected: '21px' },
+  { token: '--banner-tracking', sentinel: length, component: 'Banner', select: '.a-banner-body > div', read: style('letter-spacing'), expected: length },
+  { token: '--banner-color', sentinel: color, component: 'Banner', select: '.a-banner-body > div', read: style('color'), expected: color },
+  { token: '--banner-bg-info', sentinel: color, component: 'Banner', select: '.a-banner[data-tone="info"] .a-banner-content', read: style('background-color'), expected: color, unchanged: '.a-banner:not([data-tone="info"]) .a-banner-content' },
+  { token: '--banner-ink-info', sentinel: color, component: 'Banner', select: '.a-banner[data-tone="info"] .a-banner-content > .a-icon', read: style('color'), expected: color, unchanged: '.a-banner:not([data-tone="info"]) .a-banner-content > .a-icon' },
+  { token: '--banner-bg-success', sentinel: color, component: 'Banner', select: '.a-banner[data-tone="success"] .a-banner-content', read: style('background-color'), expected: color, unchanged: '.a-banner:not([data-tone="success"]) .a-banner-content' },
+  { token: '--banner-ink-success', sentinel: color, component: 'Banner', select: '.a-banner[data-tone="success"] .a-banner-content > .a-icon', read: style('color'), expected: color, unchanged: '.a-banner:not([data-tone="success"]) .a-banner-content > .a-icon' },
+  { token: '--banner-bg-warning', sentinel: color, component: 'Banner', select: '.a-banner[data-tone="warning"] .a-banner-content', read: style('background-color'), expected: color, unchanged: '.a-banner:not([data-tone="warning"]) .a-banner-content' },
+  { token: '--banner-ink-warning', sentinel: color, component: 'Banner', select: '.a-banner[data-tone="warning"] .a-banner-content > .a-icon', read: style('color'), expected: color, unchanged: '.a-banner:not([data-tone="warning"]) .a-banner-content > .a-icon' },
+  { token: '--banner-bg-critical', sentinel: color, component: 'Banner', select: '.a-banner[data-tone="critical"] .a-banner-content', read: style('background-color'), expected: color, unchanged: '.a-banner:not([data-tone="critical"]) .a-banner-content' },
+  { token: '--banner-ink-critical', sentinel: color, component: 'Banner', select: '.a-banner[data-tone="critical"] .a-banner-content > .a-icon', read: style('color'), expected: color, unchanged: '.a-banner:not([data-tone="critical"]) .a-banner-content > .a-icon' },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -867,4 +893,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...system];

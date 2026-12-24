@@ -103,3 +103,5 @@ export { FormSection } from './components/Form/FormSection';
 export type { FormSectionProps } from './components/Form/FormSection';
 export { FormRow, formRowOptions } from './components/Form/FormRow';
 export type { FormRowProps, FormRowVariant } from './components/Form/FormRow';
+export { Banner, bannerTones } from './components/Banner/Banner';
+export type { BannerProps, BannerTone } from './components/Banner/Banner';

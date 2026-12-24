@@ -1,4 +1,4 @@
-import { Button, Card, Checkbox, Form, FormRow, FormSection, SearchField, Columns, Icon, Link, Row, Stack, Surface, Text, TextField, gaps, ratios } from '../src/index';
+import { Banner, Button, Card, Checkbox, Form, FormRow, FormSection, SearchField, Columns, Icon, Link, Row, Stack, Surface, Text, TextField, gaps, ratios } from '../src/index';
 import type { CardProps, GridProps, IconProps, Ratio, RowProps, StackProps, SurfaceProps, TextProps } from '../src/index';
 
 // @ts-expect-error unknown icon names fail the type check (§5.10)
@@ -60,3 +60,10 @@ export type Exported = [CardProps, GridProps, IconProps, RowProps, StackProps, S
 <FormSection className="x">x</FormSection>;
 // @ts-expect-error unknown form row variants fail the type check
 <FormRow variant="buttons">x</FormRow>;
+
+// @ts-expect-error unknown banner tones fail the type check
+<Banner tone="neutral">x</Banner>;
+// @ts-expect-error a banner needs a message
+<Banner tone="info" />;
+// @ts-expect-error banners take no className
+<Banner className="x">x</Banner>;

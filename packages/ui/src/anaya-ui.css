@@ -39,6 +39,7 @@
 @import "./tokens/components/text-field.css" layer(tokens);
 @import "./tokens/components/checkbox.css" layer(tokens);
 @import "./tokens/components/form.css" layer(tokens);
+@import "./tokens/components/banner.css" layer(tokens);
 @import "./tokens/themes/appearance.css" layer(themes);
 @import "./tokens/themes/accent.css" layer(themes);
 @import "./tokens/themes/text-size.css" layer(themes);
@@ -80,3 +81,4 @@
 @import "./components/TextField/text-field.css" layer(components);
 @import "./components/Checkbox/checkbox.css" layer(components);
 @import "./components/Form/form.css" layer(components);
+@import "./components/Banner/banner.css" layer(components);

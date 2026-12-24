@@ -1,0 +1,69 @@
+.a-banner {
+  /* Private slots: the base rules read only these */
+  --_bg: var(--banner-bg-info);
+  --_ink: var(--banner-ink-info);
+
+  min-inline-size: 0;
+  border-radius: var(--banner-radius);
+
+  &[data-tone="success"] {
+    --_bg: var(--banner-bg-success);
+    --_ink: var(--banner-ink-success);
+  }
+  &[data-tone="warning"] {
+    --_bg: var(--banner-bg-warning);
+    --_ink: var(--banner-ink-warning);
+  }
+  &[data-tone="critical"] {
+    --_bg: var(--banner-bg-critical);
+    --_ink: var(--banner-ink-critical);
+  }
+}
+
+/* The tint sits on the solid surface, so it reads the same on the backdrop and inside a card */
+.a-banner-content {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--banner-gap);
+  padding-block: var(--banner-padding-block);
+  padding-inline: var(--banner-padding-inline);
+  border-radius: inherit;
+  background-color: var(--_bg);
+  color: var(--banner-color);
+  font: var(--banner-font);
+  letter-spacing: var(--banner-tracking);
+
+  & > .a-icon {
+    --icon-context-size: var(--banner-icon-size);
+
+    flex: none;
+    block-size: var(--banner-icon-block-size);
+    color: var(--_ink);
+  }
+}
+
+.a-banner-main {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--banner-gap);
+  min-inline-size: 0;
+}
+
+.a-banner-body {
+  flex: 1;
+  min-inline-size: min(100%, var(--banner-body-min-inline-size));
+  overflow-wrap: anywhere;
+}
+
+.a-banner-title {
+  margin: 0;
+  font: var(--banner-title-font);
+  letter-spacing: var(--banner-title-tracking);
+}
+
+.a-banner-action {
+  flex: none;
+  margin-inline-start: auto;
+}

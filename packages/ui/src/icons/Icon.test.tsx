@@ -19,7 +19,7 @@ test('iconNames lists every source file, sorted', () => {
   const fromFiles = Object.keys(sources)
     .map((path) => path.replace('./svg/', '').replace('.svg', ''))
     .sort();
-  expect(iconNames).toHaveLength(40);
+  expect(iconNames).toHaveLength(42);
   expect(iconNames).toContain('missions');
   expect(iconNames).toContain('close');
   expect(iconNames).toContain('chevron-right');
