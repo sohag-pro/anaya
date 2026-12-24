@@ -629,7 +629,12 @@ const waitForMenuItem = async (selector: string): Promise<Element> => {
 /** Presses Enter on the destructive item to show its confirm state. */
 const pendMenuItem = async () => {
   const item = (await waitForMenuItem('.a-menu-item[data-destructive]')) as HTMLElement;
-  item.focus();
+  // React Aria may still move focus to the menu after it mounts, which would blur the item and drop the
+  // confirm state, so focus the item until it keeps focus, then press Enter.
+  for (let i = 0; i < 50 && document.activeElement !== item; i++) {
+    item.focus();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
   await userEvent.keyboard('{Enter}');
   await waitForMenuItem('.a-menu-item[data-pending-confirm]');
 };
