@@ -1,5 +1,6 @@
 mod push_vapid;
 mod reset_two_factor;
+mod uptime;
 mod user_create;
 
 use laravel::schedule::{self, Schedule};
@@ -19,6 +20,12 @@ fn schedule(schedule: &mut Schedule) {
         .without_overlapping();
     schedule.call(send_deadline_reminders).every_minute();
     schedule.call(send_deadline_digest).hourly();
+    schedule
+        .call(sync_services)
+        .name("uptime-sync")
+        .every_minute()
+        .without_overlapping();
+    schedule.call(send_services_digest).hourly();
 }
 
 async fn send_task_reminders() -> laravel::Result<()> {
@@ -31,4 +38,14 @@ async fn send_deadline_reminders() -> laravel::Result<()> {
 
 async fn send_deadline_digest() -> laravel::Result<()> {
     deadlines::reminders::digest().await.map(|_| ())
+}
+
+async fn sync_services() -> laravel::Result<()> {
+    // A OneUptime failure is saved for the Services screen; only database errors fail the run.
+    let _ = crate::uptime::sync().await?;
+    Ok(())
+}
+
+async fn send_services_digest() -> laravel::Result<()> {
+    crate::uptime::digest::run(false).await.map(|_| ())
 }
