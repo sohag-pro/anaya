@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { parseAbsolute, type ZonedDateTime } from '@internationalized/date';
 import {
@@ -41,15 +41,17 @@ import {
   type Priority,
   type Task,
 } from '@/domain/tasks';
-import { formatDue, formatRelative } from '@/lib/format';
+import { countdown, splitUpcoming, urgencyTone, type Deadline, type Deadlines } from '@/domain/deadlines';
+import { formatDay, formatDue, formatRelative } from '@/lib/format';
 
-type View = 'inbox' | 'active' | 'done';
+type View = 'inbox' | 'active' | 'deadlines' | 'done';
 
 interface Props {
   view: View;
   tasks: Task[];
   counts: { inbox: number; active: number; overdue: number };
   timezone: string;
+  deadlines: Deadlines | null;
   status: string | null;
   [key: string]: unknown;
 }
@@ -57,7 +59,7 @@ interface Props {
 const keep = { preserveScroll: true } as const;
 
 export default function TasksIndex() {
-  const { view, tasks, counts, timezone, status } = usePage<Props>().props;
+  const { view, tasks, counts, timezone, deadlines, status } = usePage<Props>().props;
   const compact = useShell().densityComputed === 'compact';
   // A notification opens the task it is about: /tasks?task=12.
   const [editing, setEditing] = useState<Task | 'new' | null>(() => {
@@ -74,7 +76,7 @@ export default function TasksIndex() {
   const views = [
     { id: 'inbox', label: counts.inbox > 0 ? `Inbox (${counts.inbox})` : 'Inbox' },
     { id: 'active', label: 'Active' },
-    { id: 'done', label: 'Done' },
+    { id: 'deadlines', label: 'Deadlines' },
   ];
 
   const subtitle = counts.overdue > 0 ? `${counts.active} open · ${counts.overdue} overdue` : `${counts.active} open`;
@@ -99,16 +101,26 @@ export default function TasksIndex() {
           <SegmentedControl
             label="Show"
             items={views}
-            selectedKey={view}
+            // Done sits behind Show done at the end of Active, so no segment is selected there.
+            selectedKey={view === 'done' ? undefined : view}
             onSelectionChange={(key) => router.get('/tasks', key === 'active' ? {} : { view: key }, keep)}
           />
           {/* On a phone the toolbar's search floats where the header action would sit. */}
           {compact ? <Button variant="primary" icon="plus" label="New task" onPress={() => edit('new')} /> : null}
         </Row>
         {view === 'active' ? (
-          <ActiveList tasks={tasks} timezone={timezone} onEdit={edit} />
+          <>
+            <ActiveList tasks={tasks} timezone={timezone} onEdit={edit} />
+            <Row>
+              <Button variant="plain" onPress={() => router.get('/tasks', { view: 'done' }, keep)}>
+                Show done
+              </Button>
+            </Row>
+          </>
         ) : view === 'inbox' ? (
           <InboxList tasks={tasks} timezone={timezone} onEdit={edit} />
+        ) : view === 'deadlines' ? (
+          <DeadlineList deadlines={deadlines} timezone={timezone} />
         ) : (
           <DoneList tasks={tasks} />
         )}
@@ -123,6 +135,95 @@ export default function TasksIndex() {
         />
       ) : null}
     </Page>
+  );
+}
+
+/** The current time, refreshed every 30 seconds so countdowns stay true while the page is open. */
+function useNow(): Date {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return now;
+}
+
+function deadlineDue(deadline: Deadline, timezone: string, now: Date): string {
+  const due = deadline.allDay
+    ? `${formatDay(deadline.dueAt, timezone, now)}, end of day`
+    : formatDue(deadline.dueAt, timezone, now);
+  return deadline.course ? `${deadline.course} · Due ${due}` : `Due ${due}`;
+}
+
+function DeadlineRow({ deadline, timezone, now }: { deadline: Deadline; timezone: string; now: Date }) {
+  const choose = (choice: 'track' | 'ignore') => router.post(`/deadlines/${deadline.id}/${choice}`, {}, keep);
+  const upcoming = new Date(deadline.dueAt) > now;
+  return (
+    <ListRow
+      title={deadline.summary}
+      subtitle={
+        <Row gap="xs" align="center">
+          {deadline.tracked && upcoming ? <Dot tone={urgencyTone(deadline.dueAt, now)} /> : null}
+          <span>{deadlineDue(deadline, timezone, now)}</span>
+        </Row>
+      }
+      trailing={
+        upcoming ? (
+          <Row gap="xs" align="center">
+            <Text variant="subheadline" color={deadline.tracked ? 'primary' : 'secondary'} numeric>
+              {countdown(deadline.dueAt, now)}
+            </Text>
+            <MenuTrigger>
+              <Button variant="plain" icon="ellipsis" label={`Actions for ${deadline.summary}`} />
+              <Menu>
+                {deadline.tracked ? (
+                  <MenuItem id="ignore" label="Ignore, no reminders" onAction={() => choose('ignore')} />
+                ) : (
+                  <MenuItem id="track" label="Track with reminders" onAction={() => choose('track')} />
+                )}
+              </Menu>
+            </MenuTrigger>
+          </Row>
+        ) : undefined
+      }
+    />
+  );
+}
+
+function DeadlineList({ deadlines, timezone }: { deadlines: Deadlines | null; timezone: string }) {
+  const now = useNow();
+  if (!deadlines || deadlines.feeds === 0) {
+    return (
+      <Stack gap="md">
+        <Empty>Subscribe to a course or school calendar and its deadlines count down here.</Empty>
+        <Row>
+          <Button variant="tinted" onPress={() => router.visit('/settings/deadlines')}>
+            Add a calendar feed
+          </Button>
+        </Row>
+      </Stack>
+    );
+  }
+  const { tracked, untracked } = splitUpcoming(deadlines.upcoming);
+  if (tracked.length === 0 && untracked.length === 0 && deadlines.past.length === 0) {
+    return <Empty>Nothing coming up in your calendar feeds.</Empty>;
+  }
+  const section = (title: string, items: Deadline[]) =>
+    items.length > 0 ? (
+      <Section title={title} count={items.length}>
+        <List>
+          {items.map((deadline) => (
+            <DeadlineRow key={deadline.id} deadline={deadline} timezone={timezone} now={now} />
+          ))}
+        </List>
+      </Section>
+    ) : null;
+  return (
+    <>
+      {tracked.length === 0 ? <Empty>No tracked deadlines coming up.</Empty> : section('Coming up', tracked)}
+      {section('Not tracked', untracked)}
+      {section('Passed', deadlines.past)}
+    </>
   );
 }
 
@@ -252,33 +353,37 @@ function DoneList({ tasks }: { tasks: Task[] }) {
   if (tasks.length === 0) return <Empty>Nothing done yet.</Empty>;
 
   return (
-    <List>
-      {tasks.map((task) => (
-        <ListRow
-          key={task.id}
-          leading={
-            <CheckCircle
-              checked={task.status === 'done'}
-              label={`Reopen ${task.title}`}
-              onChange={() => act(task, 'reopen')}
-            />
-          }
-          title={task.title}
-          subtitle={
-            task.status === 'done' && task.completedAt ? `Done ${doneWhen(task.completedAt)}` : statusLabel[task.status]
-          }
-          trailing={
-            <MenuTrigger>
-              <Button variant="plain" icon="ellipsis" label={`Actions for ${task.title}`} />
-              <Menu>
-                <MenuItem id="reopen" label="Reopen" onAction={() => act(task, 'reopen')} />
-                <MenuItem id="delete" label="Delete" destructive onAction={() => remove(task)} />
-              </Menu>
-            </MenuTrigger>
-          }
-        />
-      ))}
-    </List>
+    <Section title="Done" count={tasks.length}>
+      <List>
+        {tasks.map((task) => (
+          <ListRow
+            key={task.id}
+            leading={
+              <CheckCircle
+                checked={task.status === 'done'}
+                label={`Reopen ${task.title}`}
+                onChange={() => act(task, 'reopen')}
+              />
+            }
+            title={task.title}
+            subtitle={
+              task.status === 'done' && task.completedAt
+                ? `Done ${doneWhen(task.completedAt)}`
+                : statusLabel[task.status]
+            }
+            trailing={
+              <MenuTrigger>
+                <Button variant="plain" icon="ellipsis" label={`Actions for ${task.title}`} />
+                <Menu>
+                  <MenuItem id="reopen" label="Reopen" onAction={() => act(task, 'reopen')} />
+                  <MenuItem id="delete" label="Delete" destructive onAction={() => remove(task)} />
+                </Menu>
+              </MenuTrigger>
+            }
+          />
+        ))}
+      </List>
+    </Section>
   );
 }
 

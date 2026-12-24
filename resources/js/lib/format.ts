@@ -64,21 +64,26 @@ export function daysBetween(from: Date, to: Date, timeZone: string): number {
   return Math.round((utc(dayKey(to, timeZone)) - utc(dayKey(from, timeZone))) / 86_400_000);
 }
 
-/** "Today, 14:00", "Tomorrow, 09:00", "Yesterday, 18:30" or "Mon 28 Dec, 14:00" in the timezone. */
-export function formatDue(iso: string, timeZone: string, now: Date = new Date()): string {
+/** "Today", "Tomorrow", "Yesterday" or "Mon 28 Dec" (with the year when it differs) in the timezone. */
+export function formatDay(iso: string, timeZone: string, now: Date = new Date()): string {
   const date = new Date(iso);
-  const time = new Intl.DateTimeFormat(undefined, { timeZone, hour: 'numeric', minute: '2-digit' }).format(date);
   const days = daysBetween(now, date, timeZone);
-  if (days === 0) return `Today, ${time}`;
-  if (days === 1) return `Tomorrow, ${time}`;
-  if (days === -1) return `Yesterday, ${time}`;
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  if (days === -1) return 'Yesterday';
   const sameYear = dayKey(date, timeZone).slice(0, 4) === dayKey(now, timeZone).slice(0, 4);
-  const day = new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(undefined, {
     timeZone,
     weekday: 'short',
     day: 'numeric',
     month: 'short',
     ...(sameYear ? {} : { year: 'numeric' }),
   }).format(date);
-  return `${day}, ${time}`;
+}
+
+/** "Today, 14:00", "Tomorrow, 09:00", "Yesterday, 18:30" or "Mon 28 Dec, 14:00" in the timezone. */
+export function formatDue(iso: string, timeZone: string, now: Date = new Date()): string {
+  const date = new Date(iso);
+  const time = new Intl.DateTimeFormat(undefined, { timeZone, hour: 'numeric', minute: '2-digit' }).format(date);
+  return `${formatDay(iso, timeZone, now)}, ${time}`;
 }
