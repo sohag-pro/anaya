@@ -7,22 +7,46 @@
     "packages/*"
   ],
   "scripts": {
+    "dev": "concurrently --kill-others --names server,queue,vite --prefix-colors blue,green,magenta \"npm run dev:server\" \"npm run dev:queue\" \"npm run dev:vite\"",
+    "dev:server": "nodemon --watch src --watch database/migrations --watch database/schema --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,sql,toml,lock,env --delay 300ms --signal SIGTERM --exec \"cargo run\"",
+    "dev:queue": "nodemon --watch src --watch database/migrations --watch database/schema --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,sql,toml,lock,env --delay 300ms --signal SIGTERM --exec \"cargo run --quiet -- queue:work\"",
+    "dev:vite": "vite",
+    "build": "vite build",
     "gallery": "npm run dev -w @anaya/ui",
     "test": "npm run test:tools && npm test -w @anaya/ui",
     "test:visual": "bash tools/visual.sh",
-    "typecheck": "npm run typecheck -w @anaya/ui",
+    "typecheck": "npm run typecheck -w @anaya/ui && tsc -p tsconfig.json",
     "lint:css": "stylelint \"packages/**/*.css\"",
-    "lint:ts": "oxlint packages",
+    "lint:ts": "oxlint packages resources/js",
     "lint": "npm run lint:css && npm run lint:ts",
     "test:tools": "node --test \"tools/**/*.test.mjs\"",
     "css:drift": "node packages/ui/scripts/check-css-drift.mjs",
     "icons:check": "npm run icons:check -w @anaya/ui"
   },
+  "dependencies": {
+    "@anaya/ui": "0.1.0",
+    "@inertiajs/react": "3.12.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
   "devDependencies": {
+    "@inertiajs/vite": "3.12.0",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "concurrently": "10.1.0",
+    "laravel-vite-plugin": "3.2.2",
+    "nodemon": "3.1.11",
     "oxlint": "1.97.0",
     "postcss-value-parser": "4.2.0",
     "stylelint": "18.2.0",
     "stylelint-plugin-logical-css": "2.1.1",
-    "stylelint-value-no-unknown-custom-properties": "6.1.1"
+    "stylelint-value-no-unknown-custom-properties": "6.1.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
+  },
+  "engines": {
+    "node": ">=24.11.0"
   }
 }

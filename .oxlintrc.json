@@ -19,7 +19,7 @@
         "no-restricted-imports": ["error", {
           "paths": [{ "name": "react-aria-components", "message": "Only @anaya/ui imports React Aria." }],
           "patterns": [
-            { "group": ["@anaya/ui/**", "!@anaya/ui/styles.css", "!@anaya/ui/gallery"], "message": "Import components from @anaya/ui." },
+            { "group": ["@anaya/ui/**", "!@anaya/ui/styles.css", "!@anaya/ui/source.css", "!@anaya/ui/gallery"], "message": "Import components from @anaya/ui." },
             { "group": ["**/src/**"], "message": "Import @anaya/ui by name, as the app does." }
           ]
         }]
