@@ -38,3 +38,16 @@
   min-inline-size: var(--page-header-actions-min-inline-size);
   max-inline-size: 100%;
 }
+
+/* On a phone the toolbar floats over the header's inline end, so the actions move under the title. */
+@media (--compact) {
+  .a-page-header:has(> .a-page-header-actions) {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .a-page-header-actions {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}
