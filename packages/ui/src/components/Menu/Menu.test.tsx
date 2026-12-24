@@ -86,7 +86,8 @@ test('Escape closes the menu and returns focus to the trigger', async () => {
   await openMenu();
   await userEvent.keyboard('{Escape}');
   await vi.waitFor(() => expect(document.querySelector('[role="menu"]')).toBeNull());
-  expect(document.activeElement).toBe(page.getByRole('button', { name: 'Actions' }).element());
+  // React Aria restores focus in an animation frame after the menu unmounts.
+  await expect.poll(() => document.activeElement).toBe(page.getByRole('button', { name: 'Actions' }).element());
 });
 
 test('a plain item runs onAction and closes the menu', async () => {
