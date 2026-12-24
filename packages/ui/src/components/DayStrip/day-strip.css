@@ -1,0 +1,73 @@
+.a-day-strip-day[data-tone="success"] { --_fill: var(--day-strip-success); }
+.a-day-strip-day[data-tone="warning"] { --_fill: var(--day-strip-warning); }
+.a-day-strip-day[data-tone="critical"] { --_fill: var(--day-strip-critical); }
+.a-day-strip-day[data-tone="none"] { --_fill: var(--day-strip-none); }
+
+.a-day-strip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--day-strip-caption-gap);
+  inline-size: 100%;
+}
+
+.a-day-strip-days {
+  display: flex;
+  gap: var(--day-strip-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  block-size: var(--day-strip-block-size);
+}
+
+/* Every day takes an equal share of the width that the gaps leave */
+.a-day-strip-day {
+  position: relative;
+  flex: 1 1 0;
+  min-inline-size: 0;
+  border-radius: var(--day-strip-radius);
+  background: var(--_fill, var(--day-strip-none));
+}
+
+/* Read by screen readers, invisible to everyone else */
+.a-day-strip-text {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.a-day-strip-captions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--day-strip-caption-gap);
+  font: var(--day-strip-caption-font);
+  letter-spacing: var(--day-strip-caption-tracking);
+  color: var(--day-strip-caption-color);
+}
+
+/*
+ * Forced colors repaint backgrounds as Canvas, so the bars keep system colors of their own. Each state gets a
+ * different look, since the user's palette may not tell two colors apart: success fills in the text color,
+ * critical in the highlight color, warning is an outline and an empty day is gray.
+ */
+@media (forced-colors: active) {
+  .a-day-strip-day {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .a-day-strip-day[data-tone="critical"] {
+    background: Highlight;
+  }
+
+  .a-day-strip-day[data-tone="warning"] {
+    border: var(--day-strip-forced-border);
+    background: Canvas;
+  }
+
+  .a-day-strip-day[data-tone="none"] {
+    background: GrayText;
+  }
+}
