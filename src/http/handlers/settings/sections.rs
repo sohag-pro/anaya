@@ -23,5 +23,8 @@ pub async fn update(
     for (setting, value) in accepted {
         settings::put(setting.key, &value, Some(user.id)).await?;
     }
+    if section == "deadlines" {
+        crate::deadlines::reclassify(user.id).await?;
+    }
     Ok(Redirect::back().with("status", "Saved."))
 }

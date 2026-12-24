@@ -1,7 +1,7 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{auth, home, more, privacy, push, settings, tasks};
+use crate::http::handlers::{auth, deadlines, home, more, privacy, push, settings, tasks};
 use crate::http::middleware::ensure_two_factor;
 
 pub fn routes(route: &mut Router) {
@@ -28,10 +28,15 @@ pub fn routes(route: &mut Router) {
             route.delete("/tasks/{id}", tasks::destroy);
             route.post("/tasks/{id}/snooze/{preset}", tasks::snooze);
             route.post("/tasks/{id}/{action}", tasks::act);
+            route.post("/deadlines/{id}/{choice}", deadlines::choose);
             route.get("/settings", settings::index::show);
             route.get("/settings/appearance", settings::appearance::show);
             route.get("/settings/general", settings::general::show);
             route.get("/settings/notifications", settings::notifications::show);
+            route.get("/settings/deadlines", deadlines::show);
+            route.post("/settings/deadlines/feeds", deadlines::store);
+            route.post("/settings/deadlines/feeds/{id}/sync", deadlines::sync);
+            route.delete("/settings/deadlines/feeds/{id}", deadlines::destroy);
             route.post("/settings/notifications/test", push::test);
             route.delete("/settings/notifications/browsers/{id}", push::destroy);
             route.post("/push/subscriptions", push::subscribe);

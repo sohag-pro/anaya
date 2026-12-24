@@ -44,6 +44,7 @@ impl TaskForm {
 enum View {
     Inbox,
     Active,
+    Deadlines,
     Done,
 }
 
@@ -52,6 +53,7 @@ impl View {
         match name {
             Some("inbox") => View::Inbox,
             Some("done") => View::Done,
+            Some("deadlines") => View::Deadlines,
             _ => View::Active,
         }
     }
@@ -60,6 +62,7 @@ impl View {
         match self {
             View::Inbox => "inbox",
             View::Active => "active",
+            View::Deadlines => "deadlines",
             View::Done => "done",
         }
     }
@@ -121,6 +124,11 @@ pub async fn index(
                 .get()
                 .await?
         }
+        View::Deadlines => Vec::new(),
+    };
+    let deadlines = match view {
+        View::Deadlines => Some(crate::http::handlers::deadlines::list(&user).await?),
+        _ => None,
     };
     let now = laravel::now().timestamp();
     let overdue = Task::query()
@@ -141,6 +149,7 @@ pub async fn index(
                 "overdue": overdue,
             }),
             timezone => crate::settings::get_str("general.timezone").await?,
+            deadlines => deadlines,
         },
     ))
 }

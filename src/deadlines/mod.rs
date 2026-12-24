@@ -356,6 +356,40 @@ async fn apply(
     Ok(counts)
 }
 
+/// Applies the phrases in Settings to every live event of the owner's feeds, right after they change.
+pub async fn reclassify(user_id: u64) -> laravel::Result<usize> {
+    let feeds: Vec<u64> = DeadlineFeed::query()
+        .filter(DeadlineFeed::user_id.eq(user_id))
+        .get()
+        .await?
+        .into_iter()
+        .map(|feed| feed.id)
+        .collect();
+    if feeds.is_empty() {
+        return Ok(0);
+    }
+    let rules = Rules::load().await?;
+    let now = laravel::now().timestamp();
+    let events = DeadlineEvent::query()
+        .filter(DeadlineEvent::deadline_feed_id.is_in(feeds))
+        .filter(DeadlineEvent::canceled_at.is_null())
+        .get()
+        .await?;
+    let mut changed = 0;
+    for mut event in events {
+        let is_deadline = rules.is_deadline(&event.summary);
+        if event.is_deadline != is_deadline {
+            update!(event {
+                is_deadline: is_deadline
+            })
+            .await?;
+            reminders::schedule(&event, now).await?;
+            changed += 1;
+        }
+    }
+    Ok(changed)
+}
+
 /// Syncs every active feed. Used by the schedule.
 pub async fn sync_all() -> laravel::Result<()> {
     let feeds = DeadlineFeed::query()
