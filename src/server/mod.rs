@@ -224,3 +224,52 @@ pub async fn refresh() -> laravel::Result<Option<Failure>> {
         }
     }
 }
+
+/// Alerts at error level or worse, plus pools that aren't healthy, in a stored snapshot.
+pub fn needs_you(snapshot: &Value) -> u64 {
+    let list = |key: &str| snapshot.get(key).and_then(Value::as_array).cloned().unwrap_or_default();
+    let alerts = list("alerts")
+        .iter()
+        .filter(|alert| {
+            matches!(
+                alert.get("level").and_then(Value::as_str),
+                Some("EMERGENCY" | "CRITICAL" | "ALERT" | "ERROR")
+            )
+        })
+        .count();
+    let pools = list("pools")
+        .iter()
+        .filter(|pool| {
+            !pool.get("healthy").and_then(Value::as_bool).unwrap_or(false)
+                || pool.get("status").and_then(Value::as_str) != Some("ONLINE")
+        })
+        .count();
+    (alerts + pools) as u64
+}
+
+/// The sidebar count for Server.
+pub async fn badge() -> laravel::Result<u64> {
+    let Some(row) = ServerSnapshot::query().order_by(ServerSnapshot::id).first().await? else {
+        return Ok(0);
+    };
+    Ok(row
+        .data
+        .as_deref()
+        .and_then(|data| serde_json::from_str::<Value>(data).ok())
+        .map_or(0, |snapshot| needs_you(&snapshot)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn serious_alerts_and_sick_pools_need_you() {
+        let snapshot = json!({
+            "alerts": [{ "level": "CRITICAL" }, { "level": "WARNING" }, { "level": "ERROR" }],
+            "pools": [{ "healthy": true, "status": "ONLINE" }, { "healthy": false, "status": "DEGRADED" }],
+        });
+        assert_eq!(needs_you(&snapshot), 3);
+        assert_eq!(needs_you(&json!({})), 0);
+    }
+}
