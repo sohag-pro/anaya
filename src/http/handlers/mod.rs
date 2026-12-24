@@ -1,6 +1,7 @@
 pub mod auth;
 pub mod deadlines;
 pub mod home;
+pub mod internet;
 pub mod more;
 pub mod privacy;
 pub mod push;

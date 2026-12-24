@@ -1,7 +1,7 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{auth, deadlines, home, more, privacy, push, server, services, settings, tasks};
+use crate::http::handlers::{auth, deadlines, home, internet, more, privacy, push, server, services, settings, tasks};
 use crate::http::middleware::ensure_two_factor;
 
 pub fn routes(route: &mut Router) {
@@ -29,6 +29,12 @@ pub fn routes(route: &mut Router) {
             route.post("/tasks/{id}/snooze/{preset}", tasks::snooze);
             route.post("/tasks/{id}/{action}", tasks::act);
             route.post("/deadlines/{id}/{choice}", deadlines::choose);
+            route.get("/internet", internet::index);
+            route.post("/internet/sweep", internet::sweep);
+            route.post("/internet/speedtest", internet::speedtest);
+            route.post("/internet/devices/{id}/rename", internet::rename);
+            route.post("/internet/devices/{id}/limit", internet::limit);
+            route.post("/internet/devices/{id}/{action}", internet::act);
             route.get("/server", server::show);
             route.post("/server/refresh", server::refresh);
             route.get("/services", services::index);

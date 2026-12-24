@@ -318,11 +318,15 @@ pub async fn limit(
         speed_up_kbps: Some(up_kbps as i32)
     })
     .await?;
-    Ok(Ok(format!(
-        "Capped {name} at {} down and {} up, in Mbps.",
-        mbps(down_kbps),
-        mbps(up_kbps)
-    )))
+    Ok(Ok(if down_kbps == up_kbps {
+        format!("Capped {name} at {} Mbps each way.", mbps(down_kbps))
+    } else {
+        format!(
+            "Capped {name} at {} Mbps down and {} Mbps up.",
+            mbps(down_kbps),
+            mbps(up_kbps)
+        )
+    }))
 }
 
 pub async fn unlimit(router: &Router, device: &mut NetworkDevice) -> laravel::Result<Outcome> {

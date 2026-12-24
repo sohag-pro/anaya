@@ -119,6 +119,36 @@ pub fn duration_ms(value: &str) -> f64 {
     (total * 100.0).round() / 100.0
 }
 
+/// A RouterOS uptime such as `2w3d04:05:06` or `1d2h3m4s`, in seconds.
+pub fn uptime_seconds(value: &str) -> i64 {
+    let mut total = 0;
+    let mut digits = String::new();
+    let mut clock: Vec<i64> = Vec::new();
+    for c in value.trim().chars() {
+        match c {
+            '0'..='9' => digits.push(c),
+            ':' => clock.push(std::mem::take(&mut digits).parse().unwrap_or(0)),
+            unit => {
+                let amount: i64 = std::mem::take(&mut digits).parse().unwrap_or(0);
+                total += amount
+                    * match unit {
+                        'w' => 604_800,
+                        'd' => 86_400,
+                        'h' => 3_600,
+                        'm' => 60,
+                        's' => 1,
+                        _ => 0,
+                    };
+            }
+        }
+    }
+    if !clock.is_empty() {
+        clock.push(digits.parse().unwrap_or(0));
+        total += clock.iter().fold(0, |sum, part| sum * 60 + part);
+    }
+    total
+}
+
 pub fn parse_leases(value: &Value) -> Vec<Lease> {
     rows(value)
         .iter()
@@ -513,6 +543,16 @@ mod tests {
         assert_eq!(duration_ms("1s2ms"), 1002.0);
         assert_eq!(duration_ms("850us"), 0.85);
         assert_eq!(duration_ms(""), 0.0);
+    }
+
+    #[test]
+    fn uptimes_read_both_formats() {
+        assert_eq!(uptime_seconds("1d2h3m4s"), 93_784);
+        assert_eq!(
+            uptime_seconds("2w3d04:05:06"),
+            2 * 604_800 + 3 * 86_400 + 4 * 3600 + 5 * 60 + 6
+        );
+        assert_eq!(uptime_seconds(""), 0);
     }
 
     #[test]

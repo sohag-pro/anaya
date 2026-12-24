@@ -15,6 +15,7 @@ impl inertia::Middleware for HandleInertiaRequests {
                 "tasks": crate::tasks::badge(user.id).await?,
                 "services": crate::uptime::attention().await?,
                 "server": crate::server::badge().await?,
+                "internet": crate::internet::badge().await?,
             }),
             None => json!({}),
         };
@@ -24,6 +25,7 @@ impl inertia::Middleware for HandleInertiaRequests {
             appearance => crate::http::handlers::settings::appearance::current().await?,
             badges => badges,
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
+            error => request.session().ok().and_then(|session| session.get::<String>("error")),
         })
     }
 

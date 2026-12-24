@@ -54,5 +54,44 @@ pub async fn watch() -> laravel::Result<Result<Vec<wan::Sample>, router::RouterE
     if !config.configured() {
         return Ok(Ok(Vec::new()));
     }
-    wan::check(&router::Router::new(config.clone()), &config).await
+    let router = router::Router::new(config.clone());
+    let samples = wan::check(&router, &config).await?;
+    if samples.is_ok() {
+        remember_health(&router).await?;
+    }
+    Ok(samples)
+}
+
+const HEALTH_KEY: &str = "internet:router-health";
+
+/// Keeps the router's board, version and uptime from the last check, so the Internet screen never
+/// waits on the router.
+async fn remember_health(router: &router::Router) -> laravel::Result<()> {
+    use laravel::time::ToSpan;
+    let Ok(resource) = router.health().await else {
+        return Ok(());
+    };
+    let pick = |key: &str| resource.get(key).and_then(serde_json::Value::as_str).map(str::to_owned);
+    let health = serde_json::json!({
+        "board": pick("board-name"),
+        "version": pick("version"),
+        "uptimeSeconds": pick("uptime").map(|uptime| router::uptime_seconds(&uptime)),
+        "cpuLoad": pick("cpu-load").and_then(|load| load.parse::<i64>().ok()),
+        "checkedAt": laravel::time::Timestamp::now(),
+    });
+    laravel::cache::put(HEALTH_KEY, health, 1.days()).await?;
+    Ok(())
+}
+
+pub async fn health() -> laravel::Result<Option<serde_json::Value>> {
+    laravel::cache::get(HEALTH_KEY).await
+}
+
+/// The sidebar count: devices waiting to be allowed or blocked.
+pub async fn badge() -> laravel::Result<u64> {
+    use crate::models::{DeviceStatus, NetworkDevice};
+    NetworkDevice::query()
+        .filter(NetworkDevice::status.eq(DeviceStatus::New))
+        .count()
+        .await
 }

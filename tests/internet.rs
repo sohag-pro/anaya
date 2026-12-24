@@ -173,3 +173,63 @@ async fn an_uplink_that_stays_down_opens_an_outage_and_alerts(_app: Application)
     assert_eq!(day.pct, Some(33.33));
     Ok(())
 }
+
+#[laravel::test]
+async fn without_a_router_the_screen_explains_the_setup(app: Application) -> laravel::Result<()> {
+    use laravel::testing::prelude::*;
+    let user = enrolled_operator().await?;
+    app.get("/internet")
+        .acting_as(&user)
+        .with_session(passed_session())
+        .await
+        .assert_inertia()
+        .component("Internet/Index")
+        .equals("configured", false)
+        .has_count("devices", 0);
+    Ok(())
+}
+
+#[laravel::test(app = app_with_router)]
+async fn the_screen_lists_devices_and_acts_on_them(app: Application) -> laravel::Result<()> {
+    use laravel::testing::prelude::*;
+    let user = enrolled_operator().await?;
+    {
+        let _http = lan(
+            json!([lease("*1", "aa:00:00:00:00:01", "192.168.88.10", "phone")]),
+            json!([]),
+        );
+        internet::poll().await?.unwrap();
+    }
+    let phone = NetworkDevice::query().first().await?.unwrap();
+    app.get("/internet")
+        .acting_as(&user)
+        .with_session(passed_session())
+        .await
+        .assert_inertia()
+        .component("Internet/Index")
+        .equals("configured", true)
+        .equals("writes", true)
+        .equals("counts.new", 1)
+        .equals("devices.0.name", "phone")
+        .equals("devices.0.online", true)
+        .equals("badges.internet", 1);
+
+    app.post(format!("/internet/devices/{}/limit", phone.id))
+        .json(json!({ "mbps": 7 }))
+        .acting_as(&user)
+        .with_session(passed_session())
+        .await
+        .assert_redirect()
+        .assert_session_has("error", "Choose one of the speed limits.");
+
+    let http = client::fake().with(&at("queue/simple"), json!([]));
+    app.post(format!("/internet/devices/{}/limit", phone.id))
+        .json(json!({ "mbps": 5 }))
+        .acting_as(&user)
+        .with_session(passed_session())
+        .await
+        .assert_redirect()
+        .assert_session_has("status", "Capped phone at 5 Mbps each way.");
+    http.assert_sent(|request| String::from_utf8_lossy(request.body()).contains("\"max-limit\":\"5120000/5120000\""));
+    Ok(())
+}
