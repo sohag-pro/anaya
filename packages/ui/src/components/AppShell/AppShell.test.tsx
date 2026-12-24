@@ -17,6 +17,8 @@ function find(selector: string): HTMLElement {
 
 const frame = () => new Promise((resolveFrame) => requestAnimationFrame(() => requestAnimationFrame(resolveFrame)));
 
+const RendersNothing = () => null;
+
 const shell = (
   <AppShell sidebar={<div data-side>Side</div>} toolbar={<div data-tool>Top</div>} tabBar={<div data-tabs>Tabs</div>}>
     Hello
@@ -72,6 +74,18 @@ test('at 390 by 844 the shell is compact: no sidebar in the accessibility tree, 
   const tabs = find('.a-app-shell-tab-bar').getBoundingClientRect();
   expect(tabs.bottom).toBe(844 - 12);
   expect(find('.a-app-shell-content').getBoundingClientRect().left).toBe(0);
+});
+
+test('at compact a sidebar that renders nothing leaves the toolbar at the inline end and the tab bar full width', async () => {
+  // The app passes its Sidebar at every size, and the Sidebar renders nothing on compact.
+  await page.viewport(390, 844);
+  await render(
+    <AppShell sidebar={<RendersNothing />} toolbar={<div data-tool>Top</div>} tabBar={<div data-tabs>Tabs</div>}>
+      Hello
+    </AppShell>,
+  );
+  expect(find('.a-app-shell-toolbar').getBoundingClientRect().right).toBe(390 - 12);
+  expect(find('.a-app-shell-tab-bar').getBoundingClientRect().width).toBe(390 - 24);
 });
 
 test('between 700 and 1099 the shell is medium and keeps the sidebar', async () => {
