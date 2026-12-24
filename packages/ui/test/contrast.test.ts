@@ -287,6 +287,28 @@ describe('gate pins', () => {
     }
   });
 
+  // A form field paints the inset fill. It sits on a material, never straight on the backdrop: a card, a sheet,
+  // or the opaque group a FormSection draws for itself.
+  test('the text field colors pass on the inset fill over every material a form sits on', () => {
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const [mode, flags] of Object.entries(modes)) {
+        applySettings({ ...base, appearance, ...flags });
+        const s = buildSurfaces(mode === 'default' ? readSaturation() : null);
+        const fill = read('--text-field-bg');
+        const bases = [...s.regular, ...s.thick, { name: 'regular-solid', color: composite(read('--material-regular-solid'), read('--backdrop-base')) }];
+        const fields = bases.map((b) => ({ name: `field/${b.name}`, color: composite(fill, b.color) }));
+        const failures: string[] = [];
+        const prefix = `${appearance} ${mode}`;
+        check(failures, prefix, '--text-field-color', read('--text-field-color'), fields, 4.5);
+        check(failures, prefix, '--text-field-placeholder-color', read('--text-field-placeholder-color'), fields, 4.5);
+        check(failures, prefix, '--text-field-border', read('--text-field-border'), fields, 3);
+        check(failures, prefix, '--text-field-border-invalid', read('--text-field-border-invalid'), fields, 3);
+        check(failures, prefix, '--text-field-error-color', read('--text-field-error-color'), [...bases, ...s.backdrop], 4.5);
+        expect(failures).toEqual([]);
+      }
+    }
+  });
+
   test('the inset surface list includes inset over clear', () => {
     applySettings({ ...base, appearance: 'light' });
     const s = buildSurfaces(null);

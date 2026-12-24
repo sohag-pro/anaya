@@ -93,3 +93,5 @@ export { StatusLabel } from './components/StatusLabel/StatusLabel';
 export type { StatusLabelProps } from './components/StatusLabel/StatusLabel';
 export { RouterProvider } from './router';
 export type { RouterConfig } from './router';
+export { TextField, textFieldOptions } from './components/TextField/TextField';
+export type { TextFieldProps, TextFieldType } from './components/TextField/TextField';

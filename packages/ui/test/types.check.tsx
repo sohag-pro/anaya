@@ -1,4 +1,4 @@
-import { Button, Card, SearchField, Columns, Icon, Link, Row, Stack, Surface, Text, gaps, ratios } from '../src/index';
+import { Button, Card, SearchField, Columns, Icon, Link, Row, Stack, Surface, Text, TextField, gaps, ratios } from '../src/index';
 import type { CardProps, GridProps, IconProps, Ratio, RowProps, StackProps, SurfaceProps, TextProps } from '../src/index';
 
 // @ts-expect-error unknown icon names fail the type check (§5.10)
@@ -38,3 +38,11 @@ export type Exported = [CardProps, GridProps, IconProps, RowProps, StackProps, S
 <SearchField className="x" aria-label="Search" />;
 // @ts-expect-error unknown search field variants fail the type check
 <SearchField variant="big" aria-label="Search" />;
+
+<TextField label="Code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} />;
+// @ts-expect-error a text field needs a visible label
+<TextField aria-label="Email" />;
+// @ts-expect-error text fields take no className
+<TextField className="x" label="Email" />;
+// @ts-expect-error unknown text field types fail the type check
+<TextField type="number" label="Age" />;

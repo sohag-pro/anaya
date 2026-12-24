@@ -780,6 +780,35 @@ const statusLabel: PropagationCase[] = [
   { token: '--status-label-gap', sentinel: length, component: 'StatusLabel', select: '.a-status-label', read: style('column-gap'), expected: length },
 ];
 
+const textInput = '.a-text-field-input';
+const textFieldError = '.a-text-field-error';
+const textFieldDescription = '.a-text-field-description';
+const invalidInput = '.a-text-field[data-invalid] .a-text-field-input';
+const validInput = '.a-text-field:not([data-invalid]) .a-text-field-input';
+
+const textField: PropagationCase[] = [
+  { token: '--text-field-gap', sentinel: length, component: 'TextField', select: '.a-text-field', read: style('row-gap'), expected: length },
+  { token: '--text-field-label-font', sentinel: font, component: 'TextField', select: '.a-text-field-label', read: style('font-size'), expected: '21px' },
+  { token: '--text-field-label-tracking', sentinel: length, component: 'TextField', select: '.a-text-field-label', read: style('letter-spacing'), expected: length },
+  { token: '--text-field-label-color', sentinel: color, component: 'TextField', select: '.a-text-field-label', read: style('color'), expected: color },
+  { token: '--text-field-min-block-size', sentinel: '70px', component: 'TextField', select: textInput, read: style('min-height'), expected: '70px' },
+  { token: '--text-field-padding-inline', sentinel: length, component: 'TextField', select: textInput, read: style('padding-left'), expected: length },
+  radius('--text-field-radius', 'TextField', textInput),
+  { token: '--text-field-border-width', sentinel: length, component: 'TextField', select: textInput, read: style('border-left-width'), expected: length },
+  { token: '--text-field-border', sentinel: color, component: 'TextField', select: validInput, read: style('border-left-color'), expected: color, unchanged: invalidInput },
+  { token: '--text-field-border-invalid', sentinel: color, component: 'TextField', select: invalidInput, read: style('border-left-color'), expected: color, unchanged: validInput },
+  { token: '--text-field-bg', sentinel: color, component: 'TextField', select: textInput, read: style('background-color'), expected: color },
+  { token: '--text-field-color', sentinel: color, component: 'TextField', select: textInput, read: style('color'), expected: color },
+  { token: '--text-field-font', sentinel: font, component: 'TextField', select: textInput, read: style('font-size'), expected: '21px' },
+  { token: '--text-field-tracking', sentinel: length, component: 'TextField', select: textInput, read: style('letter-spacing'), expected: length },
+  { token: '--text-field-placeholder-color', sentinel: color, component: 'TextField', select: `${textInput}[placeholder]`, read: (el) => getComputedStyle(el, '::placeholder').getPropertyValue('color'), expected: color },
+  { token: '--text-field-help-font', sentinel: font, component: 'TextField', select: `${textFieldDescription}, ${textFieldError}`, read: style('font-size'), expected: '21px' },
+  { token: '--text-field-help-tracking', sentinel: length, component: 'TextField', select: `${textFieldDescription}, ${textFieldError}`, read: style('letter-spacing'), expected: length },
+  { token: '--text-field-description-color', sentinel: color, component: 'TextField', select: textFieldDescription, read: style('color'), expected: color },
+  { token: '--text-field-error-color', sentinel: color, component: 'TextField', select: textFieldError, read: style('color'), expected: color },
+  { token: '--text-field-disabled-opacity', sentinel: '0.7', component: 'TextField', select: '.a-text-field[data-disabled]', read: style('opacity'), expected: '0.7', unchanged: '.a-text-field:not([data-disabled])' },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -792,4 +821,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...system];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...progressRing, ...statusLabel, ...textField, ...system];
