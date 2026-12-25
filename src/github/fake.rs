@@ -27,6 +27,9 @@ struct State {
     alerts: Vec<(String, CodeScanningAlert)>,
     dependabot: Vec<(String, GhResult<DependabotAlerts>)>,
     dependabot_single: Vec<(String, DependabotAlert)>,
+    diffs: Vec<(String, u64, String)>,
+    files: Vec<(String, u64, Vec<PullFile>)>,
+    refuse_reviews: Option<GhError>,
     written: Vec<Written>,
     calls: Vec<String>,
 }
@@ -120,6 +123,9 @@ impl FakeGh {
                 alerts: Vec::new(),
                 dependabot: Vec::new(),
                 dependabot_single: Vec::new(),
+                diffs: Vec::new(),
+                files: Vec::new(),
+                refuse_reviews: None,
                 written: Vec::new(),
                 calls: Vec::new(),
             }),
@@ -178,6 +184,21 @@ impl FakeGh {
                 .retain(|(found, known)| !(found == repo && known.number == alert.number));
             state.dependabot_single.push((repo.to_owned(), alert));
         });
+    }
+
+    /// The diff a pull request answers with. Empty until set.
+    pub fn set_diff(&self, repo: &str, number: u64, diff: &str) {
+        self.with(|state| state.diffs.push((repo.to_owned(), number, diff.to_owned())));
+    }
+
+    /// The changed files a pull request answers with. None until set.
+    pub fn set_files(&self, repo: &str, number: u64, files: Vec<PullFile>) {
+        self.with(|state| state.files.push((repo.to_owned(), number, files)));
+    }
+
+    /// Makes every review post fail with this error, or work again with `None`.
+    pub fn refuse_reviews(&self, error: Option<GhError>) {
+        self.with(|state| state.refuse_reviews = error);
     }
 
     /// Everything written so far, oldest first.
@@ -285,13 +306,29 @@ impl Gh for FakeGh {
     async fn diff(&self, repo: &str, number: u64) -> GhResult<String> {
         self.called("diff");
         self.pull(repo, number)?;
-        Ok(String::new())
+        Ok(self.with(|state| {
+            state
+                .diffs
+                .iter()
+                .rev()
+                .find(|(found, at, _)| found == repo && *at == number)
+                .map(|(_, _, diff)| diff.clone())
+                .unwrap_or_default()
+        }))
     }
 
     async fn pull_files(&self, repo: &str, number: u64) -> GhResult<Vec<PullFile>> {
         self.called("pull_files");
         self.pull(repo, number)?;
-        Ok(Vec::new())
+        Ok(self.with(|state| {
+            state
+                .files
+                .iter()
+                .rev()
+                .find(|(found, at, _)| found == repo && *at == number)
+                .map(|(_, _, files)| files.clone())
+                .unwrap_or_default()
+        }))
     }
 
     async fn comment(&self, repo: &str, number: u64, body: &str) -> GhResult<String> {
@@ -300,6 +337,10 @@ impl Gh for FakeGh {
     }
 
     async fn review(&self, repo: &str, number: u64, review: &NewReview) -> GhResult<u64> {
+        self.called("review");
+        if let Some(error) = self.with(|state| state.refuse_reviews.clone()) {
+            return Err(error);
+        }
         let id = self.write("review", repo, Some(number), review.payload().to_string());
         Ok(id as u64)
     }

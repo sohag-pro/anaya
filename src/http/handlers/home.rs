@@ -148,6 +148,17 @@ async fn needs(user: &User) -> laravel::Result<Vec<Value>> {
             "Review",
         ));
     }
+    let reviews = crate::reviews::badge().await?;
+    if reviews > 0 {
+        out.push(need(
+            "reviews",
+            "reviews",
+            format!("{} waiting for you", plural(reviews, "review", "reviews")),
+            "Approve a review so Claude starts, or post one that is done.",
+            "/reviews",
+            "Open reviews",
+        ));
+    }
     let mail = crate::mail::badge().await?;
     if mail > 0 {
         out.push(need(

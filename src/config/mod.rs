@@ -14,6 +14,7 @@ pub mod pii;
 pub mod power;
 pub mod privacy;
 pub mod push;
+pub mod reviews;
 pub mod security;
 pub mod server;
 pub mod services;
