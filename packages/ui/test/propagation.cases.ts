@@ -660,6 +660,75 @@ const menu: PropagationCase[] = [
   { token: '--menu-item-disabled-opacity', sentinel: '0.7', component: 'Menu', select: `${menuItem}[data-disabled]`, read: style('opacity'), expected: '0.7', setup: disableMenuItem },
 ];
 
+const paletteRendered = async () => {
+  await waitForMenuItem('.a-command-palette-item');
+};
+const paletteCompact = async () => {
+  await page.viewport(390, 844);
+  await paletteRendered();
+};
+/** Marks the palette as entering again, so its enter animation runs and can be read. */
+const paletteEntering = async () => {
+  const palette = await waitForMenuItem('.a-command-palette');
+  palette.removeAttribute('data-entering');
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  palette.setAttribute('data-entering', 'true');
+};
+const hoverFirstPaletteItem = async () => {
+  const item = await waitForMenuItem('.a-command-palette-item');
+  await userEvent.hover(item);
+  await waitForHover(item);
+};
+/** Types a query that matches nothing, so the palette shows its empty text. */
+const paletteEmpty = async () => {
+  const input = (await waitForMenuItem('.a-command-palette-input')) as HTMLInputElement;
+  await userEvent.type(input, 'zzz');
+  await waitForMenuItem('.a-command-palette-empty');
+};
+const paletteEnterKeyframe = (property: 'translate') => (el: Element) =>
+  String((el.getAnimations()[0]!.effect as KeyframeEffect).getKeyframes()[0]![property]);
+const paletteItem = '.a-command-palette-item';
+const commandPalette: PropagationCase[] = [
+  { token: '--command-palette-inline-size', sentinel: '333px', component: 'CommandPalette', select: '.a-command-palette', read: style('max-inline-size'), expected: '333px', setup: paletteRendered },
+  { token: '--command-palette-max-block-size', sentinel: length, component: 'CommandPalette', select: '.a-command-palette', read: style('max-block-size'), expected: length, setup: paletteRendered },
+  { token: '--command-palette-offset-block-start', sentinel: length, component: 'CommandPalette', select: '.a-command-palette-scrim', read: style('padding-block-start'), expected: length, setup: paletteRendered },
+  { token: '--command-palette-inset-compact', sentinel: length, component: 'CommandPalette', select: '.a-command-palette-scrim', read: style('padding-inline-start'), expected: length, setup: paletteCompact },
+  { token: '--command-palette-radius', sentinel: length, component: 'CommandPalette', select: '.a-command-palette', read: style('border-top-left-radius'), expected: length, setup: paletteRendered },
+  { token: '--command-palette-padding', sentinel: length, component: 'CommandPalette', select: '.a-command-palette', read: style('padding-block-start'), expected: length, setup: paletteRendered },
+  { token: '--command-palette-gap', sentinel: length, component: 'CommandPalette', select: '.a-command-palette-dialog', read: style('row-gap'), expected: length, setup: paletteRendered },
+  { token: '--command-palette-scrim', sentinel: color, component: 'CommandPalette', select: '.a-command-palette-scrim', read: style('background-color'), expected: color, setup: paletteRendered },
+  { token: '--command-palette-scrim-blur', sentinel: length, component: 'CommandPalette', select: '.a-command-palette-scrim', read: style('backdrop-filter'), expected: 'blur(7px)', setup: paletteRendered },
+  { token: '--command-palette-enter-duration', sentinel: '777ms', component: 'CommandPalette', select: '.a-command-palette[data-entering]', read: style('animation-duration'), expected: '0.777s', setup: paletteEntering },
+  { token: '--command-palette-enter-easing', sentinel: 'linear', component: 'CommandPalette', select: '.a-command-palette[data-entering]', read: style('animation-timing-function'), expected: 'linear', setup: paletteEntering },
+  { token: '--command-palette-enter-offset', sentinel: length, component: 'CommandPalette', select: '.a-command-palette[data-entering]', read: paletteEnterKeyframe('translate'), expected: `0px ${length}`, setup: paletteEntering },
+  { token: '--command-palette-field-min-block-size', sentinel: '77px', component: 'CommandPalette', select: '.a-command-palette-field', read: style('min-block-size'), expected: '77px', setup: paletteRendered },
+  { token: '--command-palette-field-padding-inline', sentinel: length, component: 'CommandPalette', select: '.a-command-palette-field', read: style('padding-inline-start'), expected: length, setup: paletteRendered },
+  { token: '--command-palette-field-gap', sentinel: length, component: 'CommandPalette', select: '.a-command-palette-field', read: style('column-gap'), expected: length, setup: paletteRendered },
+  { token: '--command-palette-field-icon-size', sentinel: length, component: 'CommandPalette', select: '.a-command-palette-field > .a-icon', read: style('inline-size'), expected: length, setup: paletteRendered },
+  { token: '--command-palette-field-font', sentinel: font, component: 'CommandPalette', select: '.a-command-palette-input', read: style('font-size'), expected: '21px', setup: paletteRendered },
+  { token: '--command-palette-field-color', sentinel: color, component: 'CommandPalette', select: '.a-command-palette-field', read: style('color'), expected: color, setup: paletteRendered },
+  { token: '--command-palette-field-placeholder-color', sentinel: color, component: 'CommandPalette', select: '.a-command-palette-field > .a-icon', read: style('color'), expected: color, setup: paletteRendered },
+  { token: '--command-palette-field-separator', sentinel: color, component: 'CommandPalette', select: '.a-command-palette-field', read: style('border-bottom-color'), expected: color, setup: paletteRendered },
+  { token: '--command-palette-field-separator-width', sentinel: length, component: 'CommandPalette', select: '.a-command-palette-field', read: style('border-bottom-width'), expected: length, setup: paletteRendered },
+  { token: '--command-palette-header-font', sentinel: font, component: 'CommandPalette', select: '.a-command-palette-header', read: style('font-size'), expected: '21px', setup: paletteRendered },
+  { token: '--command-palette-header-color', sentinel: color, component: 'CommandPalette', select: '.a-command-palette-header', read: style('color'), expected: color, setup: paletteRendered },
+  { token: '--command-palette-header-padding-inline', sentinel: length, component: 'CommandPalette', select: '.a-command-palette-header', read: style('padding-inline-start'), expected: length, setup: paletteRendered },
+  { token: '--command-palette-header-padding-block', sentinel: length, component: 'CommandPalette', select: '.a-command-palette-header', read: style('padding-block-start'), expected: length, setup: paletteRendered },
+  { token: '--command-palette-item-min-block-size', sentinel: '77px', component: 'CommandPalette', select: paletteItem, read: style('min-block-size'), expected: '77px', setup: paletteRendered },
+  { token: '--command-palette-item-padding-inline', sentinel: length, component: 'CommandPalette', select: paletteItem, read: style('padding-inline-start'), expected: length, setup: paletteRendered },
+  { token: '--command-palette-item-gap', sentinel: length, component: 'CommandPalette', select: paletteItem, read: style('column-gap'), expected: length, setup: paletteRendered },
+  { token: '--command-palette-item-radius', sentinel: length, component: 'CommandPalette', select: paletteItem, read: style('border-top-left-radius'), expected: length, setup: paletteRendered },
+  { token: '--command-palette-item-color', sentinel: color, component: 'CommandPalette', select: paletteItem, read: style('color'), expected: color, setup: paletteRendered },
+  { token: '--command-palette-item-bg-focus', sentinel: color, component: 'CommandPalette', select: `${paletteItem}[data-hovered]`, read: style('background-color'), expected: color, setup: hoverFirstPaletteItem },
+  { token: '--command-palette-item-icon-size', sentinel: length, component: 'CommandPalette', select: `${paletteItem} > .a-icon`, read: style('inline-size'), expected: length, setup: paletteRendered },
+  { token: '--command-palette-item-detail-color', sentinel: color, component: 'CommandPalette', select: '.a-command-palette-item-detail', read: style('color'), expected: color, setup: paletteRendered },
+  { token: '--command-palette-item-detail-font', sentinel: font, component: 'CommandPalette', select: '.a-command-palette-item-detail', read: style('font-size'), expected: '21px', setup: paletteRendered },
+  { token: '--command-palette-item-shortcut-color', sentinel: color, component: 'CommandPalette', select: '.a-command-palette-item-shortcut', read: style('color'), expected: color, setup: paletteRendered },
+  { token: '--command-palette-empty-color', sentinel: color, component: 'CommandPalette', select: '.a-command-palette-empty', read: style('color'), expected: color, setup: paletteEmpty },
+  { token: '--command-palette-empty-padding-block', sentinel: length, component: 'CommandPalette', select: '.a-command-palette-empty', read: style('padding-block-start'), expected: length, setup: paletteEmpty },
+  { token: '--command-palette-preview-block-size', sentinel: length, component: 'CommandPalette', select: '.a-command-palette-preview', read: style('block-size'), expected: length },
+];
+
 const symbol: PropagationCase[] = [
   { token: '--symbol-radius-ratio', sentinel: '0.5', component: 'Symbol', select: '.a-symbol[data-shape="squircle"][data-size="md"]', read: style('border-top-left-radius'), expected: '14px' },
   { token: '--symbol-glyph-color', sentinel: color, component: 'Symbol', select: '.a-symbol', read: style('color'), expected: color },
@@ -1500,4 +1569,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...sparkline, ...map, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...filePicker, ...mediaCard, ...mediaFrame, ...prose, ...system, ...dateTimeField, ...monthGrid, monthGridForced];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...commandPalette, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...sparkline, ...map, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...filePicker, ...mediaCard, ...mediaFrame, ...prose, ...system, ...dateTimeField, ...monthGrid, monthGridForced];
