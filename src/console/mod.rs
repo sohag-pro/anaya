@@ -87,6 +87,7 @@ fn schedule(schedule: &mut Schedule) {
         .without_overlapping();
     schedule.call(purge_people).name("people-purge").cron("22 3 * * *");
     schedule.call(purge_notes).name("notes-purge").cron("17 3 * * *");
+    schedule.call(crate::ops::prune).name("ops-prune").cron("33 3 * * *");
 }
 
 async fn send_task_reminders() -> laravel::Result<()> {

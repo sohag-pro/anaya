@@ -13,6 +13,7 @@ pub mod llm;
 pub mod models;
 pub mod money;
 pub mod notes;
+pub mod ops;
 pub mod people;
 pub mod pii;
 pub mod power;

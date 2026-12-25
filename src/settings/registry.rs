@@ -132,4 +132,10 @@ pub static REGISTRY: &[Setting] = &[
         kind: Kind::Bool,
         default: "true",
     },
+    Setting {
+        key: "ops.notify_failed",
+        section: "ops",
+        kind: Kind::Bool,
+        default: "true",
+    },
 ];
