@@ -47,6 +47,8 @@ pub enum Purpose {
     Assistant,
     /// The login watch's own tiny check call.
     LoginCheck,
+    /// Runner: a repair of a build environment's recipe after its build or health check failed.
+    EnvRepair,
 }
 
 impl Purpose {
@@ -56,12 +58,13 @@ impl Purpose {
             Self::Campaign => "campaign",
             Self::Assistant => "assistant",
             Self::LoginCheck => "login_check",
+            Self::EnvRepair => "env_repair",
         }
     }
 
     /// Whether the work runs unattended, so it should leave room in the plan for the owner.
     pub fn background(self) -> bool {
-        matches!(self, Self::Review | Self::Campaign)
+        matches!(self, Self::Review | Self::Campaign | Self::EnvRepair)
     }
 }
 

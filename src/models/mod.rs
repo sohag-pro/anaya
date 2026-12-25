@@ -11,6 +11,7 @@ mod person;
 mod push_subscription;
 mod repository;
 mod review;
+mod runner;
 mod security_alert;
 mod server_snapshot;
 mod sms;
@@ -44,6 +45,7 @@ pub use review::{
     AgentKind, PromptEvent, PromptSource, PromptVersion, Review, ReviewFinding, ReviewRun, ReviewRunStatus,
     ReviewSource, ReviewStatus, Specialist, Stage, Triage,
 };
+pub use runner::{EnvState, RecipeSource, RunOutcome, RunnerEnvironment, RunnerRun, repo_key, scope};
 pub use security_alert::{AlertState, DependencyScope, KevEntry, SecurityAlert, Severity};
 pub use server_snapshot::ServerSnapshot;
 pub use sms::{SmsClass, SmsMessage, SmsOutcome};

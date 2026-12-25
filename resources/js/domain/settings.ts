@@ -88,6 +88,13 @@ export const settingsSections: SettingsSection[] = [
     route: '/settings/github',
   },
   {
+    title: 'Runner',
+    subtitle: 'The build host, its environments and the reaper',
+    icon: 'server',
+    hue: 'orange',
+    route: '/settings/runner',
+  },
+  {
     title: 'WhatsApp',
     subtitle: 'Alerts on your phone, window reminders and a test message',
     icon: 'message',

@@ -1,0 +1,10 @@
+# .anaya/Dockerfile: the Anaya build environment, generated from the repository's stack.
+# Node {{node}}
+FROM docker.io/library/node:{{node}}-bookworm
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates git \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /work
+CMD ["sleep", "infinity"]

@@ -12,8 +12,8 @@ use crate::config::live::Live;
 use crate::models::{
     AssistantMessage, AssistantSession, BackupRun, ContactEvent, DeadlineEvent, Expense, GridOutage, GridState,
     MailMessage, NetworkDevice, Note, NotePacket, Person, PromptVersion, RepoLesson, Repository, Review, ReviewFinding,
-    ReviewRun, SecurityAlert, ServerSnapshot, SmsMessage, Specialist, Task, UptimeMonitor, VehicleDocument,
-    VehicleService, WanOutage, WanSpeedTest, WatcherRun, WhatsAppMessage,
+    ReviewRun, RunnerEnvironment, RunnerRun, SecurityAlert, ServerSnapshot, SmsMessage, Specialist, Task,
+    UptimeMonitor, VehicleDocument, VehicleService, WanOutage, WanSpeedTest, WatcherRun, WhatsAppMessage,
 };
 
 /// Every topic a page may listen on. Channel authorisation refuses anything else.
@@ -39,6 +39,7 @@ pub const TOPICS: &[&str] = &[
     "security",
     "reviews",
     "assistant",
+    "runner",
 ];
 
 /// The job name the ops log skips, or every flush would log a row.
@@ -150,4 +151,6 @@ signals! {
     assistant_session: AssistantSession => ["assistant"],
     assistant_message: AssistantMessage => ["assistant"],
     watcher_run: WatcherRun => ["reviews"],
+    runner_environment: RunnerEnvironment => ["runner", "repositories"],
+    runner_run: RunnerRun => ["runner", "repositories"],
 }

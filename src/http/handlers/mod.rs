@@ -20,6 +20,7 @@ pub mod prompts;
 pub mod push;
 pub mod repositories;
 pub mod reviews;
+pub mod runner;
 pub mod search;
 pub mod security;
 pub mod server;
