@@ -7,6 +7,7 @@ pub mod catalog;
 pub mod drive;
 pub mod env_merge;
 pub mod postgres;
+pub mod restore;
 pub mod retention;
 pub mod run;
 
