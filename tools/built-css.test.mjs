@@ -19,8 +19,8 @@ test('dist/anaya-ui.css keeps light-dark() and has no Lightning CSS polyfill var
 });
 
 // The CSS budget. packages/ui/test/bundle-size.test.ts also checks the gzip size.
-test('dist/anaya-ui.css is at most 123.2 kB', () => {
-  assert.ok(statSync(join(dist, 'anaya-ui.css')).size <= 123.2 * 1000);
+test('dist/anaya-ui.css is at most 132.2 kB', () => {
+  assert.ok(statSync(join(dist, 'anaya-ui.css')).size <= 132.2 * 1000);
 });
 
 test('dist/sprite.svg sits next to the stylesheet', () => {

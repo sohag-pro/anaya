@@ -1,0 +1,29 @@
+.a-media-frame {
+  display: flex;
+  justify-content: center;
+  min-inline-size: 0;
+}
+
+.a-media-frame-media {
+  display: block;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  border-radius: var(--media-frame-radius);
+  background: var(--media-frame-bg);
+}
+
+.a-media-frame-media[data-kind="image"] {
+  max-block-size: var(--media-frame-max-block-size);
+  object-fit: contain;
+}
+
+.a-media-frame-media[data-kind="video"] {
+  inline-size: 100%;
+  max-block-size: var(--media-frame-max-block-size);
+}
+
+.a-media-frame-media[data-kind="pdf"] {
+  inline-size: 100%;
+  block-size: var(--media-frame-document-block-size);
+  border: 0;
+}

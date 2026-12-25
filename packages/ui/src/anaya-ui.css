@@ -53,6 +53,10 @@
 @import "./tokens/components/number-field.css" layer(tokens);
 @import "./tokens/components/segmented-control.css" layer(tokens);
 @import "./tokens/components/select.css" layer(tokens);
+@import "./tokens/components/file-picker.css" layer(tokens);
+@import "./tokens/components/media-card.css" layer(tokens);
+@import "./tokens/components/media-frame.css" layer(tokens);
+@import "./tokens/components/prose.css" layer(tokens);
 @import "./tokens/themes/appearance.css" layer(themes);
 @import "./tokens/themes/accent.css" layer(themes);
 @import "./tokens/themes/text-size.css" layer(themes);
@@ -108,3 +112,7 @@
 @import "./components/NumberField/number-field.css" layer(components);
 @import "./components/SegmentedControl/segmented-control.css" layer(components);
 @import "./components/Select/select.css" layer(components);
+@import "./components/FilePicker/file-picker.css" layer(components);
+@import "./components/MediaCard/media-card.css" layer(components);
+@import "./components/MediaFrame/media-frame.css" layer(components);
+@import "./components/Prose/prose.css" layer(components);

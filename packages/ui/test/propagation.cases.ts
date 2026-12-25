@@ -1328,6 +1328,112 @@ const select: PropagationCase[] = [
   { token: '--select-item-check-color', sentinel: color, component: 'Select', select: '.a-select-item-check', read: style('color'), expected: color, setup: async () => void (await waitForSelectItem()) },
 ];
 
+/** Marks the first drop target as dragged over, as React Aria does while files hover it. */
+const dragOver = async () => {
+  const zone = document.querySelector('[data-gallery-render] .a-file-picker-zone');
+  if (!zone) throw new Error('no drop target');
+  zone.setAttribute('data-drop-target', 'true');
+};
+const fpZone = '.a-file-picker-zone';
+const fpHelp = '.a-file-picker-description, .a-file-picker-hint, .a-file-picker-error';
+
+const filePicker: PropagationCase[] = [
+  { token: '--file-picker-gap', sentinel: length, component: 'FilePicker', select: '.a-file-picker', read: style('row-gap'), expected: length },
+  { token: '--file-picker-gap', sentinel: length, component: 'FilePicker', select: fpZone, read: style('row-gap'), expected: length },
+  { token: '--file-picker-padding-block', sentinel: length, component: 'FilePicker', select: fpZone, read: style('padding-block-start'), expected: length },
+  { token: '--file-picker-padding-inline', sentinel: length, component: 'FilePicker', select: fpZone, read: style('padding-inline-start'), expected: length },
+  radius('--file-picker-radius', 'FilePicker', fpZone),
+  { token: '--file-picker-border-width', sentinel: length, component: 'FilePicker', select: fpZone, read: style('border-top-width'), expected: length },
+  { token: '--file-picker-border-style', sentinel: 'dotted', component: 'FilePicker', select: `${fpZone}:not([data-drop-target])`, read: style('border-top-style'), expected: 'dotted' },
+  { token: '--file-picker-border', sentinel: color, component: 'FilePicker', select: `${fpZone}:not([data-invalid])`, read: style('border-top-color'), expected: color, unchanged: `${fpZone}[data-invalid]` },
+  { token: '--file-picker-border-invalid', sentinel: color, component: 'FilePicker', select: `${fpZone}[data-invalid]`, read: style('border-top-color'), expected: color, unchanged: `${fpZone}:not([data-invalid])` },
+  { token: '--file-picker-bg', sentinel: color, component: 'FilePicker', select: `${fpZone}:not([data-drop-target])`, read: style('background-color'), expected: color },
+  { token: '--file-picker-border-drop', sentinel: color, component: 'FilePicker', select: `${fpZone}[data-drop-target]`, read: style('border-top-color'), expected: color, setup: dragOver },
+  { token: '--file-picker-bg-drop', sentinel: color, component: 'FilePicker', select: `${fpZone}[data-drop-target]`, read: style('background-color'), expected: color, setup: dragOver },
+  { token: '--file-picker-icon-size', sentinel: length, component: 'FilePicker', select: `${fpZone} > .a-icon`, read: style('width'), expected: length },
+  { token: '--file-picker-icon-color', sentinel: color, component: 'FilePicker', select: `${fpZone} > .a-icon`, read: style('color'), expected: color },
+  { token: '--file-picker-label-font', sentinel: font, component: 'FilePicker', select: '.a-file-picker-label', read: style('font-size'), expected: '21px' },
+  { token: '--file-picker-label-tracking', sentinel: length, component: 'FilePicker', select: '.a-file-picker-label', read: style('letter-spacing'), expected: length },
+  { token: '--file-picker-label-color', sentinel: color, component: 'FilePicker', select: '.a-file-picker-label', read: style('color'), expected: color },
+  { token: '--file-picker-help-font', sentinel: font, component: 'FilePicker', select: fpHelp, read: style('font-size'), expected: '21px' },
+  { token: '--file-picker-help-tracking', sentinel: length, component: 'FilePicker', select: fpHelp, read: style('letter-spacing'), expected: length },
+  { token: '--file-picker-description-color', sentinel: color, component: 'FilePicker', select: '.a-file-picker-description', read: style('color'), expected: color },
+  { token: '--file-picker-hint-color', sentinel: color, component: 'FilePicker', select: '.a-file-picker-hint', read: style('color'), expected: color },
+  { token: '--file-picker-error-color', sentinel: color, component: 'FilePicker', select: '.a-file-picker-error', read: style('color'), expected: color },
+  { token: '--file-picker-disabled-opacity', sentinel: '0.7', component: 'FilePicker', select: '.a-file-picker[data-disabled]', read: style('opacity'), expected: '0.7', unchanged: '.a-file-picker:not([data-disabled])' },
+];
+
+/** Marks every card link as pressed, as React Aria does under the pointer, with the press transition off so the scale reads at once. */
+const pressCards = async () => {
+  const still = document.createElement('style');
+  still.dataset.test = '';
+  still.textContent = '.a-media-card-link { transition: none !important; }';
+  document.head.append(still);
+  for (const link of document.querySelectorAll('[data-gallery-render] .a-media-card-link')) link.setAttribute('data-pressed', 'true');
+};
+const mc = '.a-media-card';
+
+const mediaCard: PropagationCase[] = [
+  radius('--media-card-radius', 'MediaCard', `${mc}-link`),
+  radius('--media-card-radius', 'MediaCard', `${mc}-layer`),
+  { token: '--media-card-padding', sentinel: length, component: 'MediaCard', select: `${mc}-link`, read: style('padding-top'), expected: length },
+  { token: '--media-card-gap', sentinel: length, component: 'MediaCard', select: `${mc}-link`, read: style('row-gap'), expected: length },
+  { token: '--media-card-press-scale', sentinel: '0.5', component: 'MediaCard', select: `${mc}-link[data-pressed]`, read: style('transform'), expected: 'matrix(0.5, 0, 0, 0.5, 0, 0)', setup: pressCards },
+  { token: '--media-card-media-aspect', sentinel: '7 / 1', component: 'MediaCard', select: `${mc}-media`, read: style('aspect-ratio'), expected: '7 / 1' },
+  radius('--media-card-media-radius', 'MediaCard', `${mc}-media`),
+  { token: '--media-card-panel-bg', sentinel: color, component: 'MediaCard', select: `${mc}-media`, read: style('background-color'), expected: color },
+  { token: '--media-card-panel-padding', sentinel: length, component: 'MediaCard', select: `${mc}-media[data-fill="panel"]`, read: style('padding-top'), expected: length },
+  { token: '--media-card-excerpt-font', sentinel: font, component: 'MediaCard', select: `${mc}-excerpt`, read: style('font-size'), expected: '21px' },
+  { token: '--media-card-excerpt-tracking', sentinel: length, component: 'MediaCard', select: `${mc}-excerpt`, read: style('letter-spacing'), expected: length },
+  { token: '--media-card-excerpt-color', sentinel: color, component: 'MediaCard', select: `${mc}-excerpt`, read: style('color'), expected: color },
+  { token: '--media-card-excerpt-lines', sentinel: '7', component: 'MediaCard', select: `${mc}-excerpt`, read: style('-webkit-line-clamp'), expected: '7' },
+  { token: '--media-card-excerpt-mask', sentinel: gradient, component: 'MediaCard', select: `${mc}-excerpt`, read: style('mask-image'), expected: gradient },
+  { token: '--media-card-status-inset', sentinel: length, component: 'MediaCard', select: `${mc}-status`, read: style('top'), expected: length },
+  { token: '--media-card-status-max-inline-size', sentinel: length, component: 'MediaCard', select: `${mc}-status`, read: style('max-width'), expected: length },
+  { token: '--media-card-status-padding-block', sentinel: length, component: 'MediaCard', select: `${mc}-status`, read: style('padding-top'), expected: length },
+  { token: '--media-card-status-padding-inline', sentinel: length, component: 'MediaCard', select: `${mc}-status`, read: style('padding-left'), expected: length },
+  radius('--media-card-status-radius', 'MediaCard', `${mc}-status`),
+  { token: '--media-card-status-bg', sentinel: color, component: 'MediaCard', select: `${mc}-status`, read: style('background-color'), expected: color },
+  { token: '--media-card-status-color', sentinel: color, component: 'MediaCard', select: `${mc}-status`, read: style('color'), expected: color },
+  { token: '--media-card-status-font', sentinel: font, component: 'MediaCard', select: `${mc}-status`, read: style('font-size'), expected: '21px' },
+  { token: '--media-card-body-padding-inline', sentinel: length, component: 'MediaCard', select: `${mc}-body`, read: style('padding-left'), expected: length },
+  { token: '--media-card-body-padding-block', sentinel: length, component: 'MediaCard', select: `${mc}-body`, read: style('padding-top'), expected: length },
+  { token: '--media-card-body-gap', sentinel: length, component: 'MediaCard', select: `${mc}-body`, read: style('row-gap'), expected: length },
+  { token: '--media-card-title-font', sentinel: font, component: 'MediaCard', select: `${mc}-title`, read: style('font-size'), expected: '21px' },
+  { token: '--media-card-title-tracking', sentinel: length, component: 'MediaCard', select: `${mc}-title`, read: style('letter-spacing'), expected: length },
+  { token: '--media-card-title-color', sentinel: color, component: 'MediaCard', select: `${mc}-title`, read: style('color'), expected: color },
+  { token: '--media-card-title-lines', sentinel: '7', component: 'MediaCard', select: `${mc}-title`, read: style('-webkit-line-clamp'), expected: '7' },
+  { token: '--media-card-subtitle-font', sentinel: font, component: 'MediaCard', select: `${mc}-subtitle`, read: style('font-size'), expected: '21px' },
+  { token: '--media-card-subtitle-tracking', sentinel: length, component: 'MediaCard', select: `${mc}-subtitle`, read: style('letter-spacing'), expected: length },
+  { token: '--media-card-subtitle-color', sentinel: color, component: 'MediaCard', select: `${mc}-subtitle`, read: style('color'), expected: color },
+  { token: '--media-card-meta-font', sentinel: font, component: 'MediaCard', select: `${mc}-meta`, read: style('font-size'), expected: '21px' },
+  { token: '--media-card-meta-tracking', sentinel: length, component: 'MediaCard', select: `${mc}-meta`, read: style('letter-spacing'), expected: length },
+  { token: '--media-card-meta-color', sentinel: color, component: 'MediaCard', select: `${mc}-meta`, read: style('color'), expected: color },
+  { token: '--media-card-stack-offset', sentinel: length, component: 'MediaCard', select: `${mc}-layer[data-depth="1"]`, read: style('top'), expected: length },
+  { token: '--media-card-stack-room', sentinel: length, component: 'MediaCard', select: mc, read: style('padding-bottom'), expected: length },
+  { token: '--media-card-stack-inset', sentinel: length, component: 'MediaCard', select: `${mc}-layer[data-depth="1"]`, read: style('left'), expected: length },
+  { token: '--media-card-stack-inset-deep', sentinel: length, component: 'MediaCard', select: `${mc}-layer[data-depth="2"]`, read: style('left'), expected: length },
+  { token: '--media-card-stack-bg', sentinel: color, component: 'MediaCard', select: `${mc}-layer`, read: style('background-color'), expected: color },
+  { token: '--media-card-stack-border-width', sentinel: length, component: 'MediaCard', select: `${mc}-layer`, read: style('border-top-width'), expected: length },
+  { token: '--media-card-stack-border', sentinel: color, component: 'MediaCard', select: `${mc}-layer`, read: style('border-top-color'), expected: color },
+];
+
+const mediaFrame: PropagationCase[] = [
+  radius('--media-frame-radius', 'MediaFrame', '.a-media-frame-media'),
+  { token: '--media-frame-max-block-size', sentinel: length, component: 'MediaFrame', select: '.a-media-frame-media:not([data-kind="pdf"])', read: style('max-height'), expected: length },
+  { token: '--media-frame-bg', sentinel: color, component: 'MediaFrame', select: '.a-media-frame-media', read: style('background-color'), expected: color },
+  { token: '--media-frame-document-block-size', sentinel: length, component: 'MediaFrame', select: '.a-media-frame-media[data-kind="pdf"]', read: style('height'), expected: length },
+];
+
+const prose: PropagationCase[] = [
+  { token: '--prose-font', sentinel: font, component: 'Prose', select: '.a-prose', read: style('font-size'), expected: '21px' },
+  { token: '--prose-tracking', sentinel: length, component: 'Prose', select: '.a-prose:not([data-mono])', read: style('letter-spacing'), expected: length, unchanged: '.a-prose[data-mono]' },
+  { token: '--prose-color', sentinel: color, component: 'Prose', select: '.a-prose', read: style('color'), expected: color },
+  { token: '--prose-mono-family', sentinel: 'serif', component: 'Prose', select: '.a-prose[data-mono]', read: style('font-family'), expected: 'serif', unchanged: '.a-prose:not([data-mono])' },
+  { token: '--prose-mono-tracking', sentinel: length, component: 'Prose', select: '.a-prose[data-mono]', read: style('letter-spacing'), expected: length, unchanged: '.a-prose:not([data-mono])' },
+  { token: '--prose-measure', sentinel: length, component: 'Prose', select: '.a-prose', read: style('max-width'), expected: length },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -1340,4 +1446,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...sparkline, ...map, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...system, ...dateTimeField];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...sparkline, ...map, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...filePicker, ...mediaCard, ...mediaFrame, ...prose, ...system, ...dateTimeField];

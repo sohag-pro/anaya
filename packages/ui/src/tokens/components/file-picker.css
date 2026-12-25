@@ -1,0 +1,26 @@
+:root {
+  /* A drop target with a "Choose files" button. Its words and error line take the text field's look */
+  --file-picker-gap: var(--gap-xs);
+  --file-picker-padding-block: var(--ref-space-20);
+  --file-picker-padding-inline: var(--ref-space-16);
+  --file-picker-radius: var(--radius-panel);
+  --file-picker-border-width: 1.5px;
+  --file-picker-border-style: dashed;
+  --file-picker-border: var(--field-border);
+  --file-picker-border-invalid: var(--text-field-border-invalid);
+  --file-picker-bg: var(--fill-quaternary);
+  /* While files are dragged over it: the accent, solid border and tinted fill */
+  --file-picker-border-drop: var(--accent);
+  --file-picker-bg-drop: var(--accent-tint);
+  --file-picker-icon-size: var(--icon-xl);
+  --file-picker-icon-color: var(--text-secondary);
+  --file-picker-label-font: var(--type-headline);
+  --file-picker-label-tracking: var(--type-headline-tracking);
+  --file-picker-label-color: var(--text-primary);
+  --file-picker-help-font: var(--text-field-help-font);
+  --file-picker-help-tracking: var(--text-field-help-tracking);
+  --file-picker-description-color: var(--text-field-description-color);
+  --file-picker-hint-color: var(--text-secondary);
+  --file-picker-error-color: var(--text-field-error-color);
+  --file-picker-disabled-opacity: var(--text-field-disabled-opacity);
+}

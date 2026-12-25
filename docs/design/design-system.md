@@ -689,6 +689,7 @@ The target catalog for version 1 of `@anaya/ui`. A component is built when a scr
 | `Checkbox`, `RadioGroup`, `Switch`, `Slider` | Standard choices |
 | `SegmentedControl` | Two to five mutually exclusive views |
 | `Form`, `FormSection`, `FormRow` | Grouped inset forms in the style of System Settings |
+| `FilePicker` | Add files: a drop target with a "Choose files" button and the line "or drop them here". It takes a label, a description, the accepted types and an error, and hands the chosen or dropped files to `onSelect` without listing them. Keyboard and screen-reader users choose with the button or focus the drop target and paste. While files are dragged over it, its dashed border turns solid accent on a tinted fill |
 
 `TextField`, `TextArea`, `NumberField`, `Select`, `Checkbox`, `Switch`, `SegmentedControl`, `DateTimeField`, `Form`, `FormSection` and `FormRow` are built. A field sits on a material: a card, a sheet, or the group a `FormSection` draws, which is opaque when it stands on the backdrop. `TextArea`, `NumberField` and `Select` take their field tokens from `TextField`'s, so a change to fields reaches all four, and the `Select` list takes the `Menu` row look. `DateTimeField` is React Aria's `DatePicker`: typed segments plus a button that opens a calendar on thick glass, like a menu. It takes `@internationalized/date` values, and a `ZonedDateTime` keeps its time zone. A `Switch` puts its label at the start of its row and the switch at the inline end, as in System Settings. A `SegmentedControl` goes on a card or a sheet, not on clear chrome glass, where its accent label would drop below 4.5:1 in dark.
 
@@ -713,6 +714,7 @@ The target catalog for version 1 of `@anaya/ui`. A component is built when a scr
 | `Card`, `CardHeader` | Regular-glass card with title, subtitle, "Show all" link and actions (R1) |
 | `Section` | Page section heading with count and content (R1 "Needs you 3") |
 | `Tile` | Status tile: symbol, label, value, detail (R1 Home tiles) |
+| `MediaCard` | A gallery card that is one link, for a `Grid` of notes, files and photos: an image cover-cropped to a fixed aspect ratio, or a quiet panel with a symbol or a faded excerpt, then a title clamped to two lines, a subtitle and a footnote meta line. A `StatusLabel` or `Badge` sits in the top corner on an opaque chip, and `stacked` draws two layers under the card so a group reads as a stack. Cards are solid, not glass, so a long grid stays inside the blur budget (§5.3). The link's name starts with the title |
 | `Carousel` | Horizontal snapping row on phone (R1 "Needs you" on phone) |
 | `Disclosure` | Expandable section |
 | `SplitView` | List and detail side by side (Inbox, Mail, Notes) |
@@ -729,6 +731,8 @@ The target catalog for version 1 of `@anaya/ui`. A component is built when a scr
 | `StepTrack` | Ordered stages with the current one marked (Plan → Build → Test → Review → Deliver) |
 | `CodeBlock`, `DiffView` | Code and diffs (Reviews) |
 | `Markdown` | Rendered notes and assistant replies |
+| `Prose` | Long plain text, such as a note's body: it keeps line breaks, wraps long words, stays selectable and stops at a readable line length. `mono` sets it in the monospace font. Nothing in it is parsed as markup |
+| `MediaFrame` | A preview of one file: an image scaled to fit under a height cap, a video with the browser's controls, or a PDF in a titled frame |
 
 ### 7.7 Feedback and status
 
