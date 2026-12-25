@@ -17,6 +17,7 @@ pub mod power;
 pub mod privacy;
 pub mod push;
 pub mod repositories;
+pub mod runner;
 pub mod search;
 pub mod server;
 pub mod services;

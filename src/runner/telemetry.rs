@@ -57,7 +57,7 @@ pub async fn probe() -> laravel::Result<Snapshot> {
     let engine = engine().await?;
     let health = engine.health().await;
     let mut snapshot = Snapshot {
-        at: Timestamp::now(),
+        at: laravel::now().timestamp(),
         health,
         disk: None,
         containers: Vec::new(),

@@ -96,6 +96,7 @@ pub async fn show(Params(id): Params<u64>) -> laravel::Result<Page> {
             lessons => lessons.iter().map(lesson_json).collect::<Vec<_>>(),
             roots => roots,
             github => github_json().await?,
+            runner => super::runner::panel(&repo).await?,
         },
     ))
 }

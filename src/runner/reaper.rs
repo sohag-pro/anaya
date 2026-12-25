@@ -103,7 +103,7 @@ pub async fn find_orphans(containers: &[Container]) -> laravel::Result<Vec<Orpha
         environments: &tracked,
         owners: &owners,
         live_sessions: &HashSet::new(),
-        now: Timestamp::now(),
+        now: laravel::now().timestamp(),
         ttl_hours: config().orphan_ttl_hours,
     };
     Ok(orphans::scan(containers, &world))
@@ -111,7 +111,7 @@ pub async fn find_orphans(containers: &[Container]) -> laravel::Result<Vec<Orpha
 
 pub async fn reap() -> laravel::Result<Summary> {
     let mut summary = Summary {
-        at: Some(Timestamp::now()),
+        at: Some(laravel::now().timestamp()),
         ..Summary::default()
     };
     if !super::enabled() {
@@ -145,7 +145,7 @@ pub async fn reap() -> laravel::Result<Summary> {
 /// Returns whether the runner answered, sending the down and back alerts.
 async fn watch(engine: &dyn Engine) -> laravel::Result<bool> {
     let health = engine.health().await;
-    let now = Timestamp::now();
+    let now = laravel::now().timestamp();
     if health.reachable {
         if cache::has(DOWN_ALERTED).await? {
             alerts::runner_back().await;
@@ -180,7 +180,7 @@ async fn act(summary: &mut Summary, env: &RunnerEnvironment, action: Action) -> 
 }
 
 async fn teardown(summary: &mut Summary) -> laravel::Result<()> {
-    let grace = Timestamp::now() - config().teardown_grace_minutes.max(0).minutes();
+    let grace = laravel::now().timestamp() - config().teardown_grace_minutes.max(0).minutes();
     let envs = RunnerEnvironment::query()
         .filter(RunnerEnvironment::state.is_in([
             EnvState::None,
@@ -203,7 +203,7 @@ async fn teardown(summary: &mut Summary) -> laravel::Result<()> {
 }
 
 async fn idle_stop(summary: &mut Summary) -> laravel::Result<()> {
-    let cutoff = Timestamp::now() - config().idle_stop_minutes.max(1).minutes();
+    let cutoff = laravel::now().timestamp() - config().idle_stop_minutes.max(1).minutes();
     let envs = RunnerEnvironment::query()
         .filter(RunnerEnvironment::state.eq(EnvState::Ready))
         .get()
@@ -306,7 +306,7 @@ async fn housekeeping(engine: &dyn Engine, summary: &mut Summary) -> laravel::Re
         .into_iter()
         .filter_map(|env| env.image)
         .collect();
-    let cutoff = Timestamp::now() - (config().image_ttl_days.max(1) * 24).hours();
+    let cutoff = laravel::now().timestamp() - (config().image_ttl_days.max(1) * 24).hours();
     let images = match engine.images(HOUSEKEEPING_TIMEOUT).await {
         Ok(images) => images,
         Err(error) => {
