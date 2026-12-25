@@ -1,0 +1,59 @@
+:root {
+  /* The header: the month name at the start, then Today and the arrows at the end */
+  --month-grid-gap: var(--gap-sm);
+  --month-grid-header-gap: var(--gap-xs);
+  --month-grid-heading-font: var(--type-title-3);
+  --month-grid-heading-tracking: var(--type-title-3-tracking);
+  --month-grid-heading-color: var(--text-primary);
+  /* The arrows are mirrored in a right-to-left page, where the next month is to the left */
+  --month-grid-arrow-rtl-scale: -1 1;
+
+  /* Weekday names over the columns */
+  --month-grid-weekday-font: var(--type-caption);
+  --month-grid-weekday-tracking: var(--type-caption-tracking);
+  --month-grid-weekday-color: var(--text-secondary);
+  --month-grid-weekday-padding-block: var(--ref-space-4);
+
+  /* A day: one cell of seven across, at least this tall, with the number on top and the marks under it */
+  --month-grid-cell-block-size: var(--ref-space-64);
+  --month-grid-cell-padding-block: var(--ref-space-4);
+  --month-grid-cell-gap: var(--gap-2xs);
+  --month-grid-cell-radius: var(--radius-row);
+  --month-grid-cell-bg-hover: var(--hover-fill);
+  /* Neighbouring days touch, so the focus ring is drawn inside the cell */
+  --month-grid-focus-offset: calc(var(--focus-ring-offset) * -1);
+
+  /* The day number sits in a circle, which today rings and selection fills */
+  --month-grid-day-size: var(--control-height-lg);
+  --month-grid-day-radius: var(--ref-radius-capsule);
+  --month-grid-day-font: var(--type-body);
+  --month-grid-day-tracking: var(--type-body-tracking);
+  --month-grid-day-color: var(--text-primary);
+  /* Days of the months before and after: still readable, but plainly not this month */
+  --month-grid-day-color-outside: var(--text-tertiary);
+  --month-grid-today-color: var(--accent-ink);
+  /* The ring is a UI part and must reach 3:1 in every accent; the solid of the yellow accent does not, the ink does */
+  --month-grid-today-ring-width: 2px;
+  --month-grid-today-ring-color: var(--accent-ink);
+  --month-grid-selected-bg: var(--accent-solid);
+  --month-grid-selected-color: var(--accent-on);
+
+  /* Up to three dots under the number, in the tone marks, which reach 3:1 on a card or a sheet */
+  --month-grid-mark-size: var(--ref-space-6);
+  --month-grid-mark-gap: var(--gap-2xs);
+  --month-grid-mark-neutral: var(--tone-neutral-ink);
+  --month-grid-mark-info: var(--tone-info-ink);
+  --month-grid-mark-success: var(--tone-success-mark);
+  --month-grid-mark-warning: var(--tone-warning-mark);
+  --month-grid-mark-critical: var(--tone-critical-mark);
+  /* Forced colors repaint backgrounds as Canvas, so the today ring and the marks keep the text color */
+  --month-grid-forced-ring: var(--forced-outline);
+
+  /* On a phone each day stays a full touch target */
+  @media (--compact-metrics) {
+    --month-grid-cell-block-size: max(var(--hit-min), var(--ref-space-48));
+    --month-grid-day-size: var(--control-height-md);
+    --month-grid-heading-font: var(--type-headline);
+    --month-grid-heading-tracking: var(--type-headline-tracking);
+  }
+}

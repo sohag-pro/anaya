@@ -1,0 +1,153 @@
+.a-month-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--month-grid-gap);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.a-month-grid-header {
+  display: flex;
+  align-items: center;
+  gap: var(--month-grid-header-gap);
+}
+
+.a-month-grid-heading {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  font: var(--month-grid-heading-font);
+  letter-spacing: var(--month-grid-heading-tracking);
+  color: var(--month-grid-heading-color);
+  overflow-wrap: anywhere;
+}
+
+/* The arrows point the way the months move, so they turn around in a right-to-left page */
+.a-month-grid-header:dir(rtl) .a-icon { scale: var(--month-grid-arrow-rtl-scale); }
+
+/* Seven equal columns across the whole width */
+.a-month-grid-grid {
+  inline-size: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+.a-month-grid-weekday {
+  padding-block: var(--month-grid-weekday-padding-block);
+  padding-inline: 0;
+  font: var(--month-grid-weekday-font);
+  letter-spacing: var(--month-grid-weekday-tracking);
+  color: var(--month-grid-weekday-color);
+  text-align: center;
+}
+
+.a-month-grid-grid td { padding: 0; }
+
+.a-month-grid-cell {
+  /* Private slots: the base rule reads only these */
+  --_cell-bg: transparent;
+  --_day-bg: transparent;
+  --_day-color: var(--month-grid-day-color);
+  --_day-ring: none;
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--month-grid-cell-gap);
+  min-block-size: var(--month-grid-cell-block-size);
+  padding-block: var(--month-grid-cell-padding-block);
+  border-radius: var(--month-grid-cell-radius);
+  background: var(--_cell-bg);
+  cursor: pointer;
+  outline: none;
+
+  &[data-current] {
+    --_day-color: var(--month-grid-today-color);
+    --_day-ring: var(--month-grid-today-ring-width) solid var(--month-grid-today-ring-color);
+  }
+
+  &[data-hovered] { --_cell-bg: var(--month-grid-cell-bg-hover); }
+
+  &[data-selected] {
+    --_day-bg: var(--month-grid-selected-bg);
+    --_day-color: var(--month-grid-selected-color);
+  }
+
+  &[data-outside-month] {
+    --_day-color: var(--month-grid-day-color-outside);
+    --_day-ring: none;
+
+    cursor: default;
+  }
+
+  &[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--month-grid-focus-offset);
+  }
+}
+
+.a-month-grid-day {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--month-grid-day-size);
+  block-size: var(--month-grid-day-size);
+  border-radius: var(--month-grid-day-radius);
+  outline: var(--_day-ring);
+  background: var(--_day-bg);
+  color: var(--_day-color);
+  font: var(--month-grid-day-font);
+  letter-spacing: var(--month-grid-day-tracking);
+  font-variant-numeric: tabular-nums;
+}
+
+.a-month-grid-marks {
+  display: flex;
+  justify-content: center;
+  gap: var(--month-grid-mark-gap);
+  block-size: var(--month-grid-mark-size);
+}
+
+.a-month-grid-mark[data-tone="neutral"] { --_fill: var(--month-grid-mark-neutral); }
+.a-month-grid-mark[data-tone="info"] { --_fill: var(--month-grid-mark-info); }
+.a-month-grid-mark[data-tone="success"] { --_fill: var(--month-grid-mark-success); }
+.a-month-grid-mark[data-tone="warning"] { --_fill: var(--month-grid-mark-warning); }
+.a-month-grid-mark[data-tone="critical"] { --_fill: var(--month-grid-mark-critical); }
+
+.a-month-grid-mark {
+  inline-size: var(--month-grid-mark-size);
+  block-size: var(--month-grid-mark-size);
+  border-radius: var(--month-grid-day-radius);
+  background: var(--_fill, var(--month-grid-mark-neutral));
+}
+
+/* Read by screen readers as the day's description, invisible to everyone else */
+.a-month-grid-label {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * Forced colors repaint backgrounds as Canvas, so the cell keeps system colors of its own: the selected day is
+ * the highlight, today keeps a ring in the text color and the marks are drawn in the text color.
+ */
+@media (forced-colors: active) {
+  .a-month-grid-cell { forced-color-adjust: none; }
+  .a-month-grid-day { color: CanvasText; }
+  .a-month-grid-cell[data-outside-month] .a-month-grid-day { color: GrayText; }
+  .a-month-grid-cell[data-current] .a-month-grid-day { outline: var(--month-grid-forced-ring); }
+
+  .a-month-grid-cell[data-selected] .a-month-grid-day {
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .a-month-grid-mark { background: CanvasText; }
+}

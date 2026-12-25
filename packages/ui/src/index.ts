@@ -114,6 +114,8 @@ export { Checkbox } from './components/Checkbox/Checkbox';
 export type { CheckboxProps } from './components/Checkbox/Checkbox';
 export { DateTimeField, dateTimeFieldOptions } from './components/DateTimeField/DateTimeField';
 export type { DateTimeFieldGranularity, DateTimeFieldProps } from './components/DateTimeField/DateTimeField';
+export { MonthGrid } from './components/MonthGrid/MonthGrid';
+export type { MonthGridMark, MonthGridProps } from './components/MonthGrid/MonthGrid';
 export { Form } from './components/Form/Form';
 export type { FormProps } from './components/Form/Form';
 export { FormSection } from './components/Form/FormSection';
