@@ -18,16 +18,25 @@ export interface Module {
 // One entry per module, in sidebar order (design doc §8.2, names from §5.12).
 export const modules: Module[] = [
   { id: 'overview', label: 'Overview', icon: 'overview', hue: 'blue', route: '/', enabled: true },
-  { id: 'inbox', label: 'Inbox', icon: 'inbox', hue: 'blue', route: '/inbox', enabled: false },
+  {
+    id: 'inbox',
+    label: 'Inbox',
+    icon: 'inbox',
+    hue: 'blue',
+    route: '/inbox',
+    badge: 'waiting for you',
+    enabled: true,
+  },
   { id: 'assistant', label: 'Assistant', icon: 'assistant', hue: 'purple', route: '/assistant', enabled: true },
   {
-    id: 'missions',
-    label: 'Missions',
+    id: 'campaigns',
+    label: 'Campaigns',
     icon: 'missions',
     hue: 'purple',
     group: 'Engineering',
-    route: '/missions',
-    enabled: false,
+    route: '/campaigns',
+    badge: 'waiting for you',
+    enabled: true,
   },
   {
     id: 'reviews',
@@ -202,4 +211,4 @@ export function moduleForPath(path: string): Module | undefined {
 }
 
 /** The phone tab bar keeps the four most used sections; the rest sit behind More (design doc §9.1). */
-export const tabModuleIds = ['overview', 'inbox', 'missions', 'assistant'];
+export const tabModuleIds = ['overview', 'inbox', 'campaigns', 'assistant'];

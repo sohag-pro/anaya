@@ -109,6 +109,13 @@ export const settingsSections: SettingsSection[] = [
     route: '/settings/vulnerabilities',
   },
   {
+    title: 'Campaigns',
+    subtitle: 'The issue watch, how many tasks build at once and the call cap',
+    icon: 'missions',
+    hue: 'purple',
+    route: '/settings/campaigns',
+  },
+  {
     title: 'Reviews',
     subtitle: 'The approval gate and the watcher that starts reviews by itself',
     icon: 'reviews',
