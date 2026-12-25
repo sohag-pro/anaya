@@ -1328,6 +1328,13 @@ const select: PropagationCase[] = [
   { token: '--select-item-check-color', sentinel: color, component: 'Select', select: '.a-select-item-check', read: style('color'), expected: color, setup: async () => void (await waitForSelectItem()) },
 ];
 
+const mediaFrame: PropagationCase[] = [
+  radius('--media-frame-radius', 'MediaFrame', '.a-media-frame-media'),
+  { token: '--media-frame-max-block-size', sentinel: length, component: 'MediaFrame', select: '.a-media-frame-media:not([data-kind="pdf"])', read: style('max-height'), expected: length },
+  { token: '--media-frame-bg', sentinel: color, component: 'MediaFrame', select: '.a-media-frame-media', read: style('background-color'), expected: color },
+  { token: '--media-frame-document-block-size', sentinel: length, component: 'MediaFrame', select: '.a-media-frame-media[data-kind="pdf"]', read: style('height'), expected: length },
+];
+
 const prose: PropagationCase[] = [
   { token: '--prose-font', sentinel: font, component: 'Prose', select: '.a-prose', read: style('font-size'), expected: '21px' },
   { token: '--prose-tracking', sentinel: length, component: 'Prose', select: '.a-prose:not([data-mono])', read: style('letter-spacing'), expected: length, unchanged: '.a-prose[data-mono]' },
@@ -1349,4 +1356,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...sparkline, ...map, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...prose, ...system, ...dateTimeField];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...sparkline, ...map, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...mediaFrame, ...prose, ...system, ...dateTimeField];
