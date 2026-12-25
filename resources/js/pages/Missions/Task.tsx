@@ -27,7 +27,7 @@ import {
 } from '@/domain/campaigns';
 import { formatDateTime, formatRelative } from '@/lib/format';
 import { useLive } from '@/lib/live';
-import { CampaignCard } from '@/patterns/CampaignCard';
+import { MissionCard } from '@/patterns/MissionCard';
 
 interface Props {
   campaign: Campaign;
@@ -37,7 +37,7 @@ interface Props {
   [key: string]: unknown;
 }
 
-export default function CampaignTask() {
+export default function MissionTask() {
   useLive(['campaigns']);
   const { campaign, task, cards, log } = usePage<Props>().props;
   const open = cards.filter((card) => card.status === 'open');
@@ -49,8 +49,8 @@ export default function CampaignTask() {
         title={`T${task.number} ${task.title}`}
         subtitle={`${campaign.label} · ${campaign.issueTitle}`}
         actions={
-          <Button variant="plain" icon="missions" onPress={() => router.visit(`/campaigns/${campaign.id}`)}>
-            Campaign
+          <Button variant="plain" icon="missions" onPress={() => router.visit(`/missions/${campaign.id}`)}>
+            Mission
           </Button>
         }
       />
@@ -73,7 +73,7 @@ export default function CampaignTask() {
         </Stack>
 
         {open.map((card) => (
-          <CampaignCard
+          <MissionCard
             key={card.id}
             cardId={card.id}
             title={memberLabel[card.author]}

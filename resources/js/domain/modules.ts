@@ -29,12 +29,12 @@ export const modules: Module[] = [
   },
   { id: 'assistant', label: 'Assistant', icon: 'assistant', hue: 'purple', route: '/assistant', enabled: true },
   {
-    id: 'campaigns',
-    label: 'Campaigns',
+    id: 'missions',
+    label: 'Missions',
     icon: 'missions',
     hue: 'purple',
     group: 'Engineering',
-    route: '/campaigns',
+    route: '/missions',
     badge: 'waiting for you',
     enabled: true,
   },
@@ -211,4 +211,4 @@ export function moduleForPath(path: string): Module | undefined {
 }
 
 /** The phone tab bar keeps the four most used sections; the rest sit behind More (design doc §9.1). */
-export const tabModuleIds = ['overview', 'inbox', 'campaigns', 'assistant'];
+export const tabModuleIds = ['overview', 'inbox', 'missions', 'assistant'];

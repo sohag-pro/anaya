@@ -93,7 +93,7 @@ async fn the_inbox_lists_open_cards_and_waiting_reviews(app: Application) -> lar
         .equals("counts.approvals", 1)
         .equals("counts.reviews", 1)
         .equals("badges.inbox", 3)
-        .equals("badges.campaigns", 2);
+        .equals("badges.missions", 2);
     get("?filter=questions")
         .await
         .assert_inertia()
@@ -113,7 +113,7 @@ async fn the_inbox_lists_open_cards_and_waiting_reviews(app: Application) -> lar
 
     // An answer from the Inbox settles the same card the chat shows.
     let post = |option: &str, text: &str| {
-        app.post(format!("/campaign-cards/{}", question.id))
+        app.post(format!("/mission-cards/{}", question.id))
             .acting_as(&user)
             .with_session(passed_session())
             .form([("option", option.to_owned()), ("text", text.to_owned())])

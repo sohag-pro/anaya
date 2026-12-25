@@ -109,11 +109,11 @@ export const settingsSections: SettingsSection[] = [
     route: '/settings/vulnerabilities',
   },
   {
-    title: 'Campaigns',
+    title: 'Missions',
     subtitle: 'The issue watch, how many tasks build at once and the call cap',
     icon: 'missions',
     hue: 'purple',
-    route: '/settings/campaigns',
+    route: '/settings/missions',
   },
   {
     title: 'Reviews',

@@ -241,7 +241,7 @@ impl Campaign {
     }
 
     pub fn url(&self) -> String {
-        format!("/campaigns/{}", self.id)
+        format!("/missions/{}", self.id)
     }
 
     pub fn current_plan(&self) -> Option<&Plan> {

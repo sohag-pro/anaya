@@ -302,7 +302,7 @@ export default function Claude() {
 
         <Section title="Background work">
           <Stack gap="md">
-            <Text color="secondary">Reviews and campaigns wait once a window reaches these levels, unless the API key carries the work.</Text>
+            <Text color="secondary">Reviews and missions wait once a window reaches these levels, unless the API key carries the work.</Text>
             <Row gap="sm" wrap align="end">
               <Select
                 label="Session"

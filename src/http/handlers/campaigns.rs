@@ -131,7 +131,7 @@ pub struct IndexQuery {
     filter: Option<String>,
 }
 
-/// `GET /campaigns`.
+/// `GET /missions`.
 pub async fn index(Query(query): Query<IndexQuery>) -> laravel::Result<Page> {
     let mut list = Campaign::query()
         .order_by(Campaign::id.desc())
@@ -178,7 +178,7 @@ pub async fn index(Query(query): Query<IndexQuery>) -> laravel::Result<Page> {
         .map(|repo| json!({ "id": repo.id, "fullName": repo.full_name(), "defaultBranch": repo.default_branch }))
         .collect();
     Ok(inertia::render(
-        "Campaigns/Index",
+        "Missions/Index",
         props! {
             campaigns => rows,
             proposals => proposals,
@@ -199,7 +199,7 @@ pub struct LaunchForm {
     base_branch: Option<String>,
 }
 
-/// `POST /campaigns`: launches a campaign for an issue, engaged at once.
+/// `POST /missions`: launches a campaign for an issue, engaged at once.
 pub async fn store(
     Authenticated(user): Authenticated<User>,
     form: ValidRequest<LaunchForm>,
@@ -225,7 +225,7 @@ pub async fn store(
     }
 }
 
-/// `GET /campaigns/{id}`.
+/// `GET /missions/{id}`.
 pub async fn show(Params(id): Params<u64>) -> laravel::Result<Page> {
     let campaign = campaigns::found(id).await?;
     let repo = campaigns::repository(&campaign).await?;
@@ -256,7 +256,7 @@ pub async fn show(Params(id): Params<u64>) -> laravel::Result<Page> {
         .map(feedback_json)
         .collect();
     Ok(inertia::render(
-        "Campaigns/Show",
+        "Missions/Show",
         props! {
             campaign => campaign_json(&campaign, &repo.full_name(), spend),
             plan => campaign.current_plan().map(|plan| json!({ "summary": plan.summary, "decisions": plan.decisions, "notes": plan.notes })),
@@ -268,7 +268,7 @@ pub async fn show(Params(id): Params<u64>) -> laravel::Result<Page> {
     ))
 }
 
-/// `GET /campaigns/{id}/tasks/{number}`.
+/// `GET /missions/{id}/tasks/{number}`.
 pub async fn task(Params((id, number)): Params<(u64, i32)>) -> laravel::Result<Page> {
     let campaign = campaigns::found(id).await?;
     let repo = campaigns::repository(&campaign).await?;
@@ -298,7 +298,7 @@ pub async fn task(Params((id, number)): Params<(u64, i32)>) -> laravel::Result<P
         .map(card_json)
         .collect();
     Ok(inertia::render(
-        "Campaigns/Task",
+        "Missions/Task",
         props! {
             campaign => campaign_json(&campaign, &repo.full_name(), 0.0),
             task => task_json(&task),
@@ -308,7 +308,7 @@ pub async fn task(Params((id, number)): Params<(u64, i32)>) -> laravel::Result<P
     ))
 }
 
-/// `POST /campaigns/{id}/{action}`.
+/// `POST /missions/{id}/{action}`.
 pub async fn act(Params((id, action)): Params<(u64, String)>) -> laravel::Result<Redirect> {
     let campaign = campaigns::found(id).await?;
     let label = campaign.label();
@@ -373,7 +373,7 @@ pub struct ChatForm {
     body: String,
 }
 
-/// `POST /campaigns/{id}/chat`.
+/// `POST /missions/{id}/chat`.
 pub async fn message(Params(id): Params<u64>, form: ValidRequest<ChatForm>) -> laravel::Result<Redirect> {
     let campaign = campaigns::found(id).await?;
     match chat::send(&campaign, &form.body).await? {
@@ -395,7 +395,7 @@ pub struct AnswerForm {
     text: Option<String>,
 }
 
-/// `POST /campaign-cards/{id}`: answers a card, from the chat or the Inbox.
+/// `POST /mission-cards/{id}`: answers a card, from the chat or the Inbox.
 pub async fn answer(Params(id): Params<u64>, form: ValidRequest<AnswerForm>) -> laravel::Result<Redirect> {
     match cards::answer(id, &form.option, form.text.as_deref(), "you").await? {
         Ok(message) => Ok(Redirect::back().with("status", message)),
@@ -407,10 +407,10 @@ pub async fn answer(Params(id): Params<u64>, form: ValidRequest<AnswerForm>) -> 
     }
 }
 
-/// `GET /settings/campaigns`.
+/// `GET /settings/missions`.
 pub async fn settings() -> laravel::Result<Page> {
     Ok(inertia::render(
-        "Settings/Campaigns",
+        "Settings/Missions",
         props! {
             settings => Value::Object(crate::settings::section("campaigns").await?),
             runner => crate::runner::enabled(),
@@ -418,7 +418,7 @@ pub async fn settings() -> laravel::Result<Page> {
     ))
 }
 
-/// `POST /settings/campaigns/watch`: the issue watch looks now.
+/// `POST /settings/missions/watch`: the issue watch looks now.
 pub async fn watch() -> laravel::Result<Redirect> {
     if !crate::settings::get_bool(campaigns::ISSUE_WATCH).await? {
         return Ok(Redirect::back().with("error", "Turn the issue watch on first."));

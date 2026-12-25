@@ -97,7 +97,7 @@ pub fn body(campaign: &Campaign, milestone: Milestone) -> String {
         Milestone::Stopped => "Work on this issue was stopped by the owner.".into(),
         Milestone::Failed => "Work on this issue stopped after an unrecoverable error.".into(),
         Milestone::NoChanges => "Anaya looked into this issue and found nothing to change.".into(),
-        Milestone::Superseded => "A newer campaign took over this issue.".into(),
+        Milestone::Superseded => "A newer mission took over this issue.".into(),
     };
     format!(
         "{text}\n\n{FOOTER}\n<!-- anaya:c{}:{} -->",
@@ -140,7 +140,7 @@ pub async fn pickup(campaign_id: u64) -> laravel::Result<()> {
         return Ok(());
     }
     let text = format!(
-        "Anaya picked up this issue. Its campaign team will plan the work and report back here.\n\n{FOOTER}\n{PICKUP_MARKER}"
+        "Anaya picked up this issue. Its mission team will plan the work and report back here.\n\n{FOOTER}\n{PICKUP_MARKER}"
     );
     post(&campaign, "pickup", PICKUP_MARKER, &text).await
 }

@@ -792,7 +792,7 @@ pub async fn recover(campaign: &Campaign, task: &CampaignTask, token: Option<&st
             CardOption::new("retry", "Retry once more"),
             CardOption::new("guidance", "Retry with guidance").with_text(20),
             CardOption::new("drop", "Drop the task").destructive(),
-            CardOption::new("abort", "Abort campaign").destructive(),
+            CardOption::new("abort", "Abort mission").destructive(),
         ])
         .task(task.id)
         .blocking(),
@@ -867,7 +867,7 @@ async fn env_card(campaign: &Campaign, task: &CampaignTask, why: &str) -> larave
         )
         .options(vec![
             CardOption::new("retry", "Retry the environment"),
-            CardOption::new("abort", "Abort campaign").destructive(),
+            CardOption::new("abort", "Abort mission").destructive(),
         ])
         .task(task.id)
         .blocking(),
@@ -1027,7 +1027,7 @@ async fn partial_card(campaign: &Campaign, down: &[&CampaignTask]) -> laravel::R
         .options(vec![
             CardOption::new("open", "Open the pull request"),
             CardOption::new("retry", "Retry the downed tasks"),
-            CardOption::new("abort", "Abort campaign").destructive(),
+            CardOption::new("abort", "Abort mission").destructive(),
         ])
         .blocking(),
     )
@@ -1261,7 +1261,7 @@ fn umbrella_body(campaign: &Campaign, tasks: &[CampaignTask]) -> String {
         };
         body.push_str(&format!("- {}. {} ({state})\n", task.number, clip(&task.title, 200)));
     }
-    body.push_str("\n_Built by Anaya's campaign team._");
+    body.push_str("\n_Built by Anaya's mission team._");
     body
 }
 

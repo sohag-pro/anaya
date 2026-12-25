@@ -14,16 +14,16 @@ interface Props {
 
 const keep = { preserveScroll: true } as const;
 
-export default function CampaignSettingsPage() {
+export default function MissionSettingsPage() {
   const { settings, runner, status, error, errors } = usePage<Props>().props;
-  const save = (changes: Partial<CampaignSettings>) => router.put('/settings/campaigns', changes, keep);
+  const save = (changes: Partial<CampaignSettings>) => router.put('/settings/missions', changes, keep);
   const number = (name: keyof CampaignSettings) => (key: string | number | null) =>
     key !== null && save({ [name]: Number(key) });
 
   return (
     <Page width="readable">
-      <Head title="Campaign settings" />
-      <PageHeader title="Campaigns" subtitle="How campaigns start, how many run at once and what they may spend." />
+      <Head title="Mission settings" />
+      <PageHeader title="Missions" subtitle="How missions start, how many run at once and what they may spend." />
       <Stack gap="section">
         {status ? <Banner tone="success">{status}</Banner> : null}
         {error ? <Banner tone="critical">{error}</Banner> : null}
@@ -33,11 +33,11 @@ export default function CampaignSettingsPage() {
         <Form aria-label="Issue watch" validationErrors={errors}>
           <FormSection
             title="Issue watch"
-            footer="Every five minutes Anaya reads the open issues assigned to you in your repositories and proposes a campaign for each new one. Nothing starts until you engage it."
+            footer="Every five minutes Anaya reads the open issues assigned to you in your repositories and proposes a mission for each new one. Nothing starts until you engage it."
           >
             <FormRow>
               <Switch isSelected={settings.issue_watch} onChange={(issue_watch) => save({ issue_watch })}>
-                Propose campaigns for issues assigned to me
+                Propose missions for issues assigned to me
               </Switch>
             </FormRow>
             <FormRow>
@@ -56,7 +56,7 @@ export default function CampaignSettingsPage() {
                 variant="tinted"
                 icon="refresh"
                 isDisabled={!settings.issue_watch}
-                onPress={() => router.post('/settings/campaigns/watch', {}, keep)}
+                onPress={() => router.post('/settings/missions/watch', {}, keep)}
               >
                 Look now
               </Button>
@@ -66,7 +66,7 @@ export default function CampaignSettingsPage() {
         <Form aria-label="Limits" validationErrors={errors}>
           <FormSection
             title="Limits"
-            footer="Each campaign stops and asks you before it makes more Claude calls than its cap. You can raise one campaign's cap from its page."
+            footer="Each mission stops and asks you before it makes more Claude calls than its cap. You can raise one mission's cap from its page."
           >
             <FormRow>
               <Select
@@ -80,7 +80,7 @@ export default function CampaignSettingsPage() {
             </FormRow>
             <FormRow>
               <Select
-                label="New campaigns may make"
+                label="New missions may make"
                 name="calls_cap"
                 items={withValue(capItems, settings.calls_cap, (count) => `${count} Claude calls`)}
                 selectedKey={String(settings.calls_cap)}

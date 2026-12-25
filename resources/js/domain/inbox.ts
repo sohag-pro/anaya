@@ -1,4 +1,4 @@
-// The Inbox: one queue of what waits on the owner, from campaigns and reviews.
+// The Inbox: one queue of what waits on the owner, from missions and reviews.
 
 import type { IconName, SymbolHue } from '@anaya/ui';
 import type { CardOption } from './campaigns.ts';
@@ -53,12 +53,12 @@ export function groupChoices(
     .map((group) => ({ id: group, label: `${groupLabel[group]} ${group === 'all' ? total : (counts[group] ?? 0)}` }));
 }
 
-/** The item's line: campaign, issue and repository. */
+/** The item's line: mission, issue and repository. */
 export function itemLine(item: Pick<InboxItem, 'campaign' | 'issue' | 'repo'>): string {
   return [item.campaign, item.issue, item.repo].filter(Boolean).join(' · ');
 }
 
-/** Options the Inbox can answer in place: those that ask for no words. The rest open the campaign. */
+/** Options the Inbox can answer in place: those that ask for no words. The rest open the mission. */
 export function quickOptions(item: Pick<InboxItem, 'options'>): CardOption[] {
   return item.options.filter((option) => !option.text);
 }

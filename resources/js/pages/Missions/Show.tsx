@@ -48,7 +48,7 @@ import {
 } from '@/domain/campaigns';
 import { formatDateTime, formatRelative } from '@/lib/format';
 import { useLive } from '@/lib/live';
-import { CampaignCard } from '@/patterns/CampaignCard';
+import { MissionCard } from '@/patterns/MissionCard';
 
 interface Props {
   campaign: Campaign;
@@ -66,7 +66,7 @@ interface Props {
 const keep = { preserveScroll: true } as const;
 const CHAT_MAX = 2400;
 
-export default function CampaignShow() {
+export default function MissionShow() {
   useLive(['campaigns']);
   const { campaign, plan, tasks, chat, log, feedback, status, error, errors } = usePage<Props>().props;
   const [busy, setBusy] = useState<string | null>(null);
@@ -74,7 +74,7 @@ export default function CampaignShow() {
   const top = pinned(chat);
   const act = (action: string) => {
     setBusy(action);
-    router.post(`/campaigns/${campaign.id}/${action}`, {}, { ...keep, onFinish: () => setBusy(null) });
+    router.post(`/missions/${campaign.id}/${action}`, {}, { ...keep, onFinish: () => setBusy(null) });
   };
   const open = (url: string) => window.open(url, '_blank', 'noopener');
 
@@ -148,7 +148,7 @@ export default function CampaignShow() {
                   <MenuItem id="dismiss" label="Dismiss" destructive onAction={() => act('dismiss')} />
                 ) : null}
                 {can.abort ? <MenuItem id="abort" label="Stop" destructive onAction={() => act('abort')} /> : null}
-                <MenuItem id="all" label="All campaigns" icon="missions" onAction={() => router.visit('/campaigns')} />
+                <MenuItem id="all" label="All missions" icon="missions" onAction={() => router.visit('/missions')} />
               </Menu>
             </MenuTrigger>
           </Row>
@@ -165,8 +165,8 @@ export default function CampaignShow() {
         ) : null}
         {campaign.reengagedAsId ? (
           <Banner tone="info" title="Started again">
-            <Button variant="plain" size="sm" onPress={() => router.visit(`/campaigns/${campaign.reengagedAsId}`)}>
-              Open the new campaign
+            <Button variant="plain" size="sm" onPress={() => router.visit(`/missions/${campaign.reengagedAsId}`)}>
+              Open the new mission
             </Button>
           </Banner>
         ) : null}
@@ -198,7 +198,7 @@ export default function CampaignShow() {
 function ChatCardView({ card }: { card: ChatCard }) {
   const answered = answerLine(card);
   return (
-    <CampaignCard
+    <MissionCard
       cardId={card.id}
       title={memberLabel[card.author]}
       subtitle={formatRelative(card.createdAt)}
@@ -234,7 +234,7 @@ function Chat({
   const tooLong = length > CHAT_MAX;
   const send = () =>
     router.post(
-      `/campaigns/${campaign.id}/chat`,
+      `/missions/${campaign.id}/chat`,
       { body: text },
       {
         ...keep,
@@ -250,7 +250,7 @@ function Chat({
         {chat.length ? (
           chat.map((card) => <ChatCardView key={card.id} card={card} />)
         ) : (
-          <Text color="secondary">The PM writes here as the campaign moves, and asks you what it needs.</Text>
+          <Text color="secondary">The PM writes here as the mission moves, and asks you what it needs.</Text>
         )}
         {enabled ? (
           <Card>
@@ -300,7 +300,7 @@ function Tasks({ campaign, tasks }: { campaign: Campaign; tasks: Task[] }) {
                 <Icon name="chevron-right" />
               </Row>
             }
-            onPress={() => router.visit(`/campaigns/${campaign.id}/tasks/${task.number}`)}
+            onPress={() => router.visit(`/missions/${campaign.id}/tasks/${task.number}`)}
           />
         ))}
       </List>

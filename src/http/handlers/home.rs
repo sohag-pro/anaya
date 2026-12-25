@@ -151,9 +151,9 @@ async fn needs(user: &User) -> laravel::Result<Vec<Value>> {
     let campaigns = crate::campaigns::badge().await?;
     if campaigns > 0 {
         out.push(need(
-            "campaigns",
-            "campaigns",
-            format!("{} from your campaigns", plural(campaigns, "question", "questions")),
+            "missions",
+            "missions",
+            format!("{} from your missions", plural(campaigns, "question", "questions")),
             "Answer the team, or approve a plan so the build starts.",
             "/inbox",
             "Open Inbox",

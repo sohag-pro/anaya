@@ -23,7 +23,7 @@ test('reviews wear the reviews icon', () => {
   assert.equal(itemSymbol({ group: 'failed' }).hue, 'red');
 });
 
-test('options asking for words are left to the campaign page', () => {
+test('options asking for words are left to the mission page', () => {
   const options = [
     { id: 'proceed', label: 'Proceed', destructive: false },
     { id: 'other', label: 'Something else', text: 10, destructive: false },

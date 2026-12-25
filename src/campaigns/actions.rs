@@ -400,17 +400,17 @@ pub async fn ready(campaign: &Campaign) -> laravel::Result<()> {
 /// Starts a new campaign from a stopped one's last approved plan, once. The code starts fresh.
 pub async fn reengage(campaign: &Campaign) -> laravel::Result<Result<Campaign, String>> {
     if !matches!(campaign.status, CampaignStatus::Aborted | CampaignStatus::Failed) {
-        return Ok(Err("Only a stopped or failed campaign can be re-engaged.".into()));
+        return Ok(Err("Only a stopped or failed mission can be re-engaged.".into()));
     }
     if campaign.reengaged_as_id.is_some() {
-        return Ok(Err("This campaign was already re-engaged.".into()));
+        return Ok(Err("This mission was already re-engaged.".into()));
     }
     let Some(plan) = campaign
         .current_plan()
         .cloned()
         .filter(|_| campaign.approved_at.is_some())
     else {
-        return Ok(Err("Only a campaign whose plan you approved can be re-engaged.".into()));
+        return Ok(Err("Only a mission whose plan you approved can be re-engaged.".into()));
     };
     let fresh = create!(Campaign {
         repository_id: campaign.repository_id,
@@ -437,7 +437,7 @@ pub async fn reengage(campaign: &Campaign) -> laravel::Result<Result<Campaign, S
     .await?;
     if claimed == 0 {
         Campaign::query().filter(Campaign::id.eq(fresh.id)).delete().await?;
-        return Ok(Err("This campaign was already re-engaged.".into()));
+        return Ok(Err("This mission was already re-engaged.".into()));
     }
     record(
         campaign.id,

@@ -31,7 +31,7 @@ pub async fn send(campaign: &Campaign, text: &str) -> laravel::Result<Result<(),
         return Ok(Err(format!("Keep it under {CHAT_MAX} characters.")));
     }
     if !campaign.status.is_open() || campaign.status == CampaignStatus::AwaitingApproval {
-        return Ok(Err("The PM only chats while the campaign is engaged.".into()));
+        return Ok(Err("The PM only chats while the mission is engaged.".into()));
     }
     let message = cards::say(campaign.id, Member::Owner, text).await?;
     PmReply {
@@ -134,7 +134,7 @@ async fn context(campaign: &Campaign, message: &CampaignCard) -> laravel::Result
         .map(|task| json!({ "number": task.number, "title": task.title, "status": task.status }))
         .collect();
     Ok(format!(
-        "<<<UNTRUSTED_CAMPAIGN>>>\nCampaign {} is {}.\nIssue #{}: {}\n\nPlan: {}\n\nTasks: {}\n\nOpen questions: {}\n\nRecent chat:\n{}\n<<<END_UNTRUSTED_CAMPAIGN>>>\n\nThe owner says:\n{}",
+        "<<<UNTRUSTED_CAMPAIGN>>>\nMission {} is {}.\nIssue #{}: {}\n\nPlan: {}\n\nTasks: {}\n\nOpen questions: {}\n\nRecent chat:\n{}\n<<<END_UNTRUSTED_CAMPAIGN>>>\n\nThe owner says:\n{}",
         campaign.label(),
         campaign.status.key(),
         campaign.issue_number,

@@ -88,7 +88,7 @@ test('spend against the forecast', () => {
   assert.equal(overrun({ spendUsd: 14, forecastUsd: null }), false);
 });
 
-test('a campaign line', () => {
+test('a mission line', () => {
   const line = campaignLine(
     {
       repo: 'example-org/example-app',

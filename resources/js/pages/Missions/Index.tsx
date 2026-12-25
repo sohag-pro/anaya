@@ -56,7 +56,7 @@ interface Props {
 const filters: CampaignFilter[] = ['all', 'active', 'finished'];
 const keep = { preserveScroll: true } as const;
 
-export default function CampaignsIndex() {
+export default function MissionsIndex() {
   useLive(['campaigns']);
   const { campaigns, proposals, counts, repositories, runner, status, error } = usePage<Props>().props;
   const [filter, setFilter] = useState<CampaignFilter>('all');
@@ -68,9 +68,9 @@ export default function CampaignsIndex() {
 
   return (
     <Page>
-      <Head title="Campaigns" />
+      <Head title="Missions" />
       <PageHeader
-        title="Campaigns"
+        title="Missions"
         subtitle="One issue becomes one pull request, planned with you and built by a team of agents."
         actions={
           <Row gap="sm" align="center">
@@ -78,7 +78,7 @@ export default function CampaignsIndex() {
               {counts.waiting ? `Inbox ${counts.waiting}` : 'Inbox'}
             </Button>
             <Button variant="tinted" icon="plus" onPress={() => setLaunching(true)}>
-              New campaign
+              New mission
             </Button>
           </Row>
         }
@@ -105,14 +105,14 @@ export default function CampaignsIndex() {
                       <Button
                         variant="plain"
                         size="sm"
-                        onPress={() => router.post(`/campaigns/${proposal.id}/dismiss`, {}, keep)}
+                        onPress={() => router.post(`/missions/${proposal.id}/dismiss`, {}, keep)}
                       >
                         Dismiss
                       </Button>
                       <Button
                         variant="tinted"
                         size="sm"
-                        onPress={() => router.post(`/campaigns/${proposal.id}/engage`, {}, keep)}
+                        onPress={() => router.post(`/missions/${proposal.id}/engage`, {}, keep)}
                       >
                         Engage
                       </Button>
@@ -133,8 +133,8 @@ export default function CampaignsIndex() {
             />
             <SearchField
               variant="inline"
-              aria-label="Search campaigns"
-              placeholder="Search campaigns"
+              aria-label="Search missions"
+              placeholder="Search missions"
               value={search}
               onChange={setSearch}
               onClear={() => setSearch('')}
@@ -160,13 +160,13 @@ export default function CampaignsIndex() {
                         <Icon name="chevron-right" />
                       </Row>
                     }
-                    onPress={() => router.visit(`/campaigns/${row.id}`)}
+                    onPress={() => router.visit(`/missions/${row.id}`)}
                   />
                 ))}
               </List>
             ) : (
               <Text color="secondary">
-                {campaigns.length ? 'No campaign matches.' : 'No campaigns yet. Start one from an issue link.'}
+                {campaigns.length ? 'No mission matches.' : 'No missions yet. Start one from an issue link.'}
               </Text>
             )}
           </Stack>
@@ -192,13 +192,13 @@ function LaunchSheet({ isOpen, repositories, onClose }: LaunchSheetProps) {
   const form = useForm<{ url: string; base_branch: string }>({ url: '', base_branch: '' });
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    form.post('/campaigns', { preserveScroll: true, onSuccess: onClose });
+    form.post('/missions', { preserveScroll: true, onSuccess: onClose });
   };
   const repo = repositories.find((choice) => form.data.url.includes(`github.com/${choice.fullName}/`));
 
   return (
-    <Sheet isOpen={isOpen} onOpenChange={(open) => !open && onClose()} title="New campaign">
-      <Form onSubmit={submit} validationErrors={form.errors} aria-label="New campaign">
+    <Sheet isOpen={isOpen} onOpenChange={(open) => !open && onClose()} title="New mission">
+      <Form onSubmit={submit} validationErrors={form.errors} aria-label="New mission">
         <Stack gap="lg">
           <TextField
             label="Issue"
@@ -232,7 +232,7 @@ function LaunchSheet({ isOpen, repositories, onClose }: LaunchSheetProps) {
               Cancel
             </Button>
             <Button variant="primary" type="submit" isPending={form.processing}>
-              {form.processing ? 'Reading the issue…' : 'Start campaign'}
+              {form.processing ? 'Reading the issue…' : 'Start mission'}
             </Button>
           </FormRow>
         </Stack>

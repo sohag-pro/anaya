@@ -375,7 +375,7 @@ async fn interview_context(campaign: &Campaign) -> laravel::Result<String> {
     out.push_str("\n<<<END_UNTRUSTED_ISSUE>>>\n\n");
     let lessons = lessons::for_prompt(repo.id).await?;
     if !lessons.is_empty() {
-        out.push_str("## Lessons from earlier campaigns on this repository\n\n");
+        out.push_str("## Lessons from earlier missions on this repository\n\n");
         for lesson in lessons {
             out.push_str(&format!("- {lesson}\n"));
         }

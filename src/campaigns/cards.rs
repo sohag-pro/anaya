@@ -138,7 +138,7 @@ pub fn title(campaign: &Campaign, kind: CardKind) -> String {
         CardKind::Question => format!("{label} has a question"),
         CardKind::PlanApproval => format!("{label}'s plan waits for you"),
         CardKind::ChangeConfirm => format!("{label}: confirm a change"),
-        CardKind::Proposal => format!("New campaign proposed: {label}"),
+        CardKind::Proposal => format!("New mission proposed: {label}"),
         CardKind::TaskStuck => format!("{label}: a task is stuck"),
         CardKind::Untested => format!("{label}: tests could not run"),
         CardKind::CiApproval => format!("{label}: approve a CI change"),
@@ -365,7 +365,7 @@ pub async fn remind(campaign: &Campaign, card: &CampaignCard) -> laravel::Result
     if let Some(user_id) = owner_of(campaign).await? {
         let notification = Notification::new(
             format!("Still waiting: {}", title(campaign, card.kind)),
-            "This has waited a day. The campaign pauses if it waits another.",
+            "This has waited a day. The mission pauses if it waits another.",
             campaign.url(),
         )
         .tag("campaigns", format!("card{}", card.id));

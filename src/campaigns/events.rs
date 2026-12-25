@@ -234,8 +234,8 @@ impl Event {
     /// One plain sentence for the activity log.
     pub fn describe(&self) -> String {
         match self {
-            Event::Proposed => "The issue watcher proposed this campaign.".into(),
-            Event::Engaged => "You engaged the campaign.".into(),
+            Event::Proposed => "The issue watcher proposed this mission.".into(),
+            Event::Engaged => "You engaged the mission.".into(),
             Event::Moved { to, .. } => format!("Moved to {}.", status_words(to)),
             Event::Asked { questions } => format!("The PM asked {}.", plural(*questions, "question", "questions")),
             Event::Answered { by, .. } => format!("A card was answered by {by}."),
@@ -254,7 +254,7 @@ impl Event {
             Event::Held => "You held the plan.".into(),
             Event::Paused { reason } => format!("Paused: {reason}"),
             Event::Resumed => "Resumed.".into(),
-            Event::LimitPaused { .. } => "Claude's plan limit is near, so the campaign waits for it to reset.".into(),
+            Event::LimitPaused { .. } => "Claude's plan limit is near, so the mission waits for it to reset.".into(),
             Event::LaneStarted { number, attempt } => format!("Task {number} went to an engineer (run {attempt})."),
             Event::LaneAsked { number } => format!("The engineer on task {number} asked a question."),
             Event::LaneFinished { number, files, .. } => {
@@ -273,7 +273,7 @@ impl Event {
             Event::EnvRepaired { action } => format!("DevOps repaired the environment: {action}."),
             Event::CardOpened { kind, .. } => format!("A card waits for you: {}.", card_words(kind)),
             Event::CardReminded { .. } => "A card has waited a day, so you were reminded.".into(),
-            Event::CardExpired { .. } => "A card waited two days, so the campaign paused.".into(),
+            Event::CardExpired { .. } => "A card waited two days, so the mission paused.".into(),
             Event::PullOpened { url } => format!("Opened the pull request {url}."),
             Event::ReviewStarted { review } => format!("Reviews started review {review} of the whole branch."),
             Event::ReviewDone { .. } => "The branch review finished.".into(),

@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { Button, Card, CardHeader, FormRow, Prose, Row, Sheet, Stack, Text, TextArea } from '@anaya/ui';
 import { textNeeded, type CardOption } from '@/domain/campaigns';
 
-export interface CampaignCardProps {
+export interface MissionCardProps {
   cardId: number;
   title: ReactNode;
   subtitle?: ReactNode;
@@ -18,11 +18,11 @@ export interface CampaignCardProps {
 }
 
 /**
- * One card a campaign raised: a message, a question or an approval, with its options. An option
+ * One card a mission raised: a message, a question or an approval, with its options. An option
  * that asks for words opens a sheet for them. Answers post to the card, so the chat and the Inbox
  * settle the same record.
  */
-export function CampaignCard({
+export function MissionCard({
   cardId,
   title,
   subtitle,
@@ -32,7 +32,7 @@ export function CampaignCard({
   footer,
   isOpen,
   actions,
-}: CampaignCardProps) {
+}: MissionCardProps) {
   const [busy, setBusy] = useState<string | null>(null);
   const [asking, setAsking] = useState<CardOption | null>(null);
   const [text, setText] = useState('');
@@ -41,7 +41,7 @@ export function CampaignCard({
   const answer = (option: CardOption, words?: string) => {
     setBusy(option.id);
     router.post(
-      `/campaign-cards/${cardId}`,
+      `/mission-cards/${cardId}`,
       { option: option.id, text: words ?? null },
       {
         preserveScroll: true,

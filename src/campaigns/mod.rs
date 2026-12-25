@@ -79,7 +79,7 @@ pub const CARD_PAUSE_HOURS: i64 = 48;
 pub const CHAT_MAX: usize = 2400;
 
 /// The words a refused move shows.
-pub const MOVED_ON: &str = "The campaign has moved on, so that no longer applies. Reload the page.";
+pub const MOVED_ON: &str = "The mission has moved on, so that no longer applies. Reload the page.";
 
 /// Moves a campaign from one of `from` to `to`, only when it is still there. Returns the campaign
 /// as it now stands when this caller won.
@@ -186,7 +186,7 @@ async fn close_tasks(campaign_id: u64) -> laravel::Result<()> {
         .filter(CampaignTask::campaign_id.eq(campaign_id))
         .filter(CampaignTask::status.is_in(CampaignTaskStatus::LIVE.to_vec())) {
         status: CampaignTaskStatus::Failed,
-        last_error: Some("The campaign ended.".to_owned()),
+        last_error: Some("The mission ended.".to_owned()),
         owner_token: None::<String>,
         lease_until: None::<Timestamp>,
     })

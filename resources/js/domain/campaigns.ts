@@ -1,5 +1,5 @@
-// Campaigns: one GitHub issue becomes one pull request, built by a team of agents. How a
-// campaign's status, its tasks, its cards and its spend read, and what the owner may do.
+// Missions: one GitHub issue becomes one pull request, built by a team of agents. How a
+// mission's status, its tasks, its cards and its spend read, and what the owner may do.
 
 import type { SymbolHue, Tone } from '@anaya/ui';
 import { formatRelative } from '../lib/format.ts';
@@ -231,7 +231,7 @@ export function countCampaigns(rows: Pick<Campaign, 'status'>[]): Record<Campaig
   return { all: count('all'), active: count('active'), finished: count('finished') };
 }
 
-/** Campaigns in the filter whose repository, issue or label match the search. `#12` finds issue 12. */
+/** Missions in the filter whose repository, issue or label match the search. `#12` finds issue 12. */
 export function filterCampaigns<T extends Pick<Campaign, 'status' | 'repo' | 'issueNumber' | 'issueTitle' | 'label'>>(
   rows: T[],
   filter: CampaignFilter,
@@ -294,7 +294,7 @@ export function campaignLine(
   return parts.join(' · ');
 }
 
-/** What the campaign spent, against its forecast and its call cap. */
+/** What the mission spent, against its forecast and its call cap. */
 export function spendLine(campaign: Pick<Campaign, 'spendUsd' | 'forecastUsd' | 'callsUsed' | 'callsCap'>): string {
   const parts = [
     campaign.forecastUsd
@@ -310,7 +310,7 @@ export function overrun(campaign: Pick<Campaign, 'spendUsd' | 'forecastUsd'>): b
   return !!campaign.forecastUsd && campaign.spendUsd >= campaign.forecastUsd * 1.5;
 }
 
-/** What the owner may do with a campaign in its status. */
+/** What the owner may do with a mission in its status. */
 export function actions(campaign: Pick<Campaign, 'status' | 'reengagedAsId' | 'umbrellaPrUrl'>) {
   const status = campaign.status;
   const holdable = [

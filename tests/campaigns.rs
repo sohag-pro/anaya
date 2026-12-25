@@ -158,12 +158,12 @@ fn umbrella(number: u64) -> PullRequest {
 
 #[laravel::test]
 async fn the_screens_need_a_sign_in(app: Application) -> laravel::Result<()> {
-    app.get("/campaigns").await.assert_redirect_to("/login");
-    app.post("/campaigns").await.assert_redirect_to("/login");
-    app.get("/campaigns/1").await.assert_redirect_to("/login");
-    app.post("/campaign-cards/1").await.assert_redirect_to("/login");
+    app.get("/missions").await.assert_redirect_to("/login");
+    app.post("/missions").await.assert_redirect_to("/login");
+    app.get("/missions/1").await.assert_redirect_to("/login");
+    app.post("/mission-cards/1").await.assert_redirect_to("/login");
     app.get("/inbox").await.assert_redirect_to("/login");
-    app.get("/settings/campaigns").await.assert_redirect_to("/login");
+    app.get("/settings/missions").await.assert_redirect_to("/login");
     Ok(())
 }
 
@@ -172,7 +172,7 @@ async fn a_launch_needs_a_listed_open_issue(app: Application) -> laravel::Result
     let user = enrolled_operator().await?;
     let f = fakes(&app);
     let post = |url: &str| {
-        app.post("/campaigns")
+        app.post("/missions")
             .acting_as(&user)
             .with_session(passed_session())
             .form([("url", url.to_owned())])
@@ -200,7 +200,7 @@ async fn a_campaign_plans_with_the_owner_builds_and_delivers(app: Application) -
 
     // The PM asks a question first.
     f.cli.then(questions());
-    app.post("/campaigns")
+    app.post("/missions")
         .acting_as(&user)
         .with_session(passed_session())
         .form([("url", ISSUE.to_owned())])
@@ -230,10 +230,10 @@ async fn a_campaign_plans_with_the_owner_builds_and_delivers(app: Application) -
         .with_session(passed_session())
         .await
         .assert_inertia()
-        .equals("needs.0.id", "campaigns");
+        .equals("needs.0.id", "missions");
 
     // An answer in words needs words.
-    app.post(format!("/campaign-cards/{}", question.id))
+    app.post(format!("/mission-cards/{}", question.id))
         .acting_as(&user)
         .with_session(passed_session())
         .form([("option", "answer".to_owned()), ("text", " ".to_owned())])
@@ -243,7 +243,7 @@ async fn a_campaign_plans_with_the_owner_builds_and_delivers(app: Application) -
     // Answering the question lets the PM plan; the lead approves the plan.
     f.cli.then(plan());
     f.cli.then(lead_approves());
-    app.post(format!("/campaign-cards/{}", question.id))
+    app.post(format!("/mission-cards/{}", question.id))
         .acting_as(&user)
         .with_session(passed_session())
         .form([("option", "s1".to_owned())])
@@ -258,13 +258,13 @@ async fn a_campaign_plans_with_the_owner_builds_and_delivers(app: Application) -
     assert!(approval.pinned);
     assert_eq!(f.cli.calls().len(), 3, "interview, plan and lead review");
 
-    app.get(format!("/campaigns/{}", campaign.id))
+    app.get(format!("/missions/{}", campaign.id))
         .acting_as(&user)
         .with_session(passed_session())
         .await
         .assert_ok()
         .assert_inertia()
-        .component("Campaigns/Show")
+        .component("Missions/Show")
         .equals("campaign.status", "awaiting_plan_approval")
         .has_count("tasks", 2)
         .equals("plan.summary", "Add a CSV export to the orders page.");
@@ -316,7 +316,7 @@ async fn a_campaign_plans_with_the_owner_builds_and_delivers(app: Application) -
     let id = CampaignFeedback::query().count().await?;
     assert_eq!(id, 0);
     f.cli.then(answer(json!({ "items": [] })));
-    app.post(format!("/campaigns/{}/sweep", campaign.id))
+    app.post(format!("/missions/{}/sweep", campaign.id))
         .acting_as(&user)
         .with_session(passed_session())
         .await
@@ -368,17 +368,17 @@ async fn a_proposal_waits_until_engaged_or_dismissed(app: Application) -> larave
     assert!(f.cli.calls().is_empty(), "nothing is spent on a proposal");
     let card = open_card(proposal.id, CardKind::Proposal).await?;
 
-    app.get("/campaigns")
+    app.get("/missions")
         .acting_as(&user)
         .with_session(passed_session())
         .await
         .assert_ok()
         .assert_inertia()
-        .component("Campaigns/Index")
+        .component("Missions/Index")
         .has_count("proposals", 1)
         .has_count("campaigns", 0);
 
-    app.post(format!("/campaigns/{}/dismiss", proposal.id))
+    app.post(format!("/missions/{}/dismiss", proposal.id))
         .acting_as(&user)
         .with_session(passed_session())
         .await
@@ -392,13 +392,13 @@ async fn a_proposal_waits_until_engaged_or_dismissed(app: Application) -> larave
     );
 
     // A second press finds it moved on.
-    app.post(format!("/campaigns/{}/engage", proposal.id))
+    app.post(format!("/missions/{}/engage", proposal.id))
         .acting_as(&user)
         .with_session(passed_session())
         .await
         .assert_redirect()
         .assert_session_has("error", app::campaigns::MOVED_ON);
-    app.post(format!("/campaigns/{}/nonsense", proposal.id))
+    app.post(format!("/missions/{}/nonsense", proposal.id))
         .acting_as(&user)
         .with_session(passed_session())
         .await
@@ -430,7 +430,7 @@ async fn a_lane_question_holds_the_task_until_the_owner_answers(app: Application
         text: "Which date format should the CSV use?".into(),
         cost_usd: 0.2,
     });
-    app.post(format!("/campaigns/{}/proceed", campaign.id))
+    app.post(format!("/missions/{}/proceed", campaign.id))
         .acting_as(&user)
         .with_session(passed_session())
         .await
@@ -448,18 +448,18 @@ async fn a_lane_question_holds_the_task_until_the_owner_answers(app: Application
     let card = open_card(campaign.id, CardKind::Question).await?;
     assert_eq!(card.task_id, Some(first.id));
 
-    app.get(format!("/campaigns/{}/tasks/1", campaign.id))
+    app.get(format!("/missions/{}/tasks/1", campaign.id))
         .acting_as(&user)
         .with_session(passed_session())
         .await
         .assert_ok()
         .assert_inertia()
-        .component("Campaigns/Task")
+        .component("Missions/Task")
         .equals("task.number", 1)
         .has_count("cards", 1);
 
     let words = "ISO dates, like 2026-12-01.";
-    app.post(format!("/campaign-cards/{}", card.id))
+    app.post(format!("/mission-cards/{}", card.id))
         .acting_as(&user)
         .with_session(passed_session())
         .form([("option", "answer".to_owned()), ("text", words.to_owned())])
@@ -474,22 +474,22 @@ async fn a_lane_question_holds_the_task_until_the_owner_answers(app: Application
 #[laravel::test]
 async fn the_settings_page_reads_the_campaign_section(app: Application) -> laravel::Result<()> {
     let user = enrolled_operator().await?;
-    app.get("/settings/campaigns")
+    app.get("/settings/missions")
         .acting_as(&user)
         .with_session(passed_session())
         .await
         .assert_ok()
         .assert_inertia()
-        .component("Settings/Campaigns")
+        .component("Settings/Missions")
         .equals("settings.issue_watch", true)
         .equals("settings.max_lanes", 4);
-    app.put("/settings/campaigns")
+    app.put("/settings/missions")
         .acting_as(&user)
         .with_session(passed_session())
         .json(json!({ "max_lanes": 99 }))
         .await
         .assert_invalid(&["max_lanes"]);
-    app.put("/settings/campaigns")
+    app.put("/settings/missions")
         .acting_as(&user)
         .with_session(passed_session())
         .json(json!({ "max_lanes": 2 }))

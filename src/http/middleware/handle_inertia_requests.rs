@@ -25,7 +25,7 @@ impl inertia::Middleware for HandleInertiaRequests {
                 "mail": crate::mail::badge().await?,
                 "security": crate::security::badge().await?,
                 "reviews": crate::reviews::badge().await?,
-                "campaigns": crate::campaigns::badge().await?,
+                "missions": crate::campaigns::badge().await?,
                 "inbox": crate::inbox::badge().await?,
             }),
             None => json!({}),

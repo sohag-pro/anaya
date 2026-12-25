@@ -24,7 +24,7 @@ import {
 } from '@/domain/inbox';
 import { formatRelative } from '@/lib/format';
 import { useLive } from '@/lib/live';
-import { CampaignCard } from '@/patterns/CampaignCard';
+import { MissionCard } from '@/patterns/MissionCard';
 
 interface Props {
   items: InboxItem[];
@@ -50,7 +50,7 @@ export default function InboxIndex() {
   return (
     <Page width="readable">
       <Head title="Inbox" />
-      <PageHeader title="Inbox" subtitle="Questions, approvals and reviews waiting on you, from every campaign." />
+      <PageHeader title="Inbox" subtitle="Questions, approvals and reviews waiting on you, from every mission." />
       <Stack gap="section">
         {status ? <Banner tone="success">{status}</Banner> : null}
         {error ? <Banner tone="critical">{error}</Banner> : null}
@@ -80,7 +80,7 @@ export default function InboxIndex() {
           <Text color="secondary">
             {total
               ? `Nothing in ${groupLabel[filter].toLowerCase()} matches.`
-              : 'Nothing waits on you. Campaigns ask here when they need you.'}
+              : 'Nothing waits on you. Missions ask here when they need you.'}
           </Text>
         )}
       </Stack>
@@ -94,7 +94,7 @@ function Item({ item }: { item: InboxItem }) {
   const more = item.options.length > quick.length;
   const open = (
     <Button variant="plain" size="sm" icon="chevron-right" onPress={() => router.visit(item.href)}>
-      {item.reviewId ? 'Open review' : 'Open campaign'}
+      {item.reviewId ? 'Open review' : 'Open mission'}
     </Button>
   );
   if (!item.cardId) {
@@ -114,7 +114,7 @@ function Item({ item }: { item: InboxItem }) {
     );
   }
   return (
-    <CampaignCard
+    <MissionCard
       cardId={item.cardId}
       title={item.title}
       subtitle={`${itemLine(item)} · ${formatRelative(item.createdAt)}`}

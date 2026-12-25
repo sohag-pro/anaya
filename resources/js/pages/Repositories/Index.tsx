@@ -74,7 +74,7 @@ export default function RepositoriesIndex() {
       <Head title="Repositories" />
       <PageHeader
         title="Repositories"
-        subtitle="The GitHub repositories Reviews and Campaigns work on, with their local checkouts."
+        subtitle="The GitHub repositories Reviews and Missions work on, with their local checkouts."
         actions={
           <Row gap="sm" align="center">
             <Button variant="plain" icon="refresh" isPending={syncing} onPress={sync}>

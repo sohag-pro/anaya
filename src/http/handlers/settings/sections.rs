@@ -12,6 +12,12 @@ pub async fn update(
     Params(section): Params<String>,
     request: Request,
 ) -> laravel::Result<Redirect> {
+    // Missions keep their settings under the `campaigns.` keys they were first stored with.
+    let section = if section == "missions" {
+        "campaigns".to_owned()
+    } else {
+        section
+    };
     if !settings::has_section(&section) {
         laravel::abort!(404);
     }
