@@ -137,3 +137,40 @@ async fn when_every_model_fails_the_error_is_plain(_app: Application) -> laravel
     assert_eq!(error.0, "No model could answer right now. Try again shortly.");
     Ok(())
 }
+
+#[laravel::test(app = app_with_key)]
+async fn personal_details_are_masked_before_sending_and_restored_after(_app: Application) -> laravel::Result<()> {
+    let http = client::fake().with(CHAT, |request: &Request| {
+        let sent = request.data()["messages"].to_string();
+        let token = sent
+            .split('⟦')
+            .nth(1)
+            .and_then(|rest| rest.split('⟧').next())
+            .unwrap_or("none")
+            .to_owned();
+        client::response().json(reply(&format!("Write to ⟦{token}⟧ today.")))
+    });
+
+    let answer = llm::ask(Purpose::NoteRewrite)
+        .user("Email maya@example.com about the tea.")
+        .send()
+        .await?;
+
+    http.assert_not_sent(|request| request.data()["messages"].to_string().contains("maya@example.com"));
+    assert_eq!(answer.text, "Write to maya@example.com today.");
+    Ok(())
+}
+
+#[laravel::test(app = app_with_key)]
+async fn documents_need_claude(_app: Application) -> laravel::Result<()> {
+    let http = client::fake();
+    let error = llm::ask(Purpose::NoteDocument)
+        .user("x")
+        .document(vec![1])
+        .send()
+        .await
+        .unwrap_err();
+    assert_eq!(error.0, "Reading this needs an Anthropic key.");
+    http.assert_nothing_sent();
+    Ok(())
+}

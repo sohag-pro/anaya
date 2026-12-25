@@ -11,6 +11,7 @@ use laravel::time::ToSpan;
 use serde::de::DeserializeOwned;
 
 use crate::config::llm::Llm;
+use crate::pii::{self, PiiShield};
 
 /// Why a call is made. Each purpose carries its own rules.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -88,6 +89,7 @@ pub struct Ask {
     user: String,
     images: Vec<(Vec<u8>, String)>,
     json: bool,
+    shield: Option<PiiShield>,
 }
 
 pub fn ask(purpose: Purpose) -> Ask {
@@ -97,6 +99,7 @@ pub fn ask(purpose: Purpose) -> Ask {
         user: String::new(),
         images: Vec::new(),
         json: false,
+        shield: None,
     }
 }
 
@@ -133,6 +136,12 @@ impl Ask {
     /// Adds a PDF, for purposes that send documents.
     pub fn document(mut self, bytes: Vec<u8>) -> Self {
         self.images.push((bytes, "application/pdf".to_owned()));
+        self
+    }
+
+    /// Masks with this shield instead of a fresh one, so a conversation keeps its tokens.
+    pub fn shield(mut self, shield: PiiShield) -> Self {
+        self.shield = Some(shield);
         self
     }
 
@@ -187,12 +196,28 @@ impl Ask {
     }
 
     /// Sends the call down the chain. The first model whose answer is usable wins.
-    pub async fn send(self) -> LlmResult<Answer> {
+    /// Masks personal data in the user text, sends the call down the chain, and restores the
+    /// answer. A masking fault sends nothing. The system prompt is the app's own and is not masked.
+    pub async fn send(mut self) -> LlmResult<Answer> {
+        let mut shield = match self.shield.take() {
+            Some(shield) => shield,
+            None => PiiShield::new().with_known(pii::known_values().await.map_err(|_| unmasked())?),
+        };
+        self.user = shield.mask(&self.user).map_err(|_| unmasked())?;
+        let mut answer = self.send_masked().await?;
+        answer.text = shield.restore_stored(&answer.text);
+        Ok(answer)
+    }
+
+    async fn send_masked(&self) -> LlmResult<Answer> {
         let config = config();
         if !config.configured() {
             return Err(LlmError(
                 "No model provider is set up. Add an OpenRouter or Anthropic key.".into(),
             ));
+        }
+        if !self.purpose.free() && !config.has_claude() {
+            return Err(LlmError("Reading this needs an Anthropic key.".into()));
         }
         let mut last = None;
         if config.has_openrouter() && self.purpose.free() {
@@ -233,6 +258,10 @@ impl Ask {
     fn usable(&self, answer: &Answer) -> bool {
         !answer.text.trim().is_empty() && (!self.json || parse_json::<serde_json::Value>(&answer.text).is_some())
     }
+}
+
+fn unmasked() -> LlmError {
+    LlmError("Personal details couldn't be hidden, so nothing was sent to the model.".into())
 }
 
 /// Usage logging never fails a call.
