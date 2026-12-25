@@ -128,3 +128,10 @@ export function formatMoney(minor: number, currency = 'BDT'): string {
     maximumFractionDigits: digits,
   }).format(major);
 }
+
+/** "Friday, 25 December" in the timezone. */
+export function formatLongDay(iso: string, timeZone: string): string {
+  return new Intl.DateTimeFormat(undefined, { timeZone, weekday: 'long', day: 'numeric', month: 'long' }).format(
+    new Date(iso),
+  );
+}
