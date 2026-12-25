@@ -66,7 +66,7 @@ export const modules: Module[] = [
     route: '/calendar',
     enabled: false,
   },
-  { id: 'notes', label: 'Notes', icon: 'notes', hue: 'yellow', group: 'Life', route: '/notes', enabled: false },
+  { id: 'notes', label: 'Notes', icon: 'notes', hue: 'yellow', group: 'Life', route: '/notes', badge: 'failed', enabled: true },
   {
     id: 'people',
     label: 'People',
