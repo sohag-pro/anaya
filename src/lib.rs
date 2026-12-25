@@ -23,6 +23,7 @@ pub mod pii;
 pub mod power;
 pub mod push;
 pub mod repositories;
+pub mod reviews;
 pub mod routes;
 #[path = "../database/seeders/mod.rs"]
 pub mod seeders;

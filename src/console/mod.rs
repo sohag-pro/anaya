@@ -117,6 +117,11 @@ fn schedule(schedule: &mut Schedule) {
         .call(crate::claude::limits::prune)
         .name("claude-prune")
         .cron("47 3 * * *");
+    schedule
+        .call(crate::reviews::resume)
+        .name("reviews-resume")
+        .every_five_minutes()
+        .without_overlapping();
 }
 
 async fn probe_claude_limits() -> laravel::Result<()> {

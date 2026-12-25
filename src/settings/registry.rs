@@ -189,4 +189,11 @@ pub static REGISTRY: &[Setting] = &[
         kind: Kind::Int { min: 50, max: 100 },
         default: "95",
     },
+    // Reviews: whether a new review waits for the owner's approval before Claude spends on it.
+    Setting {
+        key: "reviews.approval_gate",
+        section: "reviews",
+        kind: Kind::Bool,
+        default: "true",
+    },
 ];
