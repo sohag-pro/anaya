@@ -1001,6 +1001,60 @@ const focusFirstSegment = async () => {
   });
 };
 
+const mg = '.a-month-grid';
+const mgCell = `${mg}-cell`;
+const mgInside = `${mgCell}:not([data-outside-month])`;
+const mgPlainDay = `${mgInside}:not([data-current], [data-selected]) ${mg}-day`;
+const mgSelectedDay = `${mgCell}[data-selected] ${mg}-day`;
+const mgTodayDay = `${mgInside}[data-current]:not([data-selected]) ${mg}-day`;
+
+/** Tabs until a day of the month grid holds keyboard focus, which React Aria marks focus-visible. */
+const focusMonthGridDay = async () => {
+  for (let i = 0; i < 20 && !document.querySelector(`[data-gallery-render] ${mgCell}[data-focus-visible]`); i++) await userEvent.keyboard('{Tab}');
+  if (!document.querySelector(`[data-gallery-render] ${mgCell}[data-focus-visible]`)) throw new Error('no day took keyboard focus');
+};
+
+/** Turns every gallery render right to left, where the month grid mirrors its arrows. */
+const rightToLeft = async () => {
+  for (const el of document.querySelectorAll('[data-gallery-render]')) el.setAttribute('dir', 'rtl');
+};
+
+const monthGrid: PropagationCase[] = [
+  { token: '--month-grid-arrow-rtl-scale', sentinel: '2 3', component: 'MonthGrid', select: `${mg}-header .a-icon`, read: style('scale'), expected: '2 3', setup: rightToLeft },
+  { token: '--month-grid-gap', sentinel: length, component: 'MonthGrid', select: mg, read: style('row-gap'), expected: length },
+  { token: '--month-grid-header-gap', sentinel: length, component: 'MonthGrid', select: `${mg}-header`, read: style('column-gap'), expected: length },
+  { token: '--month-grid-heading-font', sentinel: font, component: 'MonthGrid', select: `${mg}-heading`, read: style('font-size'), expected: '21px' },
+  { token: '--month-grid-heading-tracking', sentinel: length, component: 'MonthGrid', select: `${mg}-heading`, read: style('letter-spacing'), expected: length },
+  { token: '--month-grid-heading-color', sentinel: color, component: 'MonthGrid', select: `${mg}-heading`, read: style('color'), expected: color },
+  { token: '--month-grid-weekday-font', sentinel: font, component: 'MonthGrid', select: `${mg}-weekday`, read: style('font-size'), expected: '21px' },
+  { token: '--month-grid-weekday-tracking', sentinel: length, component: 'MonthGrid', select: `${mg}-weekday`, read: style('letter-spacing'), expected: length },
+  { token: '--month-grid-weekday-color', sentinel: color, component: 'MonthGrid', select: `${mg}-weekday`, read: style('color'), expected: color },
+  { token: '--month-grid-weekday-padding-block', sentinel: length, component: 'MonthGrid', select: `${mg}-weekday`, read: style('padding-top'), expected: length },
+  { token: '--month-grid-cell-block-size', sentinel: '90px', component: 'MonthGrid', select: mgCell, read: style('min-height'), expected: '90px' },
+  { token: '--month-grid-cell-padding-block', sentinel: length, component: 'MonthGrid', select: mgCell, read: style('padding-top'), expected: length },
+  { token: '--month-grid-cell-gap', sentinel: length, component: 'MonthGrid', select: mgCell, read: style('row-gap'), expected: length },
+  radius('--month-grid-cell-radius', 'MonthGrid', mgCell),
+  { token: '--month-grid-cell-bg-hover', sentinel: color, component: 'MonthGrid', select: `${mgCell}[data-hovered]`, read: style('background-color'), expected: color, setup: hoverFirst(mgInside) },
+  { token: '--month-grid-focus-offset', sentinel: length, component: 'MonthGrid', select: `${mgCell}[data-focus-visible]`, read: style('outline-offset'), expected: length, setup: focusMonthGridDay },
+  { token: '--month-grid-day-size', sentinel: '70px', component: 'MonthGrid', select: `${mg}-day`, read: style('height'), expected: '70px' },
+  radius('--month-grid-day-radius', 'MonthGrid', `${mg}-day, ${mg}-mark`),
+  { token: '--month-grid-day-font', sentinel: font, component: 'MonthGrid', select: `${mg}-day`, read: style('font-size'), expected: '21px' },
+  { token: '--month-grid-day-tracking', sentinel: length, component: 'MonthGrid', select: `${mg}-day`, read: style('letter-spacing'), expected: length },
+  { token: '--month-grid-day-color', sentinel: color, component: 'MonthGrid', select: mgPlainDay, read: style('color'), expected: color, unchanged: mgSelectedDay },
+  { token: '--month-grid-day-color-outside', sentinel: color, component: 'MonthGrid', select: `${mgCell}[data-outside-month] ${mg}-day`, read: style('color'), expected: color, unchanged: mgPlainDay },
+  { token: '--month-grid-today-color', sentinel: color, component: 'MonthGrid', select: mgTodayDay, read: style('color'), expected: color, unchanged: mgPlainDay },
+  { token: '--month-grid-today-ring-width', sentinel: length, component: 'MonthGrid', select: mgTodayDay, read: style('outline-width'), expected: length },
+  { token: '--month-grid-today-ring-color', sentinel: color, component: 'MonthGrid', select: mgTodayDay, read: style('outline-color'), expected: color },
+  { token: '--month-grid-selected-bg', sentinel: color, component: 'MonthGrid', select: mgSelectedDay, read: style('background-color'), expected: color, unchanged: mgPlainDay },
+  { token: '--month-grid-selected-color', sentinel: color, component: 'MonthGrid', select: mgSelectedDay, read: style('color'), expected: color, unchanged: mgPlainDay },
+  { token: '--month-grid-mark-size', sentinel: length, component: 'MonthGrid', select: `${mg}-mark`, read: style('width'), expected: length },
+  { token: '--month-grid-mark-gap', sentinel: length, component: 'MonthGrid', select: `${mg}-marks`, read: style('column-gap'), expected: length },
+  ...(['neutral', 'info', 'success', 'warning', 'critical'] as const).map(
+    (tone): PropagationCase => ({ token: `--month-grid-mark-${tone}`, sentinel: color, component: 'MonthGrid', select: `${mg}-mark[data-tone="${tone}"]`, read: style('background-color'), expected: color }),
+  ),
+];
+const monthGridForced: PropagationCase = { token: '--month-grid-forced-ring', sentinel: forcedOutline, component: 'MonthGrid', select: `${mgCell}[data-current] ${mg}-day`, read: style('outline-width'), expected: length, setup: forcedColors };
+
 const dateTimeField: PropagationCase[] = [
   { token: '--date-time-field-gap', sentinel: length, component: 'DateTimeField', select: dtf, read: style('row-gap'), expected: length },
   { token: '--date-time-field-label-font', sentinel: font, component: 'DateTimeField', select: `${dtf}-label`, read: style('font-size'), expected: '21px' },
@@ -1446,4 +1500,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...sparkline, ...map, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...filePicker, ...mediaCard, ...mediaFrame, ...prose, ...system, ...dateTimeField];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...sparkline, ...map, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...filePicker, ...mediaCard, ...mediaFrame, ...prose, ...system, ...dateTimeField, ...monthGrid, monthGridForced];
