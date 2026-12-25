@@ -3,7 +3,7 @@ use laravel::http::middleware::LimitUploads;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    auth, backups, car, deadlines, home, internet, more, notes, people, power, privacy, push, server, services,
+    auth, backups, car, deadlines, home, internet, money, more, notes, people, power, privacy, push, server, services,
     settings, tasks,
 };
 use crate::http::middleware::ensure_two_factor;
@@ -55,6 +55,16 @@ pub fn routes(route: &mut Router) {
             route.delete("/car/{id}/documents/{document}", car::destroy_document);
             route.post("/car/{id}/services", car::store_service);
             route.delete("/car/{id}/services/{service}", car::destroy_service);
+            route.get("/money", money::index);
+            route.post("/money", money::store);
+            route.get("/money/export.csv", money::export);
+            route.post("/money/log-ready", money::log_ready);
+            route.put("/money/{id}", money::update);
+            route.post("/money/{id}/log", money::log);
+            route.post("/money/{id}/discard", money::discard);
+            route.post("/money/{id}/restore", money::restore);
+            route.post("/money/{id}/merge", money::merge);
+            route.post("/money/{id}/separate", money::separate);
             route.get("/notes", notes::index);
             route
                 .post("/notes", notes::store)
@@ -93,6 +103,14 @@ pub fn routes(route: &mut Router) {
             route.delete("/people/{id}/contact/{event}", people::unlog_contact);
             route.post("/people/{id}/relationships", people::link);
             route.delete("/people/{id}/relationships/{edge}", people::unlink);
+            route.get("/settings/money", money::settings);
+            route.post("/settings/money/categories", money::store_category);
+            route.put("/settings/money/categories/{id}", money::update_category);
+            route.post("/settings/money/categories/{id}/archive", money::archive_category);
+            route.post("/settings/money/categories/{id}/move/{direction}", money::move_category);
+            route.put("/settings/money/sources/{id}", money::update_source);
+            route.put("/settings/money/rules/{id}", money::update_rule);
+            route.delete("/settings/money/rules/{id}", money::destroy_rule);
             route.get("/settings/people", people::settings);
             route.post("/settings/people/groups", people::store_group);
             route.delete("/settings/people/groups/{id}", people::destroy_group);
