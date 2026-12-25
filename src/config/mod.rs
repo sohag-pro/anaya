@@ -12,4 +12,5 @@ pub mod privacy;
 pub mod push;
 pub mod server;
 pub mod services;
+pub mod sms;
 pub mod uptime;
