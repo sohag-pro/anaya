@@ -20,4 +20,20 @@ export default [
       </Card>
     ),
   }),
+  defineGallery({
+    name: 'Tile, as a link',
+    options: Tile.options,
+    render: () => (
+      <Card>
+        <Tile
+          symbol={<Symbol icon="power" hue="green" />}
+          label="Power"
+          value="On grid"
+          status={<Dot tone="success" />}
+          detail="231 V. Backup battery ready."
+          href="#power"
+        />
+      </Card>
+    ),
+  }),
 ];

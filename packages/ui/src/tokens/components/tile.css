@@ -6,4 +6,5 @@
   --tile-value-font: var(--type-title-3);
   --tile-label-color: var(--text-secondary);
   --tile-detail-color: var(--text-secondary);
+  --tile-bg-hover: var(--fill-quaternary);
 }
