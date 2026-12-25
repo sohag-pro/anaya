@@ -5,6 +5,7 @@ pub mod config;
 mod console;
 pub mod deadlines;
 pub mod events;
+pub mod expenses;
 pub mod http;
 pub mod internet;
 pub mod listeners;
