@@ -32,6 +32,7 @@
 <symbol id="link" viewBox="0 0 24 24"><path d="M10 13a4.5 4.5 0 0 0 6.8.5l2.7-2.7a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5"/><path d="M14 11a4.5 4.5 0 0 0-6.8-.5l-2.7 2.7a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5"/></symbol>
 <symbol id="mail" viewBox="0 0 24 24"><rect width="18" height="13" x="3" y="5.5" rx="2.5"/><path d="m3.6 7.2 8.4 6 8.4-6"/></symbol>
 <symbol id="memory" viewBox="0 0 24 24"><rect width="17" height="9" x="3.5" y="6.5" rx="1.75"/><path d="M7.5 9.5v3m4.5-3v3m4.5-3v3m-10 3V18m3.5-2.5V18m4-2.5V18m3.5-2.5V18"/></symbol>
+<symbol id="message" viewBox="0 0 24 24"><path d="M5.5 4.5h13a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2H11l-4.5 3.5V17h-1a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2m2.5 5h8m-8 3h5"/></symbol>
 <symbol id="minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
 <symbol id="missions" viewBox="0 0 24 24"><path d="m11 3.5 1.9 5.1 5.1 1.9-5.1 1.9-1.9 5.1-1.9-5.1L4 10.5l5.1-1.9zm7 11 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
 <symbol id="money" viewBox="0 0 24 24"><rect width="18" height="13" x="3" y="5.5" rx="2.5"/><path d="M3 10h18M7 14.5h3"/></symbol>
