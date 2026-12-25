@@ -89,6 +89,8 @@ fn schedule(schedule: &mut Schedule) {
     schedule.call(purge_people).name("people-purge").cron("22 3 * * *");
     schedule.call(purge_notes).name("notes-purge").cron("17 3 * * *");
     schedule.call(crate::ops::prune).name("ops-prune").cron("33 3 * * *");
+    // A no-op while live updates are off.
+    schedule.call(crate::live::tick).name("live-tick").every_minute();
     schedule.call(purge_sms).name("sms-purge").cron("27 3 * * *");
     schedule
         .call(poll_mail)

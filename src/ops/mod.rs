@@ -73,11 +73,16 @@ pub async fn record(attempt: Attempt<'_>) {
     if let Err(error) = result {
         tracing::warn!(%error, "couldn't record a job event");
     }
+    crate::live::touch(&["ops"]).await;
 }
 
 #[listener]
 pub async fn log_job(event: Event<JobProcessed>) {
     let job = &event.job;
+    // Live signals run after every write; logging them would bury the real work and loop.
+    if short_name(&job.name) == crate::live::FLUSH_JOB {
+        return;
+    }
     let id = job.id.to_string();
     record(Attempt {
         id: &id,
