@@ -17,6 +17,9 @@ struct State {
     calls: Vec<String>,
     execs: Vec<Vec<String>>,
     answers: VecDeque<EngineResult<ExecResult>>,
+    podman: Vec<(Vec<String>, Option<String>)>,
+    podman_answers: VecDeque<EngineResult<ExecResult>>,
+    returns: Vec<(String, String)>,
     compose_failures: VecDeque<(String, ExecResult)>,
     unreachable: bool,
     unhealthy: Vec<String>,
@@ -87,6 +90,23 @@ impl FakeEngine {
     pub fn then(&self, answer: EngineResult<ExecResult>) -> &Self {
         self.state.lock().unwrap().answers.push_back(answer);
         self
+    }
+
+    /// Queues the next `podman` call's answer. With none queued, a call succeeds with no output.
+    pub fn then_podman(&self, answer: EngineResult<ExecResult>) -> &Self {
+        self.state.lock().unwrap().podman_answers.push_back(answer);
+        self
+    }
+
+    /// Every `podman` call so far: its arguments and what it got on stdin.
+    pub fn podman_calls(&self) -> Vec<(Vec<String>, Option<String>)> {
+        self.state.lock().unwrap().podman.clone()
+    }
+
+    /// Files the next sync down writes into the local folder, as if a command in the
+    /// container had made them: relative path and contents.
+    pub fn returns_files(&self, files: Vec<(String, String)>) {
+        self.state.lock().unwrap().returns = files;
     }
 
     /// The next compose call whose arguments start with `args` fails with `result`.
@@ -280,7 +300,16 @@ impl Engine for FakeEngine {
     }
 
     async fn sync_down(&self, remote: &str, local: &str, _excludes: &[&str]) -> EngineResult<()> {
-        self.record(format!("sync_down {remote} {local}"))
+        self.record(format!("sync_down {remote} {local}"))?;
+        let files = std::mem::take(&mut self.state.lock().unwrap().returns);
+        for (relative, contents) in files {
+            let path = std::path::Path::new(local).join(relative);
+            if let Some(parent) = path.parent() {
+                std::fs::create_dir_all(parent).map_err(|error| EngineError::Failed(error.to_string()))?;
+            }
+            std::fs::write(&path, contents).map_err(|error| EngineError::Failed(error.to_string()))?;
+        }
+        Ok(())
     }
 
     async fn write_files(&self, remote_dir: &str, files: &[(String, String)]) -> EngineResult<()> {
@@ -417,5 +446,15 @@ impl Engine for FakeEngine {
     async fn disk_usage(&self) -> EngineResult<Disk> {
         self.record("disk".into())?;
         Ok(self.state.lock().unwrap().disk)
+    }
+
+    async fn podman(&self, args: &[String], input: Option<&str>, _timeout: u64) -> EngineResult<ExecResult> {
+        self.record(format!("podman {}", args.join(" ")))?;
+        let mut state = self.state.lock().unwrap();
+        state.podman.push((args.to_vec(), input.map(str::to_owned)));
+        state
+            .podman_answers
+            .pop_front()
+            .unwrap_or_else(|| Ok(ExecResult::ok("")))
     }
 }

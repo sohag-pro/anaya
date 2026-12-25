@@ -149,7 +149,14 @@ impl PodmanOverSsh {
 
     async fn ssh(&self, remote: Vec<String>, timeout: u64) -> EngineResult<ExecResult> {
         self.ready()?;
-        self.process(self.ssh_argv(&remote), timeout, false).await
+        self.process(self.ssh_argv(&remote), timeout, false, None).await
+    }
+
+    /// Like [`Self::ssh`], with `input` on the remote command's stdin: the argv drops `-n`.
+    async fn ssh_input(&self, remote: Vec<String>, input: &str, timeout: u64) -> EngineResult<ExecResult> {
+        self.ready()?;
+        let argv: Vec<String> = self.ssh_argv(&remote).into_iter().filter(|word| word != "-n").collect();
+        self.process(argv, timeout, false, Some(input)).await
     }
 
     async fn sh(&self, script: &str, timeout: u64) -> EngineResult<ExecResult> {
@@ -158,17 +165,26 @@ impl PodmanOverSsh {
 
     async fn rsync(&self, filters: Vec<String>, from: &str, to: &str, what: &str) -> EngineResult<()> {
         self.ready()?;
-        let result = self.process(self.rsync_argv(&filters, from, to), 900, true).await?;
+        let result = self
+            .process(self.rsync_argv(&filters, from, to), 900, true, None)
+            .await?;
         must(&result, what)
     }
 
-    async fn process(&self, argv: Vec<String>, timeout: u64, rsync: bool) -> EngineResult<ExecResult> {
+    async fn process(
+        &self,
+        argv: Vec<String>,
+        timeout: u64,
+        rsync: bool,
+        input: Option<&str>,
+    ) -> EngineResult<ExecResult> {
         let started = Instant::now();
         let transport = if rsync { "rsync" } else { "ssh" };
-        let result = Process::new(argv)
-            .timeout(Duration::from_secs(timeout.max(1)))
-            .run()
-            .await;
+        let mut process = Process::new(argv).timeout(Duration::from_secs(timeout.max(1)));
+        if let Some(input) = input {
+            process = process.input(input.as_bytes().to_vec());
+        }
+        let result = process.run().await;
         let result = match result {
             Ok(result) => result,
             Err(error) if error.downcast_ref::<ProcessTimedOut>().is_some() => {
@@ -614,6 +630,15 @@ impl Engine for PodmanOverSsh {
             .await?;
         must(&result, "df")?;
         parse_df(&result.stdout).ok_or_else(|| EngineError::Failed("runner df gave no usable line".into()))
+    }
+
+    async fn podman(&self, args: &[String], input: Option<&str>, timeout: u64) -> EngineResult<ExecResult> {
+        let mut remote: Vec<String> = vec!["sudo".into(), "-n".into(), "podman".into()];
+        remote.extend(args.iter().map(|arg| quote(arg)));
+        match input {
+            Some(input) => self.ssh_input(remote, input, timeout).await,
+            None => self.ssh(remote, timeout).await,
+        }
     }
 }
 

@@ -214,6 +214,9 @@ pub trait Engine: Send + Sync {
     async fn prune_networks(&self, timeout: u64) -> EngineResult<()>;
     async fn prune_images(&self, timeout: u64) -> EngineResult<()>;
     async fn disk_usage(&self) -> EngineResult<Disk>;
+    /// `sudo -n podman {args}` with each argument quoted, and `input` on stdin when given, so a
+    /// secret reaches a container (such as the credential proxy's tmpfs) without touching an argv.
+    async fn podman(&self, args: &[String], input: Option<&str>, timeout: u64) -> EngineResult<ExecResult>;
 }
 
 /// podman-compose 1.0.3 names containers `{project}_{service}_1`.
