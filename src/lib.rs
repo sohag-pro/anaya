@@ -1,5 +1,6 @@
 mod app;
 pub mod backups;
+pub mod car;
 pub mod config;
 mod console;
 pub mod deadlines;

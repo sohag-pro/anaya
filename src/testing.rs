@@ -40,6 +40,10 @@ pub fn configure() -> ApplicationBuilder {
             ("BACKUP_GDRIVE_CLIENT_ID", ""),
             ("BACKUP_GDRIVE_CLIENT_SECRET", ""),
             ("BACKUP_DRIVE_RETRY_SECONDS", "0"),
+            ("CAR_TRACKER_URL", ""),
+            ("CAR_TRACKER_API_HASH", ""),
+            ("CAR_TRACKER_EMAIL", ""),
+            ("CAR_TRACKER_PASSWORD", ""),
         ])
         .refresh_database()
 }
