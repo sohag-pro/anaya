@@ -28,6 +28,8 @@ pub enum Purpose {
     PacketCatalog,
     /// Notes: the text of a PDF. Only Claude reads documents.
     NoteDocument,
+    /// Tasks: tasks, due dates and priorities found in free text.
+    TaskExtract,
 }
 
 impl Purpose {
@@ -39,6 +41,7 @@ impl Purpose {
             Self::NoteRewrite => "note_rewrite",
             Self::PacketCatalog => "packet_catalog",
             Self::NoteDocument => "note_document",
+            Self::TaskExtract => "task_extract",
         }
     }
 
@@ -46,7 +49,12 @@ impl Purpose {
     pub fn claude_fallback(self) -> bool {
         matches!(
             self,
-            Self::NoteCatalog | Self::NoteVision | Self::NoteLink | Self::PacketCatalog | Self::NoteDocument
+            Self::NoteCatalog
+                | Self::NoteVision
+                | Self::NoteLink
+                | Self::PacketCatalog
+                | Self::NoteDocument
+                | Self::TaskExtract
         )
     }
 

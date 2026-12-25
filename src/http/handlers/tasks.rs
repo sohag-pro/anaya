@@ -7,7 +7,9 @@ use laravel::time::Timestamp;
 use laravel::validation::ValidRequest;
 use serde_json::{Value, json};
 
+use crate::models::TaskSource;
 use crate::models::{Priority, Task, TaskStatus, User};
+use crate::tasks::extract::{ClarifyTask, ExtractTasks};
 use crate::tasks::{self, Action, Draft, Snooze};
 
 const DONE_LIMIT: u64 = 100;
@@ -79,6 +81,9 @@ fn present(task: &Task) -> Value {
         "source": task.source_type,
         "completedAt": task.completed_at,
         "createdAt": task.created_at,
+        "question": task.question,
+        "confidence": task.confidence,
+        "sourceId": task.source_id,
     })
 }
 
@@ -221,4 +226,57 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, Params(id): Param
     let task = owned(&user, id).await?;
     Task::query().filter(Task::id.eq(task.id)).delete().await?;
     Ok(Redirect::back().with("status", "Task deleted."))
+}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct ExtractForm {
+    #[validate(required.message("Paste the text to read."), max_length(80_000))]
+    text: String,
+}
+
+/// `POST /tasks/extract`: reads pasted text in the background and proposes tasks.
+pub async fn extract(
+    Authenticated(user): Authenticated<User>,
+    form: ValidRequest<ExtractForm>,
+) -> laravel::Result<Redirect> {
+    let text = form.text.trim().to_owned();
+    if text.is_empty() {
+        return Ok(Redirect::back().with("error", "Paste the text to read."));
+    }
+    ExtractTasks {
+        user_id: user.id,
+        text,
+        source: TaskSource::Chat,
+        source_id: None,
+    }
+    .dispatch()
+    .await?;
+    Ok(Redirect::back().with("status", "Reading it now. Tasks it finds appear here to approve."))
+}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct ClarifyForm {
+    #[validate(required.message("Answer the question."), max_length(2000))]
+    answer: String,
+}
+
+/// `POST /tasks/{id}/clarify`: answers the model's question and reads the text again.
+pub async fn clarify(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<u64>,
+    form: ValidRequest<ClarifyForm>,
+) -> laravel::Result<Redirect> {
+    let task = owned(&user, id).await?;
+    if task.status != TaskStatus::NeedsClarification {
+        return Ok(Redirect::back().with("error", "That question was already answered."));
+    }
+    ClarifyTask {
+        task_id: task.id,
+        answer: form.answer.trim().to_owned(),
+    }
+    .dispatch()
+    .await?;
+    Ok(Redirect::back().with("status", "Thanks. Reading it again."))
 }

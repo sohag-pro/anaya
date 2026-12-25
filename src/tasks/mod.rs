@@ -7,6 +7,7 @@ use laravel::time::tz::TimeZone;
 
 use crate::models::{Priority, Task, TaskSource, TaskStatus};
 
+pub mod extract;
 pub mod reminders;
 
 pub const TITLE_MAX: usize = 500;
@@ -47,6 +48,7 @@ pub async fn create(user_id: u64, draft: Draft) -> laravel::Result<Task> {
         status: TaskStatus::Todo,
         source_type: TaskSource::Manual,
         overdue_nags: 0,
+        clarify_rounds: 0_i16,
     })
     .await?;
     reminders::schedule(&task).await?;

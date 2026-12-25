@@ -724,3 +724,34 @@ pub async fn trash() -> laravel::Result<Page> {
         },
     ))
 }
+
+/// `POST /notes/{id}/tasks`: reads the note for tasks to approve in Tasks.
+pub async fn find_tasks(
+    laravel::auth::Authenticated(user): laravel::auth::Authenticated<crate::models::User>,
+    Params(id): Params<u64>,
+) -> laravel::Result<Redirect> {
+    let found = note(id).await?;
+    let text = [
+        Some(format!("Note: {}", found.display_title())),
+        found.ai_summary.clone(),
+        found.user_notes.clone().map(|mine| format!("My notes: {mine}")),
+        found.raw_text.clone(),
+    ]
+    .into_iter()
+    .flatten()
+    .filter(|part| !part.trim().is_empty())
+    .collect::<Vec<_>>()
+    .join("\n\n");
+    if found.raw_text.as_deref().unwrap_or("").trim().is_empty() && found.user_notes.is_none() {
+        return Ok(Redirect::back().with("error", "This note has no text to read yet."));
+    }
+    crate::tasks::extract::ExtractTasks {
+        user_id: user.id,
+        text,
+        source: crate::models::TaskSource::Note,
+        source_id: Some(found.id as i64),
+    }
+    .dispatch()
+    .await?;
+    Ok(Redirect::back().with("status", "Looking for tasks. They appear in Tasks to approve."))
+}

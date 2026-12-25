@@ -28,6 +28,8 @@ pub fn routes(route: &mut Router) {
             route.get("/more", more::show);
             route.get("/tasks", tasks::index);
             route.post("/tasks", tasks::store);
+            route.post("/tasks/extract", tasks::extract);
+            route.post("/tasks/{id}/clarify", tasks::clarify);
             route.put("/tasks/{id}", tasks::update);
             route.delete("/tasks/{id}", tasks::destroy);
             route.post("/tasks/{id}/snooze/{preset}", tasks::snooze);
@@ -81,6 +83,7 @@ pub fn routes(route: &mut Router) {
             route.get("/notes/{id}", notes::show);
             route.get("/notes/{id}/file", notes::file);
             route.post("/notes/{id}/reindex", notes::reindex);
+            route.post("/notes/{id}/tasks", notes::find_tasks);
             route.put("/notes/{id}/mine", notes::save_mine);
             route.put("/notes/{id}/text", notes::save_text);
             route
