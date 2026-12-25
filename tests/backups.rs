@@ -4,8 +4,11 @@ use std::path::PathBuf;
 
 use app::backups::{archive, run};
 use app::models::{BackupRun, RunStatus, RunTrigger};
+use laravel::http::client;
 use laravel::process::{self, Invocation};
 use laravel::testing::prelude::*;
+use serde_json::json;
+use support::*;
 
 const PASSWORD: &str = "test archive passphrase";
 
@@ -87,5 +90,132 @@ async fn a_failed_dump_fails_the_run_and_writes_nothing(_app: Application) -> la
     let row = BackupRun::query().first().await?.unwrap();
     assert!(row.error.unwrap().contains("connection refused"));
     assert_eq!(row.archive, None);
+    Ok(())
+}
+
+fn with_drive() -> Application {
+    app::testing::configure()
+        .with_env("BACKUP_ARCHIVE_PASSWORD", PASSWORD)
+        .with_env("BACKUP_GDRIVE_CLIENT_ID", "client-id.apps.example.test")
+        .with_env("BACKUP_GDRIVE_CLIENT_SECRET", "client-secret")
+        .with_env("APP_BASE_PATH", fresh_base().to_string_lossy().as_ref())
+        .create()
+}
+
+async fn link_drive() -> laravel::Result<()> {
+    use laravel::model::create;
+    let token = laravel::crypt::encrypt_string("refresh-token")?;
+    create!(app::models::BackupDrive {
+        refresh_token: token,
+        linked_at: laravel::time::Timestamp::now()
+    })
+    .await?;
+    Ok(())
+}
+
+fn google(upload: client::FakeResponse) -> client::HttpFake {
+    client::fake()
+        .with(
+            "oauth2.googleapis.com/token",
+            client::response().json(json!({ "access_token": "access" })),
+        )
+        .with(
+            "www.googleapis.com/drive/v3/files*",
+            client::response().json(json!({ "files": [{ "id": "folder-1", "name": "Anaya Backups" }] })),
+        )
+        .with(
+            "www.googleapis.com/upload/drive/v3/files*",
+            client::response()
+                .json(json!({}))
+                .header("location", "https://upload.example.test/session/1"),
+        )
+        .with("upload.example.test/*", upload)
+}
+
+#[laravel::test(app = with_drive)]
+async fn a_linked_drive_gets_each_archive(_app: Application) -> laravel::Result<()> {
+    link_drive().await?;
+    let _processes = fake_dump();
+    let http = google(client::response().json(json!({ "id": "file-1" })));
+    let outcome = run::backup(RunTrigger::Schedule, None).await?;
+    let row = BackupRun::query().first().await?.unwrap();
+    assert_eq!(outcome, run::Outcome::Finished(RunStatus::Ok), "{:?}", row.error);
+    assert_eq!(row.drive, Some(true));
+    http.assert_sent(|request| {
+        request.url().contains("uploadType=resumable")
+            && String::from_utf8_lossy(request.body()).contains(row.archive.as_deref().unwrap())
+            && String::from_utf8_lossy(request.body()).contains("folder-1")
+    });
+    http.assert_sent(|request| request.url().starts_with("https://upload.example.test/session/1"));
+    Ok(())
+}
+
+#[laravel::test(app = with_drive)]
+async fn a_failed_drive_upload_keeps_the_local_copy_and_reads_partial(_app: Application) -> laravel::Result<()> {
+    link_drive().await?;
+    let _processes = fake_dump();
+    let _http = google(
+        client::response()
+            .status(503)
+            .json(json!({ "error": { "message": "Backend Error" } })),
+    );
+    let outcome = run::backup(RunTrigger::Schedule, None).await?;
+    assert_eq!(outcome, run::Outcome::Finished(RunStatus::Partial));
+    let row = BackupRun::query().first().await?.unwrap();
+    assert_eq!(row.local, Some(true));
+    assert_eq!(row.drive, Some(false));
+    assert!(row.error.unwrap().contains("Backend Error"));
+    // Two retries after the first attempt.
+    assert!(row.log.unwrap().contains("drive retry 2"));
+    Ok(())
+}
+
+#[laravel::test(app = with_drive)]
+async fn linking_drive_round_trips_the_oauth_state(app: Application) -> laravel::Result<()> {
+    let user = enrolled_operator().await?;
+    let response = app
+        .get("/backups/drive/connect")
+        .acting_as(&user)
+        .with_session(passed_session())
+        .await;
+    let location = response
+        .headers()
+        .get("location")
+        .or_else(|| response.headers().get("x-inertia-location"))
+        .and_then(|value| value.to_str().ok())
+        .expect("a redirect to Google")
+        .to_owned();
+    assert!(location.starts_with("https://accounts.google.com/o/oauth2/v2/auth"));
+    assert!(location.contains("drive.file"));
+    let state = url::Url::parse(&location)
+        .unwrap()
+        .query_pairs()
+        .find(|(key, _)| key == "state")
+        .map(|(_, value)| value.into_owned())
+        .unwrap();
+
+    let _http = client::fake().with(
+        "oauth2.googleapis.com/token",
+        client::response().json(json!({ "refresh_token": "r1" })),
+    );
+    app.get(format!("/backups/drive/callback?code=abc&state={state}"))
+        .acting_as(&user)
+        .with_session(passed_session())
+        .await
+        .assert_redirect_to("/backups");
+    let link = app::models::BackupDrive::query().first().await?.expect("a stored link");
+    assert_ne!(link.refresh_token, "r1");
+    assert_eq!(laravel::crypt::decrypt_string(&link.refresh_token)?, "r1");
+
+    // The state works once.
+    app.get(format!("/backups/drive/callback?code=abc&state={state}"))
+        .acting_as(&user)
+        .with_session(passed_session())
+        .await
+        .assert_redirect_to("/backups")
+        .assert_session_has(
+            "error",
+            "The Drive link expired or was started elsewhere. Link Drive again.",
+        );
     Ok(())
 }
