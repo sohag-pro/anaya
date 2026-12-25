@@ -3,6 +3,7 @@ mod deadline;
 mod grid;
 mod network;
 mod passkey;
+mod person;
 mod push_subscription;
 mod server_snapshot;
 mod task;
@@ -16,6 +17,10 @@ pub use deadline::{DeadlineEvent, DeadlineFeed, DeadlineReminder, Override, Sync
 pub use grid::{GridOutage, GridReading, GridRollup, GridState, GridVoltageEvent, VoltageKind};
 pub use network::{AlertDelivery, DeviceStatus, NetworkDevice, WanCheck, WanOutage, WanSpeedTest};
 pub use passkey::Passkey;
+pub use person::{
+    ContactEvent, PeopleReminder, Person, PersonAddress, PersonChannel, PersonDate, PersonField, PersonGroup,
+    Relationship, RelationshipType,
+};
 pub use push_subscription::PushSubscription;
 pub use server_snapshot::ServerSnapshot;
 pub use task::{Priority, ReminderStatus, Task, TaskReminder, TaskSource, TaskStatus};
