@@ -67,6 +67,7 @@ fn schedule(schedule: &mut Schedule) {
         .name("backups-run")
         .cron("0 * * * *")
         .without_overlapping();
+    schedule.call(backup_health).name("backups-health").cron("40 * * * *");
 }
 
 async fn send_task_reminders() -> laravel::Result<()> {
@@ -133,6 +134,11 @@ async fn roll_up_power() -> laravel::Result<()> {
         crate::power::rollup(&config.device).await?;
     }
     Ok(())
+}
+
+async fn backup_health() -> laravel::Result<()> {
+    crate::backups::expire_stale().await?;
+    crate::backups::health().await.map(|_| ())
 }
 
 async fn hourly_backup() -> laravel::Result<()> {

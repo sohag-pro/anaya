@@ -37,6 +37,10 @@ pub fn routes(route: &mut Router) {
             route.post("/internet/devices/{id}/rename", internet::rename);
             route.post("/internet/devices/{id}/limit", internet::limit);
             route.post("/internet/devices/{id}/{action}", internet::act);
+            route.get("/backups", backups::index);
+            route.post("/backups/run", backups::run_now);
+            route.post("/backups/restore", backups::restore);
+            route.get("/backups/download", backups::download);
             route.get("/backups/drive/connect", backups::connect);
             route.get("/backups/drive/callback", backups::callback);
             route.post("/backups/drive/unlink", backups::unlink);

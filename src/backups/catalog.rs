@@ -47,7 +47,7 @@ pub struct Entry {
 }
 
 /// A file found on one side, before merging.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct Found {
     pub name: String,
     pub size: u64,

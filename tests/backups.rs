@@ -330,3 +330,35 @@ async fn the_app_holds_requests_while_restoring(app: Application) -> laravel::Re
     assert_ne!(status, 503);
     Ok(())
 }
+
+#[laravel::test]
+async fn the_backups_screen_lists_archives_and_runs(app: Application) -> laravel::Result<()> {
+    let user = enrolled_operator().await?;
+    app.get("/backups")
+        .acting_as(&user)
+        .with_session(passed_session())
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Backups/Index")
+        .equals("armed", false)
+        .equals("drive.status", "unconfigured")
+        .equals("badges.backups", 0);
+    Ok(())
+}
+
+#[laravel::test(app = armed)]
+async fn a_restore_with_the_wrong_passphrase_fails_on_the_form(app: Application) -> laravel::Result<()> {
+    let _processes = fake_tools();
+    let name = one_backup().await?;
+    let user = enrolled_operator().await?;
+    app.post("/backups/restore")
+        .acting_as(&user)
+        .with_session(passed_session())
+        .header("referer", "/backups")
+        .form([("name", name.as_str()), ("password", "wrong")])
+        .await
+        .assert_redirect_back_with_errors(&["password"]);
+    assert_eq!(BackupRun::query().count().await?, 1);
+    Ok(())
+}
