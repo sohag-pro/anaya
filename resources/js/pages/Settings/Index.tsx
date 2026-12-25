@@ -68,6 +68,13 @@ const sections: SettingsSection[] = [
     route: '/settings/sms',
   },
   {
+    title: 'Claude',
+    subtitle: 'Sign-in, billing and plan limits',
+    icon: 'assistant',
+    hue: 'purple',
+    route: '/settings/claude',
+  },
+  {
     title: 'Activity',
     subtitle: 'Background work and failures',
     icon: 'services',
