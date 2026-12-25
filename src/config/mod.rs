@@ -1,6 +1,7 @@
 mod ai;
 pub mod backups;
 pub mod car;
+pub mod claude;
 mod cors;
 mod database;
 pub mod internet;
