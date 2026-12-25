@@ -39,12 +39,15 @@ import {
 } from '@/domain/repositories';
 import { formatRelative } from '@/lib/format';
 import { useLive } from '@/lib/live';
+import { armLabel, envTone, type Panel } from '@/domain/runner';
+import { EnvironmentActions, RunRow, environmentSubtitle } from '@/patterns/RunnerParts';
 
 interface Props {
   repository: Repository;
   lessons: Lesson[];
   roots: string[];
   github: GithubSummary;
+  runner: Panel;
   status: string | null;
   error: string | null;
   errors: Partial<Record<'local_path' | 'issue_comments' | 'cli_trust', string>>;
@@ -54,8 +57,8 @@ interface Props {
 const keep = { preserveScroll: true } as const;
 
 export default function RepositoryShow() {
-  useLive(['repositories']);
-  const { repository: repo, lessons, roots, github, status, error, errors } = usePage<Props>().props;
+  useLive(['repositories', 'runner']);
+  const { repository: repo, lessons, roots, github, runner, status, error, errors } = usePage<Props>().props;
   const [removing, setRemoving] = useState(false);
   const state = repoState(repo);
   const problem = githubProblem(github);
@@ -133,6 +136,8 @@ export default function RepositoryShow() {
 
         <CheckoutForm repo={repo} roots={roots} error={errors.local_path} />
 
+        <RunnerSection repo={repo} panel={runner} />
+
         <Form aria-label="Behaviour" validationErrors={errors}>
           <FormSection
             title="Behaviour"
@@ -202,6 +207,51 @@ export default function RepositoryShow() {
         </Stack>
       </Sheet>
     </Page>
+  );
+}
+
+function RunnerSection({ repo, panel }: { repo: Repository; panel: Panel }) {
+  const env = panel.environment;
+  const build = () => router.post(`/repositories/${repo.id}/runner`, {}, keep);
+  return (
+    <Section title="Build environment" link={{ label: 'Runner settings', href: '/settings/runner' }}>
+      <Stack gap="md">
+        {!panel.enabled ? (
+          <Text color="secondary">The runner is off. Its commands and builds run once it is set up.</Text>
+        ) : !repo.localPath ? (
+          <Text color="secondary">Set the local checkout first: the environment is built from it.</Text>
+        ) : null}
+        {env ? (
+          <List>
+            <ListRow
+              leading={<StatusLabel tone={envTone[env.state]} label={env.stateLabel} />}
+              title={env.project}
+              subtitle={env.lastError ?? environmentSubtitle(env)}
+              trailing={
+                panel.enabled ? (
+                  <EnvironmentActions
+                    env={env}
+                    onAction={(action) => router.post(`/runner/environments/${env.id}/${action}`, {}, keep)}
+                  />
+                ) : undefined
+              }
+            />
+            {panel.runs.map((run) => (
+              <RunRow key={run.id} run={run} />
+            ))}
+          </List>
+        ) : panel.enabled && repo.localPath ? (
+          <Row controls>
+            <Button variant="tinted" onPress={build}>
+              {armLabel('none')}
+            </Button>
+            <Text variant="footnote" color="secondary">
+              A container environment on the runner, made from the repository's stack.
+            </Text>
+          </Row>
+        ) : null}
+      </Stack>
+    </Section>
   );
 }
 
