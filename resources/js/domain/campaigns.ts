@@ -346,12 +346,11 @@ export function pinned(cards: Card[]): Card | null {
   return cards.find((card) => card.pinned && card.status === 'open') ?? null;
 }
 
-/** What an answered card says under it. */
-export function answerLine(card: Pick<Card, 'status' | 'answer' | 'options'>): string | null {
+/** What an answered card says under it: the option's label, or the owner's words. */
+export function answerLine(card: Pick<Card, 'status' | 'answer'>): string | null {
   if (card.status === 'withdrawn') return 'No longer needed.';
   if (card.status !== 'answered' || !card.answer) return null;
-  const option = card.options.find((choice) => choice.id === card.answer);
-  return `You chose: ${option ? option.label : card.answer}`;
+  return `You answered: ${card.answer}`;
 }
 
 /** How many characters an option asks for, or none. */

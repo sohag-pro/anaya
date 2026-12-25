@@ -112,7 +112,7 @@ test('issue links', () => {
 test('cards: pinned and answered', () => {
   assert.equal(pinned([card({ pinned: false }), card({ id: 2 })])?.id, 2);
   assert.equal(pinned([card({ status: 'answered' })]), null);
-  assert.equal(answerLine(card({ status: 'answered', answer: 'hold' })), 'You chose: Hold');
+  assert.equal(answerLine(card({ status: 'answered', answer: 'Hold' })), 'You answered: Hold');
   assert.equal(answerLine(card({ status: 'withdrawn' })), 'No longer needed.');
   assert.equal(answerLine(card({})), null);
 });

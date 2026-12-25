@@ -10,7 +10,7 @@ use crate::inbox;
 pub struct IndexQuery {
     /// One of the inbox groups, or all.
     filter: Option<String>,
-    /// Words to look for in the title, body, campaign or repository.
+    /// Words to look for in the title, body, campaign, issue or repository.
     q: Option<String>,
 }
 
@@ -27,7 +27,7 @@ pub async fn index(Query(query): Query<IndexQuery>) -> laravel::Result<Page> {
         .filter(|item| filter == "all" || item["group"] == filter.as_str())
         .filter(|item| {
             q.trim().is_empty() || {
-                let haystack = ["title", "body", "campaign", "repo"]
+                let haystack = ["title", "body", "campaign", "issue", "repo"]
                     .iter()
                     .filter_map(|key| item[*key].as_str())
                     .collect::<Vec<_>>()
