@@ -1,5 +1,6 @@
 mod assistant;
 mod backup;
+mod campaign;
 mod deadline;
 mod expense;
 mod grid;
@@ -25,6 +26,11 @@ mod whatsapp;
 
 pub use assistant::{AssistantBrief, AssistantMessage, AssistantRole, AssistantSession, AssistantStatus};
 pub use backup::{BackupDrive, BackupRun, RunKind, RunStatus, RunTrigger};
+pub use campaign::{
+    Annotation, Brief, Campaign, CampaignCard, CampaignEvent, CampaignFeedback, CampaignSource, CampaignStatus,
+    CampaignTask, CampaignTaskStatus, CardKind, CardOption, CardStatus, Disposition, FeedbackSource, FeedbackStatus,
+    LaneResult, Member, Plan, PlannedTask, TaskKind, TestMode, Tests,
+};
 pub use deadline::{DeadlineEvent, DeadlineFeed, DeadlineReminder, Override, SyncStatus};
 pub use expense::{BudgetAlert, Expense, ExpenseCategory, MerchantRule, PaymentSource};
 pub use grid::{GridOutage, GridReading, GridRollup, GridState, GridVoltageEvent, VoltageKind};
