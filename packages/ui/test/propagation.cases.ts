@@ -790,6 +790,13 @@ const hoverFirstInteractiveRow = async () => {
   await waitForHover(row);
 };
 
+const hoverFirstLinkedTile = async () => {
+  const tile = document.querySelector('[data-gallery-render] .a-tile[data-interactive]');
+  if (!tile) throw new Error('no linked tile to hover');
+  await userEvent.hover(tile);
+  await waitForHover(tile);
+};
+
 const focusFirstInteractiveRow = async () => {
   const row = document.querySelector<HTMLElement>('[data-gallery-render] .a-list-row[data-interactive]');
   if (!row) throw new Error('no interactive row to focus');
@@ -816,6 +823,7 @@ const tile: PropagationCase[] = [
   { token: '--tile-value-font', sentinel: 'italic 600 21px/1 serif', component: 'Tile', select: '.a-tile-value', read: style('font-size'), expected: '21px' },
   { token: '--tile-label-color', sentinel: color, component: 'Tile', select: '.a-tile-label', read: style('color'), expected: color },
   { token: '--tile-detail-color', sentinel: color, component: 'Tile', select: '.a-tile-detail', read: style('color'), expected: color },
+  { token: '--tile-bg-hover', sentinel: color, component: 'Tile', select: '.a-tile[data-interactive][data-hovered]', read: style('background-color'), expected: color, setup: hoverFirstLinkedTile },
 ];
 
 const checkCircle: PropagationCase[] = [
