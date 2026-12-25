@@ -67,6 +67,13 @@ export const settingsSections: SettingsSection[] = [
     route: '/settings/sms',
   },
   {
+    title: 'Assistant',
+    subtitle: 'Briefs, the limit coach and answers on WhatsApp',
+    icon: 'assistant',
+    hue: 'purple',
+    route: '/settings/assistant',
+  },
+  {
     title: 'Claude',
     subtitle: 'Sign-in, billing and plan limits',
     icon: 'assistant',

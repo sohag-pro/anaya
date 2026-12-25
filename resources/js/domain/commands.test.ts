@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { commandSections, hitSections } from './commands.ts';
+import { askSection, commandSections, hitSections } from './commands.ts';
 import type { Module } from './modules.ts';
 
 const modules: Module[] = [
@@ -34,4 +34,19 @@ test('search hits group by kind with their module look', () => {
   );
   assert.equal(sections[0]!.items[0]!.hue, 'blue');
   assert.equal(sections[0]!.items[0]!.detail, undefined);
+});
+
+test('the palette asks the Assistant what was typed', () => {
+  const withAssistant: Module[] = [
+    ...modules,
+    { id: 'assistant', label: 'Assistant', icon: 'assistant', hue: 'purple', route: '/assistant', enabled: true },
+  ];
+  assert.deepEqual(askSection('', modules), [], 'nothing while the Assistant is off');
+  const idle = askSection(' a ', withAssistant);
+  assert.equal(idle[0]!.id, 'ask');
+  assert.equal(idle[0]!.items[0]!.id, '/assistant?ask=');
+  const typed = askSection('  plan my day & more ', withAssistant);
+  assert.equal(typed[0]!.id, 'ask-text');
+  assert.equal(typed[0]!.items[0]!.id, '/assistant?ask=plan%20my%20day%20%26%20more');
+  assert.equal(typed[0]!.items[0]!.label, 'Ask the Assistant: plan my day & more');
 });

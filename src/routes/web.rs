@@ -3,9 +3,9 @@ use laravel::http::middleware::LimitUploads;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    auth, backups, calendar, car, claude, deadlines, github, home, internet, mail, money, more, notes, ops, people,
-    power, privacy, prompts, push, repositories, reviews, search, security, server, services, settings, sms, tasks,
-    whatsapp,
+    assistant, auth, backups, calendar, car, claude, deadlines, github, home, internet, mail, money, more, notes, ops,
+    people, power, privacy, prompts, push, repositories, reviews, search, security, server, services, settings, sms,
+    tasks, whatsapp,
 };
 use crate::http::middleware::ensure_two_factor;
 
@@ -174,6 +174,13 @@ pub fn routes(route: &mut Router) {
             route.get("/services", services::index);
             route.get("/sms", sms::index);
             route.get("/settings/sms", sms::settings);
+            route.get("/assistant", assistant::index);
+            route.post("/assistant/messages", assistant::store);
+            route.post("/assistant/messages/{id}/{action}", assistant::message_act);
+            route.post("/assistant/sessions", assistant::create);
+            route.put("/assistant/sessions/{id}", assistant::update);
+            route.post("/assistant/sessions/{id}/{action}", assistant::session_act);
+            route.get("/settings/assistant", assistant::settings);
             route.get("/whatsapp", whatsapp::index);
             route.get("/settings/whatsapp", whatsapp::settings);
             route.post("/settings/whatsapp/test", whatsapp::test);

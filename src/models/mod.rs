@@ -1,3 +1,4 @@
+mod assistant;
 mod backup;
 mod deadline;
 mod expense;
@@ -20,6 +21,7 @@ mod user;
 mod vehicle;
 mod whatsapp;
 
+pub use assistant::{AssistantBrief, AssistantMessage, AssistantRole, AssistantSession, AssistantStatus};
 pub use backup::{BackupDrive, BackupRun, RunKind, RunStatus, RunTrigger};
 pub use deadline::{DeadlineEvent, DeadlineFeed, DeadlineReminder, Override, SyncStatus};
 pub use expense::{BudgetAlert, Expense, ExpenseCategory, MerchantRule, PaymentSource};

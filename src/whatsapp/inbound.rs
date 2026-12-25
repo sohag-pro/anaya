@@ -62,7 +62,29 @@ async fn answer(message: &WhatsAppMessage, text: impl Into<String>) -> laravel::
     super::send(outgoing).await.map(|_| ())
 }
 
-pub const HELP: &str = "Anaya listens here for button taps, photos, videos, documents and voice notes.\n\n/status: how long WhatsApp stays open\n/help: this list";
+pub const HELP: &str = "Anaya listens here for button taps, photos, videos, documents and voice notes. Anything else you write goes to the Assistant.\n\n/status: how long WhatsApp stays open\n/help: this list";
+
+/// Hands owner free text to the Assistant, which replies in the thread. Stays quiet when the
+/// Assistant is off or no model is set up.
+async fn ask_assistant(message: &WhatsAppMessage) -> laravel::Result<()> {
+    if message.body.trim().starts_with('/') || !crate::assistant::answers_whatsapp().await? {
+        return Ok(());
+    }
+    let Some(owner) = crate::internet::alerts::owner().await? else {
+        return Ok(());
+    };
+    let turn = crate::assistant::intake(
+        owner.id,
+        crate::assistant::Channel::WhatsApp,
+        message.body.as_str(),
+        message.wamid.clone(),
+    )
+    .await?;
+    if let Err(refused) = turn {
+        answer(message, refused.0).await?;
+    }
+    Ok(())
+}
 
 /// What a text command answers, or None for ordinary text.
 pub async fn command(text: &str) -> laravel::Result<Option<String>> {
@@ -101,8 +123,9 @@ pub async fn handle(cloud: &dyn Cloud, mut message: WhatsAppMessage) -> laravel:
         "text" => {
             let reply = command(&message.body).await?;
             processed(&mut message, None).await?;
-            if let Some(reply) = reply {
-                answer(&message, reply).await?;
+            match reply {
+                Some(reply) => answer(&message, reply).await?,
+                None => ask_assistant(&message).await?,
             }
         }
         "voice" | "audio" => {

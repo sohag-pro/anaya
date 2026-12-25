@@ -10,10 +10,10 @@ use serde_json::json;
 
 use crate::config::live::Live;
 use crate::models::{
-    BackupRun, ContactEvent, DeadlineEvent, Expense, GridOutage, GridState, MailMessage, NetworkDevice, Note,
-    NotePacket, Person, PromptVersion, RepoLesson, Repository, Review, ReviewFinding, ReviewRun, SecurityAlert,
-    ServerSnapshot, SmsMessage, Specialist, Task, UptimeMonitor, VehicleDocument, VehicleService, WanOutage,
-    WanSpeedTest, WhatsAppMessage,
+    AssistantMessage, AssistantSession, BackupRun, ContactEvent, DeadlineEvent, Expense, GridOutage, GridState,
+    MailMessage, NetworkDevice, Note, NotePacket, Person, PromptVersion, RepoLesson, Repository, Review, ReviewFinding,
+    ReviewRun, SecurityAlert, ServerSnapshot, SmsMessage, Specialist, Task, UptimeMonitor, VehicleDocument,
+    VehicleService, WanOutage, WanSpeedTest, WhatsAppMessage,
 };
 
 /// Every topic a page may listen on. Channel authorisation refuses anything else.
@@ -38,6 +38,7 @@ pub const TOPICS: &[&str] = &[
     "repositories",
     "security",
     "reviews",
+    "assistant",
 ];
 
 /// The job name the ops log skips, or every flush would log a row.
@@ -146,4 +147,6 @@ signals! {
     review_finding: ReviewFinding => ["reviews"],
     specialist: Specialist => ["reviews"],
     prompt_version: PromptVersion => ["reviews"],
+    assistant_session: AssistantSession => ["assistant"],
+    assistant_message: AssistantMessage => ["assistant"],
 }
