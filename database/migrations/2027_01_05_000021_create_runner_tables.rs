@@ -19,6 +19,8 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
             table.jsonb("previous_recipe").nullable();
             table.string("image").length(120).nullable();
             table.jsonb("slots").nullable();
+            // The local folder synced into the main slot when it is built.
+            table.text("checkout").nullable();
             table.text("last_error").nullable();
             table.integer("repair_attempts").default(0);
             // Bumped on every state change; writes compare it.

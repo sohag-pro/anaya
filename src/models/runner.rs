@@ -107,6 +107,8 @@ pub struct RunnerEnvironment {
     pub image: Option<String>,
     /// Workspace slots synced to the runner: slot name and its runner folder.
     pub slots: Option<Json<BTreeMap<String, String>>>,
+    /// The local folder synced into the `main` slot when it is built.
+    pub checkout: Option<String>,
     pub last_error: Option<String>,
     #[default]
     pub repair_attempts: i32,
