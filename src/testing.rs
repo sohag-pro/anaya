@@ -36,6 +36,9 @@ pub fn configure() -> ApplicationBuilder {
             ("MIKROTIK_USER", ""),
             ("MIKROTIK_PASSWORD", ""),
             ("GRID_INGEST_TOKEN", ""),
+            ("BACKUP_ARCHIVE_PASSWORD", ""),
+            ("BACKUP_GDRIVE_CLIENT_ID", ""),
+            ("BACKUP_GDRIVE_CLIENT_SECRET", ""),
         ])
         .refresh_database()
 }
