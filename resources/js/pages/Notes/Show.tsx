@@ -121,6 +121,11 @@ export default function NotesShow() {
                     <MenuItem id="add" label="Add more beside it" onAction={() => setAdding(true)} />
                     <MenuItem id="edit" label="Edit the text" onAction={() => setEditingText(true)} />
                     <MenuItem
+                      id="tasks"
+                      label="Find tasks in it"
+                      onAction={() => router.post(`${base}/tasks`, {}, keep)}
+                    />
+                    <MenuItem
                       id="reindex"
                       label="Read it again"
                       onAction={() => router.post(`${base}/reindex`, {}, keep)}

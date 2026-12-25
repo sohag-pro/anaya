@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { Head, router, useForm, usePage, usePoll } from '@inertiajs/react';
 import { parseAbsolute, type ZonedDateTime } from '@internationalized/date';
 import {
   Banner,
@@ -53,13 +53,19 @@ interface Props {
   timezone: string;
   deadlines: Deadlines | null;
   status: string | null;
+  error: string | null;
+  errors?: Record<string, string>;
   [key: string]: unknown;
 }
 
 const keep = { preserveScroll: true } as const;
 
 export default function TasksIndex() {
-  const { view, tasks, counts, timezone, deadlines, status } = usePage<Props>().props;
+  const { view, tasks, counts, timezone, deadlines, status, error } = usePage<Props>().props;
+  const [finding, setFinding] = useState(false);
+  const [answering, setAnswering] = useState<Task | null>(null);
+  // Proposals from a background reading land in the inbox; keep it fresh while it is open.
+  usePoll(10_000, { only: ['tasks', 'counts'] }, { autoStart: view === 'inbox' });
   const compact = useShell().densityComputed === 'compact';
   // A notification opens the task it is about: /tasks?task=12.
   const [editing, setEditing] = useState<Task | 'new' | null>(() => {
@@ -89,14 +95,20 @@ export default function TasksIndex() {
         subtitle={subtitle}
         actions={
           compact ? undefined : (
-            <Button variant="primary" icon="plus" onPress={() => edit('new')}>
-              New task
-            </Button>
+            <Row gap="sm" align="center">
+              <Button variant="tinted" onPress={() => setFinding(true)}>
+                Find in text
+              </Button>
+              <Button variant="primary" icon="plus" onPress={() => edit('new')}>
+                New task
+              </Button>
+            </Row>
           )
         }
       />
       <Stack gap="section">
         {status ? <Banner tone="success">{status}</Banner> : null}
+        {error ? <Banner tone="critical">{error}</Banner> : null}
         <Row gap="sm" align="center" justify="between">
           <SegmentedControl
             label="Show"
@@ -106,7 +118,14 @@ export default function TasksIndex() {
             onSelectionChange={(key) => router.get('/tasks', key === 'active' ? {} : { view: key }, keep)}
           />
           {/* On a phone the toolbar's search floats where the header action would sit. */}
-          {compact ? <Button variant="primary" icon="plus" label="New task" onPress={() => edit('new')} /> : null}
+          {compact ? (
+            <Row gap="xs" align="center">
+              <Button variant="tinted" onPress={() => setFinding(true)}>
+                Find
+              </Button>
+              <Button variant="primary" icon="plus" label="New task" onPress={() => edit('new')} />
+            </Row>
+          ) : null}
         </Row>
         {view === 'active' ? (
           <>
@@ -118,13 +137,23 @@ export default function TasksIndex() {
             </Row>
           </>
         ) : view === 'inbox' ? (
-          <InboxList tasks={tasks} timezone={timezone} onEdit={edit} />
+          <InboxList tasks={tasks} timezone={timezone} onEdit={edit} onAnswer={setAnswering} />
         ) : view === 'deadlines' ? (
           <DeadlineList deadlines={deadlines} timezone={timezone} />
         ) : (
           <DoneList tasks={tasks} />
         )}
       </Stack>
+      <Sheet isOpen={finding} onOpenChange={setFinding} title="Find tasks in text">
+        {finding ? <FindForm onDone={() => setFinding(false)} /> : null}
+      </Sheet>
+      <Sheet
+        isOpen={answering !== null}
+        onOpenChange={(open) => !open && setAnswering(null)}
+        title="Answer the question"
+      >
+        {answering ? <AnswerForm task={answering} onDone={() => setAnswering(null)} /> : null}
+      </Sheet>
       {editing !== null ? (
         <TaskSheet
           key={editing === 'new' ? 'new' : editing.id}
@@ -305,7 +334,17 @@ function ActiveList({ tasks, timezone, onEdit }: { tasks: Task[]; timezone: stri
   );
 }
 
-function InboxList({ tasks, timezone, onEdit }: { tasks: Task[]; timezone: string; onEdit(task: Task): void }) {
+function InboxList({
+  tasks,
+  timezone,
+  onEdit,
+  onAnswer,
+}: {
+  tasks: Task[];
+  timezone: string;
+  onEdit(task: Task): void;
+  onAnswer(task: Task): void;
+}) {
   if (tasks.length === 0)
     return <Empty>Nothing waiting. Tasks found in your notes and messages land here first.</Empty>;
 
@@ -318,11 +357,20 @@ function InboxList({ tasks, timezone, onEdit }: { tasks: Task[]; timezone: strin
           subtitle={
             <TaskSubtitle
               task={task}
-              line={task.status === 'needs_clarification' ? statusLabel[task.status] : dueLine(task, timezone)}
+              line={
+                task.status === 'needs_clarification'
+                  ? (task.question ?? statusLabel[task.status])
+                  : dueLine(task, timezone)
+              }
             />
           }
           trailing={
             <Row gap="xs" align="center">
+              {task.status === 'needs_clarification' ? (
+                <Button variant="tinted" size="sm" onPress={() => onAnswer(task)}>
+                  Answer
+                </Button>
+              ) : null}
               {task.status === 'proposed' ? (
                 <Button variant="tinted" size="sm" onPress={() => act(task, 'approve')}>
                   Add
@@ -519,5 +567,75 @@ function TaskSheet({
         </Stack>
       </Form>
     </Sheet>
+  );
+}
+
+function FindForm({ onDone }: { onDone(): void }) {
+  const errors = usePage<Props>().props.errors ?? {};
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <Form
+      aria-label="Find tasks in text"
+      validationErrors={errors}
+      onSubmit={(event) => {
+        event.preventDefault();
+        setBusy(true);
+        router.post('/tasks/extract', { text }, { ...keep, onSuccess: onDone, onFinish: () => setBusy(false) });
+      }}
+    >
+      <Stack gap="lg">
+        <TextArea
+          label="Text"
+          name="text"
+          value={text}
+          onChange={setText}
+          maxLength={80_000}
+          description="A meeting transcript, an email or a list of things to remember. Tasks found here wait in the inbox for you to add."
+        />
+        <Row gap="sm">
+          <Button type="submit" variant="primary" isDisabled={busy || text.trim() === ''}>
+            Find tasks
+          </Button>
+          <Button variant="secondary" onPress={onDone}>
+            Cancel
+          </Button>
+        </Row>
+      </Stack>
+    </Form>
+  );
+}
+
+function AnswerForm({ task, onDone }: { task: Task; onDone(): void }) {
+  const errors = usePage<Props>().props.errors ?? {};
+  const [answer, setAnswer] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <Form
+      aria-label="Answer the question"
+      validationErrors={errors}
+      onSubmit={(event) => {
+        event.preventDefault();
+        setBusy(true);
+        router.post(
+          `/tasks/${task.id}/clarify`,
+          { answer },
+          { ...keep, onSuccess: onDone, onFinish: () => setBusy(false) },
+        );
+      }}
+    >
+      <Stack gap="lg">
+        <Text>{task.question ?? 'What should these tasks be?'}</Text>
+        <TextField label="Your answer" name="answer" value={answer} onChange={setAnswer} maxLength={2000} isRequired />
+        <Row gap="sm">
+          <Button type="submit" variant="primary" isDisabled={busy || answer.trim() === ''}>
+            Send
+          </Button>
+          <Button variant="secondary" onPress={onDone}>
+            Cancel
+          </Button>
+        </Row>
+      </Stack>
+    </Form>
   );
 }

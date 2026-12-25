@@ -16,6 +16,10 @@ export interface Task {
   source: 'manual' | 'note' | 'chat' | 'person' | 'email';
   completedAt: string | null;
   createdAt: string;
+  /** The model's question while the task needs clarification. */
+  question?: string | null;
+  confidence?: number | null;
+  sourceId?: number | null;
 }
 
 export const priorities: { id: Priority; label: string }[] = [
