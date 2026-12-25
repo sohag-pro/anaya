@@ -7,8 +7,7 @@ use laravel::model::create;
 use laravel::time::{Timestamp, ToSpan};
 
 use crate::models::{
-    AgentKind, Review, ReviewFinding, ReviewRun, ReviewRunStatus, ReviewSource, ReviewStatus, Stage, Triage,
-    WatcherRun,
+    AgentKind, Review, ReviewFinding, ReviewRun, ReviewRunStatus, ReviewSource, ReviewStatus, Stage, Triage, WatcherRun,
 };
 use crate::reviews::findings::{self, Confidence, Severity};
 
@@ -287,7 +286,16 @@ type SampleRun = (i64, i32, i32, i32, i32, i32, i32, Option<&'static str>);
 const RUNS: &[SampleRun] = &[
     (2, 3, 6, 0, 5, 1, 0, None),
     (7, 3, 6, 1, 4, 1, 0, None),
-    (12, 2, 4, 0, 4, 0, 1, Some("example-org/example-docs: HTTP 404: Not Found")),
+    (
+        12,
+        2,
+        4,
+        0,
+        4,
+        0,
+        1,
+        Some("example-org/example-docs: HTTP 404: Not Found"),
+    ),
     (17, 3, 5, 0, 4, 1, 0, None),
 ];
 

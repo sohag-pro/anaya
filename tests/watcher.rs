@@ -176,7 +176,10 @@ async fn a_repository_github_refuses_is_noted_and_the_rest_go_on(app: Applicatio
     assert_eq!(run.errors, 1);
     assert_eq!(run.repos_scanned, 1);
     assert_eq!(run.started, 1);
-    assert_eq!(run.note.as_deref(), Some("example-org/example-docs: HTTP 404: Not Found"));
+    assert_eq!(
+        run.note.as_deref(),
+        Some("example-org/example-docs: HTTP 404: Not Found")
+    );
     Ok(())
 }
 
@@ -231,7 +234,7 @@ async fn a_watcher_turned_off_does_nothing(app: Application) -> laravel::Result<
     app.put("/settings/watcher")
         .acting_as(&user)
         .with_session(passed_session())
-        .json(&json!({ "enabled": false }))
+        .json(json!({ "enabled": false }))
         .await
         .assert_redirect();
 
@@ -263,6 +266,9 @@ async fn the_seeder_adds_looks_and_an_automatic_review(_app: Application) -> lar
         .get()
         .await?;
     assert!(!auto.is_empty());
-    assert!(auto.iter().all(|review| review.status == ReviewStatus::AwaitingApproval));
+    assert!(
+        auto.iter()
+            .all(|review| review.status == ReviewStatus::AwaitingApproval)
+    );
     Ok(())
 }

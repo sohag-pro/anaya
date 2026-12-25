@@ -161,7 +161,9 @@ impl FakeGh {
     /// Replaces a pull request already added, as a new push or a close would.
     pub fn update_pull_request(&self, repo: &str, pull: PullRequest) {
         self.with(|state| {
-            state.pulls.retain(|(found, known)| !(found == repo && known.number == pull.number));
+            state
+                .pulls
+                .retain(|(found, known)| !(found == repo && known.number == pull.number));
             state.pulls.push((repo.to_owned(), pull));
         });
     }

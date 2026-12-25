@@ -408,18 +408,27 @@ mod tests {
     #[test]
     fn a_fresh_pull_request_starts() {
         let rules = Rules::default();
-        assert_eq!(verdict(&pull(false, NOW - HOUR, "a1"), &[], &rules, at(NOW)), Verdict::Start);
+        assert_eq!(
+            verdict(&pull(false, NOW - HOUR, "a1"), &[], &rules, at(NOW)),
+            Verdict::Start
+        );
     }
 
     #[test]
     fn drafts_wait_unless_the_owner_wants_them() {
         let rules = Rules::default();
-        assert_eq!(verdict(&pull(true, NOW - HOUR, "a1"), &[], &rules, at(NOW)), Verdict::Draft);
+        assert_eq!(
+            verdict(&pull(true, NOW - HOUR, "a1"), &[], &rules, at(NOW)),
+            Verdict::Draft
+        );
         let all = Rules {
             skip_drafts: false,
             ..rules
         };
-        assert_eq!(verdict(&pull(true, NOW - HOUR, "a1"), &[], &all, at(NOW)), Verdict::Start);
+        assert_eq!(
+            verdict(&pull(true, NOW - HOUR, "a1"), &[], &all, at(NOW)),
+            Verdict::Start
+        );
     }
 
     #[test]
@@ -435,11 +444,21 @@ mod tests {
         let done = review(1, ReviewStatus::Posted, Some("a1"), NOW - 10 * HOUR);
         let thrown = review(2, ReviewStatus::Discarded, Some("b2"), NOW - 9 * HOUR);
         assert_eq!(
-            verdict(&pull(false, NOW - 20 * HOUR, "a1"), &[done.clone()], &rules, at(NOW)),
+            verdict(
+                &pull(false, NOW - 20 * HOUR, "a1"),
+                std::slice::from_ref(&done),
+                &rules,
+                at(NOW)
+            ),
             Verdict::Seen
         );
         assert_eq!(
-            verdict(&pull(false, NOW - 20 * HOUR, "b2"), &[done.clone(), thrown], &rules, at(NOW)),
+            verdict(
+                &pull(false, NOW - 20 * HOUR, "b2"),
+                &[done.clone(), thrown],
+                &rules,
+                at(NOW)
+            ),
             Verdict::Seen
         );
         assert_eq!(
@@ -454,7 +473,12 @@ mod tests {
         let rules = Rules::default();
         let recent = review(1, ReviewStatus::Posted, Some("a1"), NOW - 10 * 60);
         assert_eq!(
-            verdict(&pull(false, NOW - HOUR, "b2"), &[recent.clone()], &rules, at(NOW)),
+            verdict(
+                &pull(false, NOW - HOUR, "b2"),
+                std::slice::from_ref(&recent),
+                &rules,
+                at(NOW)
+            ),
             Verdict::Seen
         );
         let none = Rules {
