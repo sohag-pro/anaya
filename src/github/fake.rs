@@ -1,0 +1,279 @@
+//! An in-memory GitHub for tests: set what it answers, then read back what was written.
+
+use std::sync::Mutex;
+
+use async_trait::async_trait;
+use laravel::time::Timestamp;
+
+use super::*;
+
+/// What a write sent: the call, the repository, the number and the body.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Written {
+    pub call: &'static str,
+    pub repo: String,
+    pub number: Option<u64>,
+    pub body: String,
+}
+
+struct State {
+    version: GhResult<String>,
+    auth: GhResult<Auth>,
+    rate: GhResult<RateLimit>,
+    repos: GhResult<Vec<Repo>>,
+    pulls: Vec<(String, PullRequest)>,
+    issues: Vec<(String, Issue)>,
+    runs: Vec<(String, WorkflowRun)>,
+    alerts: Vec<(String, CodeScanningAlert)>,
+    written: Vec<Written>,
+    calls: Vec<String>,
+}
+
+pub struct FakeGh {
+    state: Mutex<State>,
+}
+
+impl Default for FakeGh {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// A full rate-limit bucket that fills an hour after the Unix epoch.
+pub fn bucket(limit: u64, remaining: u64) -> Bucket {
+    Bucket {
+        limit,
+        remaining,
+        used: limit - remaining,
+        reset: Timestamp::from_second(3_600).expect("valid"),
+    }
+}
+
+/// A repository with push access, as GitHub would describe it.
+pub fn repo(full_name: &str, visibility: &str) -> Repo {
+    let (owner, name) = full_name.split_once('/').expect("owner/name");
+    Repo {
+        owner: owner.to_owned(),
+        name: name.to_owned(),
+        description: None,
+        default_branch: "main".to_owned(),
+        visibility: visibility.to_owned(),
+        clone_url: Some(format!("https://github.com/{full_name}.git")),
+        archived: false,
+        disabled: false,
+        can_push: true,
+        pushed_at: None,
+    }
+}
+
+impl FakeGh {
+    /// Signed in as `octo-example` with every required scope, and no repositories.
+    pub fn new() -> Self {
+        Self {
+            state: Mutex::new(State {
+                version: Ok("2.63.0".into()),
+                auth: Ok(Auth {
+                    login: "octo-example".into(),
+                    scopes: Some(REQUIRED_SCOPES.iter().map(|scope| (*scope).to_owned()).collect()),
+                }),
+                rate: Ok(RateLimit {
+                    core: bucket(5_000, 4_990),
+                    graphql: Some(bucket(5_000, 5_000)),
+                    search: Some(bucket(30, 30)),
+                }),
+                repos: Ok(Vec::new()),
+                pulls: Vec::new(),
+                issues: Vec::new(),
+                runs: Vec::new(),
+                alerts: Vec::new(),
+                written: Vec::new(),
+                calls: Vec::new(),
+            }),
+        }
+    }
+
+    fn with<T>(&self, change: impl FnOnce(&mut State) -> T) -> T {
+        change(&mut self.state.lock().expect("fake gh lock"))
+    }
+
+    pub fn set_version(&self, version: GhResult<String>) {
+        self.with(|state| state.version = version);
+    }
+
+    pub fn set_auth(&self, auth: GhResult<Auth>) {
+        self.with(|state| state.auth = auth);
+    }
+
+    pub fn set_rate_limit(&self, rate: GhResult<RateLimit>) {
+        self.with(|state| state.rate = rate);
+    }
+
+    pub fn set_repos(&self, repos: GhResult<Vec<Repo>>) {
+        self.with(|state| state.repos = repos);
+    }
+
+    pub fn add_pull_request(&self, repo: &str, pull: PullRequest) {
+        self.with(|state| state.pulls.push((repo.to_owned(), pull)));
+    }
+
+    pub fn add_issue(&self, repo: &str, issue: Issue) {
+        self.with(|state| state.issues.push((repo.to_owned(), issue)));
+    }
+
+    pub fn add_workflow_run(&self, repo: &str, run: WorkflowRun) {
+        self.with(|state| state.runs.push((repo.to_owned(), run)));
+    }
+
+    pub fn add_alert(&self, repo: &str, alert: CodeScanningAlert) {
+        self.with(|state| state.alerts.push((repo.to_owned(), alert)));
+    }
+
+    /// Everything written so far, oldest first.
+    pub fn written(&self) -> Vec<Written> {
+        self.with(|state| state.written.clone())
+    }
+
+    /// The names of the calls made so far, oldest first.
+    pub fn calls(&self) -> Vec<String> {
+        self.with(|state| state.calls.clone())
+    }
+
+    fn called(&self, name: &str) {
+        self.with(|state| state.calls.push(name.to_owned()));
+    }
+
+    fn write(&self, call: &'static str, repo: &str, number: Option<u64>, body: String) -> usize {
+        self.with(|state| {
+            state.written.push(Written {
+                call,
+                repo: repo.to_owned(),
+                number,
+                body,
+            });
+            state.written.len()
+        })
+    }
+
+    fn pull(&self, repo: &str, number: u64) -> GhResult<PullRequest> {
+        self.with(|state| {
+            state
+                .pulls
+                .iter()
+                .find(|(found, pull)| found == repo && pull.number == number)
+                .map(|(_, pull)| pull.clone())
+                .ok_or_else(|| GhError::Failed(format!("no pull request {number} in {repo}")))
+        })
+    }
+
+    fn in_repo<T: Clone>(items: &[(String, T)], repo: &str) -> Vec<T> {
+        items
+            .iter()
+            .filter(|(found, _)| found == repo)
+            .map(|(_, item)| item.clone())
+            .collect()
+    }
+}
+
+#[async_trait]
+impl Gh for FakeGh {
+    async fn version(&self) -> GhResult<String> {
+        self.called("version");
+        self.with(|state| state.version.clone())
+    }
+
+    async fn auth(&self) -> GhResult<Auth> {
+        self.called("auth");
+        self.with(|state| state.auth.clone())
+    }
+
+    async fn rate_limit(&self) -> GhResult<RateLimit> {
+        self.called("rate_limit");
+        self.with(|state| state.rate.clone())
+    }
+
+    async fn repos(&self) -> GhResult<Vec<Repo>> {
+        self.called("repos");
+        self.with(|state| state.repos.clone())
+    }
+
+    async fn repo(&self, repo: &str) -> GhResult<Repo> {
+        self.called("repo");
+        let repos = self.with(|state| state.repos.clone())?;
+        repos
+            .into_iter()
+            .find(|found| found.full_name().eq_ignore_ascii_case(repo))
+            .ok_or_else(|| GhError::Failed("HTTP 404: Not Found".into()))
+    }
+
+    async fn pull_requests(&self, repo: &str) -> GhResult<Vec<PullSummary>> {
+        self.called("pull_requests");
+        Ok(self.with(|state| {
+            Self::in_repo(&state.pulls, repo)
+                .into_iter()
+                .map(|pull| PullSummary {
+                    number: pull.number,
+                    title: pull.title,
+                    author: pull.author,
+                    head_ref: pull.head_ref,
+                    base_ref: pull.base_ref,
+                    draft: pull.draft,
+                    url: pull.url,
+                    created_at: pull.created_at,
+                    updated_at: pull.updated_at,
+                })
+                .collect()
+        }))
+    }
+
+    async fn pull_request(&self, repo: &str, number: u64) -> GhResult<PullRequest> {
+        self.called("pull_request");
+        self.pull(repo, number)
+    }
+
+    async fn diff(&self, repo: &str, number: u64) -> GhResult<String> {
+        self.called("diff");
+        self.pull(repo, number)?;
+        Ok(String::new())
+    }
+
+    async fn pull_files(&self, repo: &str, number: u64) -> GhResult<Vec<PullFile>> {
+        self.called("pull_files");
+        self.pull(repo, number)?;
+        Ok(Vec::new())
+    }
+
+    async fn comment(&self, repo: &str, number: u64, body: &str) -> GhResult<String> {
+        let id = self.write("comment", repo, Some(number), signed(body));
+        Ok(format!("https://github.com/{repo}/pull/{number}#issuecomment-{id}"))
+    }
+
+    async fn review(&self, repo: &str, number: u64, review: &NewReview) -> GhResult<u64> {
+        let id = self.write("review", repo, Some(number), review.payload().to_string());
+        Ok(id as u64)
+    }
+
+    async fn issues(&self, repo: &str) -> GhResult<Vec<Issue>> {
+        self.called("issues");
+        Ok(self.with(|state| Self::in_repo(&state.issues, repo)))
+    }
+
+    async fn create_issue(&self, repo: &str, issue: &NewIssue) -> GhResult<String> {
+        let id = self.write("create_issue", repo, None, signed(&issue.body));
+        Ok(format!("https://github.com/{repo}/issues/{id}"))
+    }
+
+    async fn comment_on_issue(&self, repo: &str, number: u64, body: &str) -> GhResult<String> {
+        let id = self.write("comment_on_issue", repo, Some(number), signed(body));
+        Ok(format!("https://github.com/{repo}/issues/{number}#issuecomment-{id}"))
+    }
+
+    async fn workflow_runs(&self, repo: &str) -> GhResult<Vec<WorkflowRun>> {
+        self.called("workflow_runs");
+        Ok(self.with(|state| Self::in_repo(&state.runs, repo)))
+    }
+
+    async fn code_scanning_alerts(&self, repo: &str) -> GhResult<Vec<CodeScanningAlert>> {
+        self.called("code_scanning_alerts");
+        Ok(self.with(|state| Self::in_repo(&state.alerts, repo)))
+    }
+}
