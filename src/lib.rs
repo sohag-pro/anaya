@@ -12,6 +12,7 @@ pub mod llm;
 pub mod models;
 pub mod notes;
 pub mod people;
+pub mod pii;
 pub mod power;
 pub mod push;
 pub mod routes;
