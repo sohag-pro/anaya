@@ -6,6 +6,7 @@ mod console;
 pub mod deadlines;
 pub mod events;
 pub mod expenses;
+pub mod github;
 pub mod http;
 pub mod internet;
 pub mod listeners;
