@@ -1,0 +1,8 @@
+/* §5.11: a tiny trend line, sized to sit in a line of footnote text */
+:root {
+  --sparkline-inline-size: 48px;
+  --sparkline-block-size: 14px;
+  --sparkline-stroke: 1.5px;
+  /* The line when no tone is set */
+  --sparkline-line: var(--chart-mark);
+}

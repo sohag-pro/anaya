@@ -859,6 +859,13 @@ const barChart: PropagationCase[] = [
   { token: '--bar-chart-caption-color', sentinel: color, component: 'BarChart', select: '.a-bar-chart-captions', read: style('color'), expected: color },
 ];
 
+const sparkline: PropagationCase[] = [
+  { token: '--sparkline-inline-size', sentinel: length, component: 'Sparkline', select: '.a-sparkline', read: style('inline-size'), expected: length },
+  { token: '--sparkline-block-size', sentinel: length, component: 'Sparkline', select: '.a-sparkline', read: style('block-size'), expected: length },
+  { token: '--sparkline-stroke', sentinel: length, component: 'Sparkline', select: '.a-sparkline-line', read: style('stroke-width'), expected: length },
+  { token: '--sparkline-line', sentinel: color, component: 'Sparkline', select: '.a-sparkline:not([data-tone]) .a-sparkline-line', read: style('stroke'), expected: color },
+];
+
 const progressRing: PropagationCase[] = [
   { token: '--progress-ring-size', sentinel: length, component: 'ProgressRing', select: '.a-progress-ring-svg', read: style('inline-size'), expected: length, setup: regularViewport },
   { token: '--progress-ring-size-compact', sentinel: length, component: 'ProgressRing', select: '.a-progress-ring-svg', read: style('inline-size'), expected: length, setup: compactViewport },
@@ -1282,4 +1289,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...system, ...dateTimeField];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...sparkline, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...system, ...dateTimeField];

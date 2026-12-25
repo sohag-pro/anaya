@@ -98,6 +98,8 @@ export { LineChart } from './components/LineChart/LineChart';
 export type { LineChartPoint, LineChartProps, LineChartRange, LineChartThreshold } from './components/LineChart/LineChart';
 export { BarChart, barChartTones } from './components/BarChart/BarChart';
 export type { BarChartBar, BarChartProps, BarChartTone } from './components/BarChart/BarChart';
+export { Sparkline } from './components/Sparkline/Sparkline';
+export type { SparklineProps } from './components/Sparkline/Sparkline';
 export { ProgressRing } from './components/ProgressRing/ProgressRing';
 export type { ProgressRingProps } from './components/ProgressRing/ProgressRing';
 export { StatusLabel } from './components/StatusLabel/StatusLabel';

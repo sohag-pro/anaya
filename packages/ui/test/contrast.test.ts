@@ -243,7 +243,7 @@ describe('contrast gate', () => {
   // support what the line and the labels already say, so they have no minimum.
   test('chart lines and bars reach 3:1 on the materials a chart sits on', () => {
     const failures: string[] = [];
-    const marks = ['--line-chart-line', '--line-chart-threshold', '--bar-chart-bar', '--bar-chart-critical'];
+    const marks = ['--line-chart-line', '--line-chart-threshold', '--bar-chart-bar', '--bar-chart-critical', '--sparkline-line'];
     for (const appearance of ['light', 'dark'] as const) {
       for (const [mode, flags] of Object.entries(modes)) {
         applySettings({ ...base, appearance, ...flags });
