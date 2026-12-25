@@ -3,8 +3,8 @@ use laravel::http::middleware::LimitUploads;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    auth, backups, calendar, car, deadlines, home, internet, mail, money, more, notes, ops, people, power, privacy,
-    push, server, services, settings, sms, tasks,
+    auth, backups, calendar, car, claude, deadlines, home, internet, mail, money, more, notes, ops, people, power,
+    privacy, push, server, services, settings, sms, tasks,
 };
 use crate::http::middleware::ensure_two_factor;
 
@@ -115,6 +115,10 @@ pub fn routes(route: &mut Router) {
             route.delete("/people/{id}/contact/{event}", people::unlog_contact);
             route.post("/people/{id}/relationships", people::link);
             route.delete("/people/{id}/relationships/{edge}", people::unlink);
+            route.get("/settings/claude", claude::show);
+            route.post("/settings/claude/probe", claude::probe);
+            route.post("/settings/claude/billing/probe", claude::probe_api);
+            route.post("/settings/claude/logins/{login}/recheck", claude::recheck);
             route.get("/settings/activity", ops::index);
             route.post("/settings/activity/failed/{id}/retry", ops::retry);
             route.delete("/settings/activity/failed/{id}", ops::forget);
