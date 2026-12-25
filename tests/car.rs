@@ -2,9 +2,9 @@ mod support;
 
 use app::car::{self, State, alerts, papers, trips};
 use app::models::{Task, Vehicle, VehicleAlert, VehicleDocument, VehicleEvent, VehiclePosition, VehicleService};
-use laravel::Application;
 use laravel::http::client::{self, Request};
 use laravel::model::create;
+use laravel::testing::prelude::*;
 use laravel::time::{Timestamp, ToSpan};
 use serde_json::{Value, json};
 use support::*;
@@ -207,5 +207,96 @@ async fn the_watch_opens_one_task_and_alerts_once_per_band(_app: Application) ->
     assert_eq!(kinds.iter().filter(|kind| *kind == "papers").count(), 1);
     assert_eq!(kinds.iter().filter(|kind| *kind == "service").count(), 1);
     assert_eq!(car::badge().await?, 2);
+    Ok(())
+}
+
+async fn blue_car() -> laravel::Result<Vehicle> {
+    create!(Vehicle {
+        device_id: "7".to_owned(),
+        name: "Blue hatchback".to_owned(),
+        plate: Some("TEST-0007".to_owned()),
+        active: true,
+    })
+    .await
+}
+
+#[laravel::test]
+async fn one_car_opens_straight_to_its_screen(app: Application) -> laravel::Result<()> {
+    let user = enrolled_operator().await?;
+    let vehicle = blue_car().await?;
+    app.get("/car")
+        .acting_as(&user)
+        .with_session(passed_session())
+        .await
+        .assert_redirect_to(format!("/car/{}", vehicle.id));
+    app.get(format!("/car/{}", vehicle.id))
+        .acting_as(&user)
+        .with_session(passed_session())
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Car/Show")
+        .equals("configured", false)
+        .equals("detail.vehicle.name", "Blue hatchback")
+        .equals("detail.live.state", "offline")
+        .equals("badges.car", 0);
+    Ok(())
+}
+
+#[laravel::test]
+async fn papers_and_services_come_from_the_forms(app: Application) -> laravel::Result<()> {
+    let user = enrolled_operator().await?;
+    let vehicle = blue_car().await?;
+    let back = format!("/car/{}", vehicle.id);
+    app.post(format!("/car/{}/documents", vehicle.id))
+        .acting_as(&user)
+        .with_session(passed_session())
+        .header("referer", &back)
+        .form([("kind", "insurance"), ("label", ""), ("expires_on", "2027-01-01")])
+        .await
+        .assert_redirect_back_with_errors(&["label"]);
+    app.post(format!("/car/{}/documents", vehicle.id))
+        .acting_as(&user)
+        .with_session(passed_session())
+        .header("referer", &back)
+        .form([
+            ("kind", "passport"),
+            ("label", "Passport"),
+            ("expires_on", "2027-01-01"),
+        ])
+        .await
+        .assert_redirect_back_with_errors(&["kind"]);
+    app.post(format!("/car/{}/documents", vehicle.id))
+        .acting_as(&user)
+        .with_session(passed_session())
+        .header("referer", &back)
+        .form([
+            ("kind", "insurance"),
+            ("label", "Insurance 2027"),
+            ("expires_on", "2027-01-01"),
+            ("remind_days", "7 30"),
+        ])
+        .await
+        .assert_redirect_to(&back);
+    let document = VehicleDocument::query().first().await?.unwrap();
+    assert_eq!(document.remind_days, "30,7");
+
+    app.post(format!("/car/{}/services", vehicle.id))
+        .acting_as(&user)
+        .with_session(passed_session())
+        .header("referer", &back)
+        .form([
+            ("kind", "engine_oil"),
+            ("performed_on", "2026-06-01"),
+            ("odometer_km", "40000"),
+        ])
+        .await
+        .assert_redirect_to(&back);
+    let service = VehicleService::query().first().await?.unwrap();
+    assert_eq!(service.next_due_km, Some(45_000.0));
+    assert_eq!(
+        service.next_due_on.map(|day| day.to_string()).as_deref(),
+        Some("2026-11-28")
+    );
     Ok(())
 }
