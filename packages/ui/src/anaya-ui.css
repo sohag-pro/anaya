@@ -40,6 +40,7 @@
 @import "./tokens/components/line-chart.css" layer(tokens);
 @import "./tokens/components/bar-chart.css" layer(tokens);
 @import "./tokens/components/sparkline.css" layer(tokens);
+@import "./tokens/components/map.css" layer(tokens);
 @import "./tokens/components/progress-ring.css" layer(tokens);
 @import "./tokens/components/status-label.css" layer(tokens);
 @import "./tokens/components/text-field.css" layer(tokens);
@@ -94,6 +95,7 @@
 @import "./components/LineChart/line-chart.css" layer(components);
 @import "./components/BarChart/bar-chart.css" layer(components);
 @import "./components/Sparkline/sparkline.css" layer(components);
+@import "./components/Map/map.css" layer(components);
 @import "./components/ProgressRing/progress-ring.css" layer(components);
 @import "./components/StatusLabel/status-label.css" layer(components);
 @import "./components/TextField/text-field.css" layer(components);

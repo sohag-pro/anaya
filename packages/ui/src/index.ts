@@ -100,6 +100,8 @@ export { BarChart, barChartTones } from './components/BarChart/BarChart';
 export type { BarChartBar, BarChartProps, BarChartTone } from './components/BarChart/BarChart';
 export { Sparkline } from './components/Sparkline/Sparkline';
 export type { SparklineProps } from './components/Sparkline/Sparkline';
+export { Map, mapSizes } from './components/Map/Map';
+export type { MapMarker, MapPoint, MapProps, MapSize, MapTone } from './components/Map/Map';
 export { ProgressRing } from './components/ProgressRing/ProgressRing';
 export type { ProgressRingProps } from './components/ProgressRing/ProgressRing';
 export { StatusLabel } from './components/StatusLabel/StatusLabel';

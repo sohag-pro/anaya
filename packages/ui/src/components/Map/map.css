@@ -1,0 +1,251 @@
+/*
+ * Leaflet's own stylesheet (panes, tiles, controls) loads with the map, in the components.leaflet sublayer
+ * (Map.tsx). Rules straight in the components layer beat any sublayer, so these always win over Leaflet's.
+ */
+
+@keyframes a-map-pulse {
+  from {
+    opacity: var(--_pulse-from);
+    scale: 1;
+  }
+
+  to {
+    opacity: 0;
+    scale: var(--_pulse-to);
+  }
+}
+
+.a-map {
+  position: relative;
+  isolation: isolate;
+  block-size: var(--map-block-size);
+  min-block-size: var(--map-min-block-size);
+  border-radius: var(--map-radius);
+}
+
+.a-map[data-size="tall"] {
+  block-size: var(--map-block-size-tall);
+  min-block-size: var(--map-min-block-size-tall);
+}
+
+/* Leaflet's container. Its panes and controls stack inside it, under the messages and the credit. */
+.a-map-canvas {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--map-radius);
+  background: var(--map-background);
+  font: var(--map-overlay-font);
+  color: var(--map-overlay-color);
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.a-map-tiles {
+  filter: var(--map-tile-filter);
+}
+
+.a-map-trail {
+  fill: none;
+  stroke: var(--map-trail);
+  stroke-width: var(--map-trail-stroke);
+  stroke-dasharray: var(--map-trail-dash);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.a-map-marker[data-tone="neutral"] { --_fill: var(--tone-neutral-solid); }
+.a-map-marker[data-tone="info"] { --_fill: var(--tone-info-solid); }
+.a-map-marker[data-tone="success"] { --_fill: var(--tone-success-mark); }
+.a-map-marker[data-tone="warning"] { --_fill: var(--tone-warning-mark); }
+.a-map-marker[data-tone="critical"] { --_fill: var(--tone-critical-mark); }
+
+/* Leaflet places the marker's corner on the position; the marker has no size and its drawing centers on that corner */
+.a-map-marker {
+  --_fill: var(--tone-neutral-solid);
+  --_heading: none;
+
+  inline-size: 0;
+  block-size: 0;
+  outline: none;
+}
+
+.a-map-dot,
+.a-map-arrow,
+.a-map-marker::before {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+
+.a-map-dot {
+  box-sizing: border-box;
+  inline-size: var(--map-dot-size);
+  block-size: var(--map-dot-size);
+  border: var(--map-marker-ring-width) solid var(--map-marker-ring-color);
+  background: var(--_fill);
+  filter: var(--map-marker-shadow);
+}
+
+.a-map-arrow {
+  inline-size: var(--map-arrow-size);
+  block-size: var(--map-arrow-size);
+  /* The reset caps media at its container, and the marker has no size */
+  max-inline-size: none;
+  overflow: visible;
+  rotate: var(--_heading);
+  filter: var(--map-marker-shadow);
+
+  & path {
+    fill: var(--_fill);
+    stroke: var(--map-marker-ring-color);
+    stroke-width: var(--map-marker-ring-width);
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+/* The breathing ring sits behind the dot or the arrow; with no animation it stays hidden */
+.a-map-marker::before {
+  --_pulse-from: var(--map-pulse-opacity);
+  --_pulse-to: var(--map-pulse-scale);
+
+  content: "";
+  inline-size: var(--map-dot-size);
+  block-size: var(--map-dot-size);
+  background: var(--_fill);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.a-map-marker[data-pulse]::before {
+  animation: a-map-pulse var(--map-pulse-duration) var(--ease-live) var(--map-pulse-iterations);
+}
+
+.a-map-marker:focus-visible > :is(.a-map-dot, .a-map-arrow) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Tooltips, messages and zoom buttons share one floating look */
+.a-map-tooltip,
+.a-map-message {
+  padding: var(--map-overlay-padding);
+  border: 0;
+  border-radius: var(--map-overlay-radius);
+  background: var(--map-overlay-background);
+  box-shadow: var(--map-overlay-shadow);
+  font: var(--map-overlay-font);
+  color: var(--map-overlay-color);
+}
+
+.a-map-tooltip::before {
+  display: none;
+}
+
+.a-map-tooltip-label,
+.a-map-tooltip-detail {
+  display: block;
+}
+
+.a-map-tooltip-detail {
+  color: var(--map-overlay-secondary-color);
+}
+
+.a-map-message {
+  position: absolute;
+  inset: 0;
+  inline-size: fit-content;
+  max-inline-size: 80%;
+  block-size: fit-content;
+  margin: auto;
+  text-align: center;
+  pointer-events: none;
+}
+
+.a-map-attribution {
+  position: absolute;
+  inset-block-end: var(--gap-sm);
+  inset-inline-end: var(--gap-md);
+  padding: 0 var(--gap-xs);
+  border-radius: var(--radius-control);
+  background: var(--map-overlay-background);
+  font: var(--map-attribution-font);
+  color: var(--map-overlay-secondary-color);
+}
+
+/* Leaflet's zoom buttons */
+.a-map-zoom {
+  border: 0;
+  border-radius: var(--map-overlay-radius);
+  background: var(--map-overlay-background);
+  box-shadow: var(--map-overlay-shadow);
+}
+
+.a-map-zoom > a {
+  inline-size: var(--map-control-size);
+  block-size: var(--map-control-size);
+  /* Leaflet draws a hairline between the buttons; only its color changes */
+  border-block-end-color: var(--separator);
+  border-radius: 0;
+  background: var(--map-overlay-background);
+  font: var(--type-title-3);
+  line-height: var(--map-control-size);
+  color: var(--map-overlay-color);
+
+  &:hover {
+    background-image: var(--hover-layer);
+  }
+
+  &:focus-visible {
+    position: relative;
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &:first-child {
+    border-start-start-radius: var(--map-overlay-radius);
+    border-start-end-radius: var(--map-overlay-radius);
+  }
+
+  &:last-child {
+    border-block-end: 0;
+    border-end-start-radius: var(--map-overlay-radius);
+    border-end-end-radius: var(--map-overlay-radius);
+  }
+
+  &[aria-disabled="true"] {
+    background-color: var(--map-overlay-background);
+    color: var(--text-tertiary);
+  }
+}
+
+/* Forced colors repaint fills as Canvas, so markers and the trail take system colors of their own */
+@media (forced-colors: active) {
+  .a-map-dot,
+  .a-map-marker::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .a-map-arrow path {
+    fill: CanvasText;
+    stroke: Canvas;
+  }
+
+  .a-map-trail {
+    stroke: CanvasText;
+  }
+
+  .a-map-tooltip,
+  .a-map-message,
+  .a-map-attribution {
+    border: var(--forced-outline);
+  }
+}
