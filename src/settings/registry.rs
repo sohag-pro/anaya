@@ -241,4 +241,45 @@ pub static REGISTRY: &[Setting] = &[
         kind: Kind::Bool,
         default: "true",
     },
+    // Watcher: looks at the open pull requests of repositories set to auto review and starts
+    // reviews for new heads. The approval gate above still applies.
+    Setting {
+        key: "watcher.enabled",
+        section: "watcher",
+        kind: Kind::Bool,
+        default: "true",
+    },
+    Setting {
+        key: "watcher.skip_drafts",
+        section: "watcher",
+        kind: Kind::Bool,
+        default: "true",
+    },
+    // Pull requests opened longer ago than this are left alone.
+    Setting {
+        key: "watcher.max_age_days",
+        section: "watcher",
+        kind: Kind::Int { min: 1, max: 30 },
+        default: "3",
+    },
+    // A pull request reviewed this recently waits before a new push starts another review.
+    Setting {
+        key: "watcher.debounce_minutes",
+        section: "watcher",
+        kind: Kind::Int { min: 0, max: 1440 },
+        default: "30",
+    },
+    // With the gate off: the most automatic reviews running at once, and started in a day.
+    Setting {
+        key: "watcher.max_running",
+        section: "watcher",
+        kind: Kind::Int { min: 1, max: 20 },
+        default: "3",
+    },
+    Setting {
+        key: "watcher.daily_cap",
+        section: "watcher",
+        kind: Kind::Int { min: 1, max: 200 },
+        default: "20",
+    },
 ];
