@@ -85,7 +85,9 @@ async fn by_id(repo: &Repository, canonical: &str) -> laravel::Result<SecurityAl
 async fn the_screens_need_a_sign_in(app: Application) -> laravel::Result<()> {
     app.get("/security").await.assert_redirect_to("/login");
     app.get("/settings/vulnerabilities").await.assert_redirect_to("/login");
-    app.post("/security/alerts/1/dismiss").await.assert_redirect_to("/login");
+    app.post("/security/alerts/1/dismiss")
+        .await
+        .assert_redirect_to("/login");
     Ok(())
 }
 
@@ -107,7 +109,10 @@ async fn a_scan_keeps_one_row_per_advisory_and_tracks_where_each_went(app: Appli
     assert_eq!(security::scan(&*gh, Scope::All).await?, 1);
     let rows = alerts(&repo).await?;
     assert_eq!(rows.len(), 3, "package names compare without case");
-    assert!(rows.iter().all(|row| row.state == AlertState::Open && row.first_seen_at.is_some()));
+    assert!(
+        rows.iter()
+            .all(|row| row.state == AlertState::Open && row.first_seen_at.is_some())
+    );
     let repo = Repository::find(repo.id).await?.unwrap();
     assert_eq!(repo.security_coverage, Some(Coverage::Github));
     assert!(repo.security_scanned_at.is_some());
@@ -119,7 +124,12 @@ async fn a_scan_keeps_one_row_per_advisory_and_tracks_where_each_went(app: Appli
     gh.set_dependabot_alert(REPO, dismissed);
     gh.set_dependabot(
         REPO,
-        Ok(DependabotAlerts::open(vec![dependabot_alert(1, "CVE-2026-0001", "example-lib", "critical")])),
+        Ok(DependabotAlerts::open(vec![dependabot_alert(
+            1,
+            "CVE-2026-0001",
+            "example-lib",
+            "critical",
+        )])),
     );
     security::scan(&*gh, Scope::One(repo.id)).await?;
     let fixed = by_id(&repo, "CVE-2026-0002").await?;
@@ -127,7 +137,10 @@ async fn a_scan_keeps_one_row_per_advisory_and_tracks_where_each_went(app: Appli
     assert!(fixed.fixed_at.is_some());
     let gone = by_id(&repo, "CVE-2026-0003").await?;
     assert_eq!(gone.state, AlertState::Dismissed);
-    assert_eq!(gone.dismiss_reason.as_deref(), Some("Dismissed on GitHub: tolerable risk"));
+    assert_eq!(
+        gone.dismiss_reason.as_deref(),
+        Some("Dismissed on GitHub: tolerable risk")
+    );
     let raised = by_id(&repo, "CVE-2026-0001").await?;
     assert_eq!(raised.severity_rank, 5, "the severity follows GitHub");
 
@@ -153,7 +166,12 @@ async fn a_dismissal_here_survives_the_next_scan(app: Application) -> laravel::R
     let repo = stored(REPO).await?;
     gh.set_dependabot(
         REPO,
-        Ok(DependabotAlerts::open(vec![dependabot_alert(1, "CVE-2026-0001", "example-lib", "high")])),
+        Ok(DependabotAlerts::open(vec![dependabot_alert(
+            1,
+            "CVE-2026-0001",
+            "example-lib",
+            "high",
+        )])),
     );
     security::scan(&*gh, Scope::All).await?;
     let alert = by_id(&repo, "CVE-2026-0001").await?;
@@ -174,7 +192,10 @@ async fn a_dismissal_here_survives_the_next_scan(app: Application) -> laravel::R
     let kept = by_id(&repo, "CVE-2026-0001").await?;
     assert_eq!(kept.state, AlertState::Open);
     assert!(kept.dismissed_at.is_some(), "a local dismissal sticks");
-    assert_eq!(kept.dismiss_reason.as_deref(), Some("Only reachable from the admin console"));
+    assert_eq!(
+        kept.dismiss_reason.as_deref(),
+        Some("Only reachable from the admin console")
+    );
     assert_eq!(security::badge().await?, 0);
 
     app.post(format!("/security/alerts/{}/restore", alert.id))
@@ -204,10 +225,19 @@ async fn coverage_follows_what_github_says(app: Application) -> laravel::Result<
     assert_eq!(found.security_coverage, Some(Coverage::Disabled));
     assert_eq!(SecurityAlert::query().count().await?, 0);
 
-    gh.set_dependabot(REPO, Err(GhError::Failed("GitHub's rate limit stopped the Dependabot read.".into())));
+    gh.set_dependabot(
+        REPO,
+        Err(GhError::Failed(
+            "GitHub's rate limit stopped the Dependabot read.".into(),
+        )),
+    );
     security::scan(&*gh, Scope::All).await?;
     let found = Repository::find(repo.id).await?.unwrap();
-    assert_eq!(found.security_coverage, Some(Coverage::Disabled), "an error never changes coverage");
+    assert_eq!(
+        found.security_coverage,
+        Some(Coverage::Disabled),
+        "an error never changes coverage"
+    );
     assert_eq!(found.security_error_count, 1);
     assert!(found.security_error.unwrap().contains("rate limit"));
     Ok(())
@@ -250,7 +280,11 @@ async fn a_first_scan_pushes_only_urgent_alerts_and_later_ones_wait_for_the_dige
     assert_eq!(critical.notified_level.as_deref(), Some("critical"));
     assert!(!critical.digest_pending);
     let high = by_id(&repo, "CVE-2026-0002").await?;
-    assert_eq!(high.notified_level.as_deref(), Some("high"), "recorded quietly on the first scan");
+    assert_eq!(
+        high.notified_level.as_deref(),
+        Some("high"),
+        "recorded quietly on the first scan"
+    );
     assert!(!high.digest_pending);
     assert_eq!(
         by_id(&repo, "CVE-2026-0003").await?.notified_level,
@@ -291,7 +325,12 @@ async fn an_alert_dismissed_while_waiting_leaves_the_digest(app: Application) ->
     security::scan(&*gh, Scope::All).await?;
     gh.set_dependabot(
         REPO,
-        Ok(DependabotAlerts::open(vec![dependabot_alert(1, "CVE-2026-0001", "example-lib", "high")])),
+        Ok(DependabotAlerts::open(vec![dependabot_alert(
+            1,
+            "CVE-2026-0001",
+            "example-lib",
+            "high",
+        )])),
     );
     security::scan(&*gh, Scope::All).await?;
     let mut alert = by_id(&repo, "CVE-2026-0001").await?;
@@ -323,7 +362,11 @@ async fn a_fresh_listing_on_the_cisa_catalog_pages_at_once(app: Application) -> 
     let alert = by_id(&repo, "CVE-2021-44228").await?;
     assert!(alert.kev);
     assert_eq!(alert.scope, DependencyScope::Dev);
-    assert_eq!(alert.notified_level.as_deref(), Some("kev"), "exploited CVEs page whatever the scope");
+    assert_eq!(
+        alert.notified_level.as_deref(),
+        Some("kev"),
+        "exploited CVEs page whatever the scope"
+    );
     http.assert_sent_count(1);
 
     let refresh = kev::flag(&[]).await?;
@@ -442,7 +485,10 @@ async fn settings_show_coverage_and_save_the_paging_rules(app: Application) -> l
         .await
         .assert_redirect();
     assert_eq!(security::cadence().await?, 60);
-    assert_eq!(security::rules().await?.severities, vec![app::models::Severity::Critical]);
+    assert_eq!(
+        security::rules().await?.severities,
+        vec![app::models::Severity::Critical]
+    );
     app.put("/settings/vulnerabilities")
         .acting_as(&user)
         .with_session(passed_session())
