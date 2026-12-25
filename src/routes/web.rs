@@ -1,9 +1,10 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
+use laravel::http::middleware::LimitUploads;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    auth, backups, car, deadlines, home, internet, more, people, power, privacy, push, server, services, settings,
-    tasks,
+    auth, backups, car, deadlines, home, internet, more, notes, people, power, privacy, push, server, services,
+    settings, tasks,
 };
 use crate::http::middleware::ensure_two_factor;
 
@@ -54,6 +55,28 @@ pub fn routes(route: &mut Router) {
             route.delete("/car/{id}/documents/{document}", car::destroy_document);
             route.post("/car/{id}/services", car::store_service);
             route.delete("/car/{id}/services/{service}", car::destroy_service);
+            route.get("/notes", notes::index);
+            route
+                .post("/notes", notes::store)
+                .middleware(LimitUploads::megabytes(400));
+            route.get("/notes/trash", notes::trash);
+            route.get("/notes/packets/{id}", notes::show_packet);
+            route.post("/notes/packets/{id}/reindex", notes::reindex_packet);
+            route
+                .post("/notes/packets/{id}/add", notes::add_packet)
+                .middleware(LimitUploads::megabytes(400));
+            route.delete("/notes/packets/{id}", notes::destroy_packet);
+            route.post("/notes/packets/{id}/restore", notes::restore_packet);
+            route.get("/notes/{id}", notes::show);
+            route.get("/notes/{id}/file", notes::file);
+            route.post("/notes/{id}/reindex", notes::reindex);
+            route.put("/notes/{id}/mine", notes::save_mine);
+            route.put("/notes/{id}/text", notes::save_text);
+            route
+                .post("/notes/{id}/add", notes::add)
+                .middleware(LimitUploads::megabytes(400));
+            route.delete("/notes/{id}", notes::destroy);
+            route.post("/notes/{id}/restore", notes::restore);
             route.get("/people", people::index);
             route.post("/people", people::store);
             route.get("/people/new", people::create_form);

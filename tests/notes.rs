@@ -162,3 +162,145 @@ async fn the_trash_is_emptied_after_thirty_days(_app: Application) -> laravel::R
     assert!(!laravel::storage::exists(&path).await?);
     Ok(())
 }
+
+#[laravel::test(app = app_with_models)]
+async fn the_capture_form_files_text_and_the_page_shows_it(app: Application) -> laravel::Result<()> {
+    let _disk = laravel::storage::fake("local")?;
+    let _embeddings = ai::fake_embeddings();
+    let _http = client::fake().with(CHAT, catalog("Sourdough", &["bread"]));
+    let user = support::enrolled_operator().await?;
+
+    app.post("/notes")
+        .acting_as(&user)
+        .with_session(support::passed_session())
+        .form(json!({ "text": "Feed the starter twice a day.", "user_notes": "kitchen" }))
+        .await
+        .assert_redirect();
+    let note = Note::query().first().await?.expect("the note is saved");
+
+    app.get(format!("/notes/{}", note.id))
+        .acting_as(&user)
+        .with_session(support::passed_session())
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Notes/Show")
+        .equals("note.title", "Sourdough")
+        .equals("note.userNotes", "kitchen")
+        .equals("note.status", "ready");
+
+    app.get("/notes")
+        .acting_as(&user)
+        .with_session(support::passed_session())
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Notes/Index")
+        .has_count("items", 1)
+        .equals("items.0.note.title", "Sourdough")
+        .equals("counts.text", 1);
+    Ok(())
+}
+
+#[laravel::test(app = app_with_models)]
+async fn uploads_become_a_packet_and_scripts_are_refused(app: Application) -> laravel::Result<()> {
+    use laravel::http::client::Attachment;
+
+    let _disk = laravel::storage::fake("local")?;
+    let _embeddings = ai::fake_embeddings();
+    let _http = client::fake().with(CHAT, catalog("Receipts", &["money"]));
+    let user = support::enrolled_operator().await?;
+
+    app.post("/notes")
+        .acting_as(&user)
+        .with_session(support::passed_session())
+        .attach(
+            "files[]",
+            Attachment::from_data(b"#!/bin/sh\necho hi".to_vec(), "run.sh"),
+        )
+        .await
+        .assert_invalid(&["files"]);
+    assert_eq!(Note::query().count().await?, 0);
+
+    app.post("/notes")
+        .acting_as(&user)
+        .with_session(support::passed_session())
+        .attach("files[]", Attachment::from_data(b"milk 2.50".to_vec(), "one.txt"))
+        .attach("files[]", Attachment::from_data(b"bread 3.10".to_vec(), "two.txt"))
+        .await
+        .assert_redirect();
+    let packet = NotePacket::query().first().await?.expect("a packet for two files");
+    assert_eq!(packet.title, "one.txt + 1 more");
+    assert_eq!(Note::query().filter(Note::packet_id.eq(packet.id)).count().await?, 2);
+    Ok(())
+}
+
+#[laravel::test(app = app_with_models)]
+async fn files_are_served_safely(app: Application) -> laravel::Result<()> {
+    use laravel::http::client::Attachment;
+
+    let _disk = laravel::storage::fake("local")?;
+    let _embeddings = ai::fake_embeddings();
+    let _http = client::fake().with(CHAT, catalog("List", &["list"]));
+    let user = support::enrolled_operator().await?;
+    app.post("/notes")
+        .acting_as(&user)
+        .with_session(support::passed_session())
+        .attach("files[]", Attachment::from_data(b"eggs".to_vec(), "list.txt"))
+        .await
+        .assert_redirect();
+    let note = Note::query().first().await?.expect("saved");
+
+    app.get(format!("/notes/{}/file", note.id))
+        .acting_as(&user)
+        .with_session(support::passed_session())
+        .await
+        .assert_ok()
+        .assert_header("x-content-type-options", "nosniff")
+        .assert_header(
+            "content-security-policy",
+            "sandbox; default-src 'none'; img-src 'self'; media-src 'self'",
+        )
+        .assert_download("list.txt");
+    Ok(())
+}
+
+#[laravel::test(app = app_with_models)]
+async fn my_notes_save_and_the_trash_round_trips(app: Application) -> laravel::Result<()> {
+    let _disk = laravel::storage::fake("local")?;
+    let embeddings = ai::fake_embeddings();
+    let _http = client::fake().with(CHAT, catalog("Plants", &["garden"]));
+    let user = support::enrolled_operator().await?;
+    let note = notes::capture_text("Water the fern on Sundays.", "p.txt", None, None).await?;
+
+    app.put(format!("/notes/{}/mine", note.id))
+        .acting_as(&user)
+        .with_session(support::passed_session())
+        .form(json!({ "user_notes": "balcony fern" }))
+        .await
+        .assert_redirect();
+    assert_eq!(
+        Note::find(note.id).await?.expect("exists").user_notes.as_deref(),
+        Some("balcony fern")
+    );
+    embeddings.assert_generated(|request| request.contains("balcony fern"));
+
+    app.delete(format!("/notes/{}", note.id))
+        .acting_as(&user)
+        .with_session(support::passed_session())
+        .await
+        .assert_redirect_to("/notes");
+    assert!(Note::find(note.id).await?.expect("still there").deleted_at.is_some());
+    assert!(
+        search::notes("fern", None, 5).await?.is_empty(),
+        "trashed notes leave search"
+    );
+
+    app.post(format!("/notes/{}/restore", note.id))
+        .acting_as(&user)
+        .with_session(support::passed_session())
+        .await
+        .assert_redirect();
+    assert!(Note::find(note.id).await?.expect("still there").deleted_at.is_none());
+    Ok(())
+}

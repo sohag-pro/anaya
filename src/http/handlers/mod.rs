@@ -5,6 +5,7 @@ pub mod deadlines;
 pub mod home;
 pub mod internet;
 pub mod more;
+pub mod notes;
 pub mod people;
 pub mod power;
 pub mod privacy;
