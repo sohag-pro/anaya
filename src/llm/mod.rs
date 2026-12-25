@@ -36,6 +36,16 @@ pub enum Purpose {
     MailSummary,
     /// Mail: the spend in a bank or card alert mail that no SMS template read.
     MailExpense,
+    /// Assistant: an answer from the owner's notes, tasks, people and spending.
+    AssistantAnswer,
+    /// Assistant: where a statement goes, with its title, due time or amount.
+    AssistantCapture,
+    /// Assistant: today's open tasks laid out as time blocks.
+    AssistantPlan,
+    /// Assistant: a few sentences on top of a brief's facts.
+    AssistantBrief,
+    /// Assistant: a title and summary for an archived conversation.
+    AssistantTitle,
 }
 
 impl Purpose {
@@ -51,6 +61,11 @@ impl Purpose {
             Self::MailGate => "mail_gate",
             Self::MailSummary => "mail_summary",
             Self::MailExpense => "mail_expense",
+            Self::AssistantAnswer => "assistant_answer",
+            Self::AssistantCapture => "assistant_capture",
+            Self::AssistantPlan => "assistant_plan",
+            Self::AssistantBrief => "assistant_brief",
+            Self::AssistantTitle => "assistant_title",
         }
     }
 
@@ -64,6 +79,11 @@ impl Purpose {
                 | Self::PacketCatalog
                 | Self::NoteDocument
                 | Self::TaskExtract
+                | Self::AssistantAnswer
+                | Self::AssistantCapture
+                | Self::AssistantPlan
+                | Self::AssistantBrief
+                | Self::AssistantTitle
         )
     }
 

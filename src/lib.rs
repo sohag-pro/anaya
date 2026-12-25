@@ -1,4 +1,5 @@
 mod app;
+pub mod assistant;
 pub mod backups;
 pub mod car;
 pub mod claude;

@@ -49,6 +49,11 @@ fn between(query: Builder, from: Date, to: Date) -> Builder {
     query.filter(col("spent_on").between(from, to))
 }
 
+/// What was spent from `from` to `to`, both days included.
+pub async fn spent_between(from: Date, to: Date) -> laravel::Result<i64> {
+    total(between(db::table("expenses"), from, to)).await
+}
+
 pub fn month_start(day: Date) -> Date {
     day.first_of_month()
 }

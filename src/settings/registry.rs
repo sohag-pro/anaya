@@ -145,6 +145,25 @@ pub static REGISTRY: &[Setting] = &[
         kind: Kind::Bool,
         default: "true",
     },
+    // Assistant: briefs twice a day, the limit coach, and answers to free text on WhatsApp.
+    Setting {
+        key: "assistant.briefs",
+        section: "assistant",
+        kind: Kind::Bool,
+        default: "true",
+    },
+    Setting {
+        key: "assistant.coach",
+        section: "assistant",
+        kind: Kind::Bool,
+        default: "true",
+    },
+    Setting {
+        key: "assistant.whatsapp",
+        section: "assistant",
+        kind: Kind::Bool,
+        default: "true",
+    },
     // WhatsApp: alerts and cards on the owner's phone, and reminders before the window closes.
     Setting {
         key: "whatsapp.enabled",
