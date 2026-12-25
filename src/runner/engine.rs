@@ -87,7 +87,10 @@ pub struct Container {
 
 impl Container {
     pub fn label(&self, key: &str) -> Option<&str> {
-        self.labels.get(key).map(String::as_str).filter(|value| !value.is_empty())
+        self.labels
+            .get(key)
+            .map(String::as_str)
+            .filter(|value| !value.is_empty())
     }
 
     pub fn running(&self) -> bool {
@@ -109,7 +112,8 @@ impl Container {
 
     /// The compose service, else Anaya's role label.
     pub fn service(&self) -> Option<&str> {
-        self.label("com.docker.compose.service").or_else(|| self.label("anaya.role"))
+        self.label("com.docker.compose.service")
+            .or_else(|| self.label("anaya.role"))
     }
 
     /// When it started, else when it was made.

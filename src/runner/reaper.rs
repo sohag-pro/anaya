@@ -68,7 +68,10 @@ pub async fn environments_by_project() -> laravel::Result<HashMap<String, Runner
         .collect())
 }
 
-async fn owners(containers: &[Container], envs: &HashMap<String, RunnerEnvironment>) -> laravel::Result<HashMap<String, OwnerState>> {
+async fn owners(
+    containers: &[Container],
+    envs: &HashMap<String, RunnerEnvironment>,
+) -> laravel::Result<HashMap<String, OwnerState>> {
     let repositories: HashMap<u64, Repository> = Repository::query()
         .get()
         .await?
@@ -182,12 +185,7 @@ async fn act(summary: &mut Summary, env: &RunnerEnvironment, action: Action) -> 
 async fn teardown(summary: &mut Summary) -> laravel::Result<()> {
     let grace = laravel::now().timestamp() - config().teardown_grace_minutes.max(0).minutes();
     let envs = RunnerEnvironment::query()
-        .filter(RunnerEnvironment::state.is_in([
-            EnvState::None,
-            EnvState::Ready,
-            EnvState::Stopped,
-            EnvState::Failed,
-        ]))
+        .filter(RunnerEnvironment::state.is_in([EnvState::None, EnvState::Ready, EnvState::Stopped, EnvState::Failed]))
         .filter(RunnerEnvironment::campaign_id.is_null())
         .get()
         .await?;
@@ -233,8 +231,14 @@ async fn kill_orphans(engine: &dyn Engine, summary: &mut Summary) -> laravel::Re
                 if !handled.insert(id) {
                     continue;
                 }
-                let Some(env) = RunnerEnvironment::find(id).await? else { continue };
-                let action = if orphan.reason == Reason::IdleTtl { Action::Stop } else { Action::Destroy };
+                let Some(env) = RunnerEnvironment::find(id).await? else {
+                    continue;
+                };
+                let action = if orphan.reason == Reason::IdleTtl {
+                    Action::Stop
+                } else {
+                    Action::Destroy
+                };
                 act(summary, &env, action).await?
             }
             None => remove_container(engine, &orphan.container, summary).await,
@@ -273,7 +277,11 @@ pub async fn remove_orphan(container_id: &str) -> laravel::Result<Result<(), Str
         None => Ok(Err("It is no longer an orphan.".into())),
         Some(orphan) => match orphan.environment_id {
             Some(id) => {
-                let action = if orphan.reason == Reason::IdleTtl { Action::Stop } else { Action::Destroy };
+                let action = if orphan.reason == Reason::IdleTtl {
+                    Action::Stop
+                } else {
+                    Action::Destroy
+                };
                 environments::act(id, action).await
             }
             None => Ok(engine.remove(container_id).await.map_err(|error| error.to_string())),
@@ -315,7 +323,9 @@ async fn housekeeping(engine: &dyn Engine, summary: &mut Summary) -> laravel::Re
         }
     };
     for image in images {
-        let Some(tag) = image.tags.iter().find(|tag| tag.starts_with(IMAGE_PREFIX)) else { continue };
+        let Some(tag) = image.tags.iter().find(|tag| tag.starts_with(IMAGE_PREFIX)) else {
+            continue;
+        };
         let stale = image.containers == 0
             && image.created_at.is_some_and(|created| created < cutoff)
             && !image.tags.iter().any(|tag| in_use.contains(tag));

@@ -111,7 +111,10 @@ pub fn render(owner: &Owner, network: &str, work_root: &str, recipe: &Recipe) ->
             let in_memory = data_dir.is_some_and(|dir| !mounts(&base_services[name.as_str()], dir));
             let mut service = Mapping::new();
             service.insert("labels".into(), labels(&name));
-            service.insert("mem_limit".into(), if data_dir.is_some() { DB_MEM } else { SERVICE_MEM }.into());
+            service.insert(
+                "mem_limit".into(),
+                if data_dir.is_some() { DB_MEM } else { SERVICE_MEM }.into(),
+            );
             service.insert(
                 "cpus".into(),
                 if data_dir.is_some() { DB_CPUS } else { SERVICE_CPUS }.into(),
@@ -157,7 +160,11 @@ pub fn db_data_dir(image: Option<&str>) -> Option<&'static str> {
 /// Whether a compose service already mounts something at `dir`, by volume or tmpfs.
 pub fn mounts(service: &Value, dir: &str) -> bool {
     let dir = dir.trim_end_matches('/');
-    let volumes = service.get("volumes").and_then(Value::as_sequence).cloned().unwrap_or_default();
+    let volumes = service
+        .get("volumes")
+        .and_then(Value::as_sequence)
+        .cloned()
+        .unwrap_or_default();
     for volume in &volumes {
         let target = match volume {
             Value::Mapping(_) => volume["target"].as_str().unwrap_or_default().to_owned(),

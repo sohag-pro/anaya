@@ -40,7 +40,9 @@ pub async fn runner_down(minutes: i64) -> bool {
     send(
         Notification::new(
             "Runner is down",
-            format!("The runner host hasn't answered for {minutes} minutes. Builds and commands wait until it is back."),
+            format!(
+                "The runner host hasn't answered for {minutes} minutes. Builds and commands wait until it is back."
+            ),
             SCREEN,
         )
         .tag("runner", "down")
@@ -50,7 +52,8 @@ pub async fn runner_down(minutes: i64) -> bool {
 }
 
 pub async fn runner_back() -> bool {
-    send(Notification::new("Runner is back online", "The runner host answers again.", SCREEN).tag("runner", "down")).await
+    send(Notification::new("Runner is back online", "The runner host answers again.", SCREEN).tag("runner", "down"))
+        .await
 }
 
 pub async fn disk_full(pct: u64) -> bool {

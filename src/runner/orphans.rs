@@ -206,7 +206,10 @@ mod tests {
             id: format!("id-{name}"),
             name: name.into(),
             status: if running { "running" } else { "exited" }.into(),
-            labels: labels.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect::<BTreeMap<_, _>>(),
+            labels: labels
+                .iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect::<BTreeMap<_, _>>(),
             started_at: hours_ago(age),
             ..Default::default()
         }
@@ -238,7 +241,10 @@ mod tests {
         sessions: &[u64],
     ) -> Vec<(String, Reason, Option<u64>)> {
         let environments = envs.into_iter().collect();
-        let owners = owners.iter().map(|(scope, state)| (scope.to_string(), *state)).collect();
+        let owners = owners
+            .iter()
+            .map(|(scope, state)| (scope.to_string(), *state))
+            .collect();
         let live_sessions = sessions.iter().copied().collect();
         let world = World {
             environments: &environments,
@@ -258,7 +264,12 @@ mod tests {
         let containers = [
             container("postgres", &[], true, 500),
             container("anaya-egress", &[], true, 500),
-            container("proxy", &[("anaya.role", "credproxy"), ("anaya.repository", "9")], true, 500),
+            container(
+                "proxy",
+                &[("anaya.role", "credproxy"), ("anaya.repository", "9")],
+                true,
+                500,
+            ),
         ];
         assert!(scan_with(&containers, vec![], &[], &[]).is_empty());
     }
@@ -300,7 +311,11 @@ mod tests {
             env(2, "anaya-r2-b", 2, EnvState::Repairing),
             env(3, "anaya-r3-c", 3, EnvState::Failed),
         ];
-        let owners = [("r1", OwnerState::Missing), ("r2", OwnerState::Missing), ("r3", OwnerState::Live)];
+        let owners = [
+            ("r1", OwnerState::Missing),
+            ("r2", OwnerState::Missing),
+            ("r3", OwnerState::Live),
+        ];
         assert!(scan_with(&containers, envs, &owners, &[]).is_empty());
     }
 
@@ -329,7 +344,10 @@ mod tests {
 
     #[test]
     fn unlabelled_anaya_containers_go_after_the_time_limit() {
-        let containers = [container("anaya-stray", &[], true, 30), container("anaya-fresh", &[], true, 1)];
+        let containers = [
+            container("anaya-stray", &[], true, 30),
+            container("anaya-fresh", &[], true, 1),
+        ];
         assert_eq!(
             scan_with(&containers, vec![], &[], &[]),
             vec![("anaya-stray".into(), Reason::Unlabelled, None)]
@@ -341,12 +359,20 @@ mod tests {
         let lane = |name: &str, session: &str, age| {
             container(
                 name,
-                &[("anaya.role", "lane"), ("anaya.campaign", "5"), ("anaya.session", session)],
+                &[
+                    ("anaya.role", "lane"),
+                    ("anaya.campaign", "5"),
+                    ("anaya.session", session),
+                ],
                 true,
                 age,
             )
         };
-        let containers = [lane("anaya-lane-1", "11", 30), lane("anaya-lane-2", "12", 30), lane("anaya-lane-3", "13", 1)];
+        let containers = [
+            lane("anaya-lane-1", "11", 30),
+            lane("anaya-lane-2", "12", 30),
+            lane("anaya-lane-3", "13", 1),
+        ];
         assert_eq!(
             scan_with(&containers, vec![], &[("c5", OwnerState::Live)], &[11]),
             vec![("anaya-lane-2".into(), Reason::LaneDead, None)]
@@ -357,6 +383,9 @@ mod tests {
     fn campaign_labels_win_over_repository_labels() {
         let both = container("x", &[("anaya.campaign", "4"), ("anaya.repository", "9")], true, 1);
         assert_eq!(label_scope(&both).as_deref(), Some("c4"));
-        assert_eq!(label_scope(&container("y", &[("anaya.repository", "0")], true, 1)), None);
+        assert_eq!(
+            label_scope(&container("y", &[("anaya.repository", "0")], true, 1)),
+            None
+        );
     }
 }

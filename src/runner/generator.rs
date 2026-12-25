@@ -29,7 +29,16 @@ pub const REDIS_IMAGE: &str = "docker.io/library/redis:7-alpine";
 /// PHP minors with official `docker.io/library/php:*-cli-bookworm` images.
 const PHP_MINORS: &[&str] = &["8.1", "8.2", "8.3", "8.4", "8.5"];
 /// The Laravel extension set every PHP image gets.
-const BASE_EXTENSIONS: &[&str] = &["pdo_mysql", "pdo_sqlite", "mbstring", "intl", "zip", "bcmath", "gd", "pcntl"];
+const BASE_EXTENSIONS: &[&str] = &[
+    "pdo_mysql",
+    "pdo_sqlite",
+    "mbstring",
+    "intl",
+    "zip",
+    "bcmath",
+    "gd",
+    "pcntl",
+];
 /// Node LTS code names as `.nvmrc` writes them (`lts/iron`).
 const NODE_LTS: &[(&str, &str)] = &[
     ("argon", "4"),
@@ -44,7 +53,12 @@ const NODE_LTS: &[(&str, &str)] = &[
     ("jod", "22"),
     ("krypton", "24"),
 ];
-const REPO_COMPOSE_FILES: &[&str] = &["docker-compose.yml", "docker-compose.yaml", "compose.yaml", "compose.yml"];
+const REPO_COMPOSE_FILES: &[&str] = &[
+    "docker-compose.yml",
+    "docker-compose.yaml",
+    "compose.yaml",
+    "compose.yml",
+];
 /// Database name and user inside the environment network only.
 pub const DB_NAME: &str = "anaya";
 pub const DB_USER: &str = "anaya";
@@ -103,7 +117,9 @@ pub fn php_version(composer: &Value) -> String {
 }
 
 fn php_constraint(composer: &Value) -> Option<String> {
-    let platform = composer["config"]["platform"]["php"].as_str().filter(|value| !value.is_empty());
+    let platform = composer["config"]["platform"]["php"]
+        .as_str()
+        .filter(|value| !value.is_empty());
     platform
         .or_else(|| composer["require"]["php"].as_str())
         .map(str::to_owned)
@@ -144,7 +160,10 @@ fn detect_node_major(dir: &Path, package: Option<&Value>) -> Option<String> {
         );
     }
     let package = package?;
-    let Some(engines) = package["engines"]["node"].as_str().filter(|text| !text.trim().is_empty()) else {
+    let Some(engines) = package["engines"]["node"]
+        .as_str()
+        .filter(|text| !text.trim().is_empty())
+    else {
         return Some(DEFAULT_NODE.to_owned());
     };
     let default: u64 = DEFAULT_NODE.parse().unwrap_or(22);
@@ -224,7 +243,9 @@ pub fn admits(constraint: &str, version: &str) -> bool {
     for alt in ALTERNATIVES.split(constraint.trim()) {
         let alt = STABILITY.replace_all(alt, "").trim().to_owned();
         let alt = HYPHEN
-            .replace_all(&alt, |found: &regex::Captures| format!(">={} <{}", &found[1], bump(&found[2])))
+            .replace_all(&alt, |found: &regex::Captures| {
+                format!(">={} <{}", &found[1], bump(&found[2]))
+            })
             .into_owned();
         if alt.is_empty() || alt == "*" || alt.eq_ignore_ascii_case("x") {
             return true;
@@ -294,7 +315,11 @@ fn bump(partial: &str) -> String {
 
 /// `8.1` becomes `8.1.999`: missing parts padded with `fill`.
 fn pad(version: &str, fill: &str) -> String {
-    let mut parts: Vec<&str> = version.trim_matches(|c| c == 'v' || c == ' ').split('.').take(3).collect();
+    let mut parts: Vec<&str> = version
+        .trim_matches(|c| c == 'v' || c == ' ')
+        .split('.')
+        .take(3)
+        .collect();
     while parts.len() < 3 {
         parts.push(fill);
     }
@@ -323,7 +348,9 @@ pub fn with_toolchain(recipe: &Recipe, to: &Toolchain) -> Option<Recipe> {
     let generated = recipe.source == RecipeSource::Generated;
     let dockerfile = match (&php, &have.extensions) {
         (Some(php), Some(extensions)) if generated => php_dockerfile(php, node.as_deref(), extensions),
-        (None, _) if generated && node.is_some() => NODE_STUB.replace("{{node}}", node.as_deref().unwrap_or(DEFAULT_NODE)),
+        (None, _) if generated && node.is_some() => {
+            NODE_STUB.replace("{{node}}", node.as_deref().unwrap_or(DEFAULT_NODE))
+        }
         _ => {
             let mut dockerfile = recipe.dockerfile.clone();
             if let Some(want) = &to.php {
@@ -337,7 +364,9 @@ pub fn with_toolchain(recipe: &Recipe, to: &Toolchain) -> Option<Recipe> {
                     return None;
                 }
                 dockerfile = NODE_FROM.replace_all(&dockerfile, format!("${{1}}{want}")).into_owned();
-                dockerfile = NODE_DIST.replace_all(&dockerfile, format!("${{1}}{want}${{2}}")).into_owned();
+                dockerfile = NODE_DIST
+                    .replace_all(&dockerfile, format!("${{1}}{want}${{2}}"))
+                    .into_owned();
             }
             HEADER
                 .replace_all(
@@ -620,11 +649,19 @@ pub fn readme(toolchain: &Toolchain, services: &BTreeMap<String, Option<String>>
     README_STUB
         .replace(
             "{{origin}}",
-            if origin == RecipeSource::Repaired { "repaired" } else { "generated" },
+            if origin == RecipeSource::Repaired {
+                "repaired"
+            } else {
+                "generated"
+            },
         )
         .replace(
             "{{toolchain}}",
-            &if named.is_empty() { "base image".to_owned() } else { named.join(", ") },
+            &if named.is_empty() {
+                "base image".to_owned()
+            } else {
+                named.join(", ")
+            },
         )
         .replace("{{services}}", &services)
 }
@@ -741,8 +778,14 @@ mod tests {
 
     #[test]
     fn images_are_qualified_on_docker_hub() {
-        assert_eq!(qualify_image("mysql:8.4").as_deref(), Some("docker.io/library/mysql:8.4"));
-        assert_eq!(qualify_image("bitnami/redis").as_deref(), Some("docker.io/bitnami/redis"));
+        assert_eq!(
+            qualify_image("mysql:8.4").as_deref(),
+            Some("docker.io/library/mysql:8.4")
+        );
+        assert_eq!(
+            qualify_image("bitnami/redis").as_deref(),
+            Some("docker.io/bitnami/redis")
+        );
         assert_eq!(qualify_image("ghcr.io/acme/db:1").as_deref(), Some("ghcr.io/acme/db:1"));
         assert_eq!(qualify_image("${DB_IMAGE}"), None);
         assert_eq!(qualify_image(""), None);
@@ -758,6 +801,9 @@ mod tests {
         assert!(found.contains(&"exif".to_owned()));
         assert!(found.contains(&"sockets".to_owned()));
         assert!(found.contains(&"gd".to_owned()));
-        assert!(!found.contains(&"xdebug".to_owned()), "dev-only extensions stay skipped");
+        assert!(
+            !found.contains(&"xdebug".to_owned()),
+            "dev-only extensions stay skipped"
+        );
     }
 }

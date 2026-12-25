@@ -38,10 +38,30 @@ pub const SERVICE_KEYS: &[&str] = &[
 ];
 pub const TOP_LEVEL_KEYS: &[&str] = &["services", "volumes", "networks", "version"];
 const BUILD_KEYS: &[&str] = &["context", "dockerfile", "args", "target"];
-const HEALTHCHECK_KEYS: &[&str] = &["test", "interval", "timeout", "retries", "start_period", "start_interval", "disable"];
+const HEALTHCHECK_KEYS: &[&str] = &[
+    "test",
+    "interval",
+    "timeout",
+    "retries",
+    "start_period",
+    "start_interval",
+    "disable",
+];
 const LONG_VOLUME_KEYS: &[&str] = &["type", "source", "target", "read_only", "volume", "tmpfs"];
 /// The only `RUN --mount=` options: no `id`, `from`, `source` or `src`.
-const MOUNT_KEYS: &[&str] = &["type", "target", "dst", "destination", "sharing", "mode", "uid", "gid", "size", "readonly", "ro"];
+const MOUNT_KEYS: &[&str] = &[
+    "type",
+    "target",
+    "dst",
+    "destination",
+    "sharing",
+    "mode",
+    "uid",
+    "gid",
+    "size",
+    "readonly",
+    "ro",
+];
 /// Registries a Dockerfile may pull from, by fully-qualified reference only.
 pub const REGISTRIES: &[&str] = &["docker.io", "ghcr.io", "quay.io", "registry.k8s.io"];
 /// Dockerfile instructions a recipe may use. ONBUILD and unknown words are refused.
@@ -180,7 +200,14 @@ fn check_service(name: &str, service: &Value) -> Check {
             string(&place, key, value)?;
         }
     }
-    for key in ["user", "stop_grace_period", "shm_size", "mem_limit", "cpus", "pids_limit"] {
+    for key in [
+        "user",
+        "stop_grace_period",
+        "shm_size",
+        "mem_limit",
+        "cpus",
+        "pids_limit",
+    ] {
         if let Some(value) = service.get(key) {
             scalar(&place, key, value)?;
         }
@@ -592,7 +619,10 @@ pub fn check_dockerfile(dockerfile: &str) -> Result<Vec<String>, String> {
     static DIRECTIVE: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"(?mi)^\s*#\s*(escape|syntax|check)\s*=").unwrap());
     if let Some(found) = DIRECTIVE.captures(dockerfile) {
-        return Err(format!("Dockerfile: the `{}` parser directive is not allowed.", &found[1]));
+        return Err(format!(
+            "Dockerfile: the `{}` parser directive is not allowed.",
+            &found[1]
+        ));
     }
     let mut stages: Vec<String> = Vec::new();
     let mut froms = 0;
@@ -813,5 +843,7 @@ fn qualified_image(place: &str, what: &str, image: &str) -> Check {
 
 /// The `--flag[=value]` words at the start of an instruction's arguments.
 fn leading_flags(args: &str) -> Vec<&str> {
-    args.split_whitespace().take_while(|token| token.starts_with("--")).collect()
+    args.split_whitespace()
+        .take_while(|token| token.starts_with("--"))
+        .collect()
 }

@@ -91,7 +91,11 @@ pub async fn run(env: &RunnerEnvironment, command: &Command) -> laravel::Result<
         &format!("runner:env:{}:slot:{}", env.id, command.slot),
         (command.timeout as i64 + 600).seconds(),
     )?;
-    match lock.block(SLOT_WAIT.seconds()).get(async || run_locked(env.id, command).await).await {
+    match lock
+        .block(SLOT_WAIT.seconds())
+        .get(async || run_locked(env.id, command).await)
+        .await
+    {
         Ok(result) => Ok(result),
         Err(error) if error.is::<LockTimeout>() => Ok(Err(RunnerError::Busy)),
         Err(error) => Err(error),
@@ -153,7 +157,11 @@ async fn run_locked(id: u64, command: &Command) -> laravel::Result<Result<Runner
             return finish_error(run, error.into()).await;
         }
     }
-    let outcome = if result.successful() { RunOutcome::Passed } else { RunOutcome::Failed };
+    let outcome = if result.successful() {
+        RunOutcome::Passed
+    } else {
+        RunOutcome::Failed
+    };
     update!(run {
         outcome,
         exit_code: Some(result.exit_code),
@@ -180,7 +188,11 @@ pub fn shown(argv: &[String]) -> String {
     let words: Vec<String> = argv
         .iter()
         .map(|word| {
-            if !word.is_empty() && word.chars().all(|c| c.is_ascii_alphanumeric() || "-_./:=@%+,".contains(c)) {
+            if !word.is_empty()
+                && word
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || "-_./:=@%+,".contains(c))
+            {
                 word.clone()
             } else {
                 super::ssh::quote(word)

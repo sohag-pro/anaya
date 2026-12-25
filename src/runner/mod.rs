@@ -143,7 +143,9 @@ pub fn project_name(scope: &str, repo_key: &str) -> String {
 pub fn valid_slot(slot: &str) -> bool {
     !slot.is_empty()
         && slot.len() <= 40
-        && slot.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        && slot
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
         && !slot.starts_with('-')
 }
 

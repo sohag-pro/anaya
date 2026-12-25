@@ -51,7 +51,7 @@ static SSH_FAILURE: LazyLock<Regex> = LazyLock::new(|| {
 
 #[singleton(as = dyn Engine)]
 async fn engine() -> laravel::Result<PodmanOverSsh> {
-    Ok(PodmanOverSsh::from_config(&laravel::config().section::<Runner>()))
+    Ok(PodmanOverSsh::from_config(laravel::config().section::<Runner>()))
 }
 
 /// Single-quotes a value for the runner's shell.
@@ -115,10 +115,19 @@ impl PodmanOverSsh {
 
     /// The local `ssh` argv for remote words already safe for the runner's shell.
     pub fn ssh_argv(&self, remote: &[String]) -> Vec<String> {
-        let mut argv: Vec<String> = ["ssh", "-n", "-i", &self.key, "-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
-            .iter()
-            .map(|word| (*word).to_owned())
-            .collect();
+        let mut argv: Vec<String> = [
+            "ssh",
+            "-n",
+            "-i",
+            &self.key,
+            "-o",
+            "BatchMode=yes",
+            "-o",
+            "ConnectTimeout=10",
+        ]
+        .iter()
+        .map(|word| (*word).to_owned())
+        .collect();
         argv.extend(KEEPALIVE.iter().map(|word| (*word).to_owned()));
         argv.push(format!("{}@{}", self.user, self.host));
         argv.extend(remote.iter().cloned());
@@ -163,7 +172,9 @@ impl PodmanOverSsh {
         let result = match result {
             Ok(result) => result,
             Err(error) if error.downcast_ref::<ProcessTimedOut>().is_some() => {
-                return Err(EngineError::TimedOut(format!("{transport} took longer than {timeout}s")));
+                return Err(EngineError::TimedOut(format!(
+                    "{transport} took longer than {timeout}s"
+                )));
             }
             Err(error) => {
                 return Err(match error.downcast_ref::<io::Error>() {
@@ -197,7 +208,9 @@ impl PodmanOverSsh {
     }
 
     async fn mkdir(&self, dir: &str) -> EngineResult<()> {
-        let result = self.ssh(vec!["mkdir".into(), "-p".into(), quote(dir)], SHORT_TIMEOUT).await?;
+        let result = self
+            .ssh(vec!["mkdir".into(), "-p".into(), quote(dir)], SHORT_TIMEOUT)
+            .await?;
         must(&result, &format!("mkdir {dir}"))
     }
 }
@@ -261,12 +274,13 @@ impl Engine for PodmanOverSsh {
         }
         remote.push(quote(&container_name(project, service)));
         // `timeout -k` inside the container: killing the local ssh would leave the exec running.
-        remote.extend(
-            ["timeout", "-k", "10"]
-                .iter()
-                .map(|word| (*word).to_owned())
-                .chain([timeout.max(1).to_string(), "sh".into(), "-c".into(), quote(IPV4_FIRST), "anaya-exec".into()]),
-        );
+        remote.extend(["timeout", "-k", "10"].iter().map(|word| (*word).to_owned()).chain([
+            timeout.max(1).to_string(),
+            "sh".into(),
+            "-c".into(),
+            quote(IPV4_FIRST),
+            "anaya-exec".into(),
+        ]));
         remote.extend(argv.iter().map(|arg| quote(arg)));
         self.ssh(remote, timeout + EXEC_SLACK).await
     }
@@ -294,7 +308,14 @@ impl Engine for PodmanOverSsh {
     async fn image_exists(&self, tag: &str) -> EngineResult<bool> {
         let result = self
             .ssh(
-                vec!["sudo".into(), "-n".into(), "podman".into(), "image".into(), "exists".into(), quote(tag)],
+                vec![
+                    "sudo".into(),
+                    "-n".into(),
+                    "podman".into(),
+                    "image".into(),
+                    "exists".into(),
+                    quote(tag),
+                ],
                 SHORT_TIMEOUT,
             )
             .await?;
@@ -309,11 +330,16 @@ impl Engine for PodmanOverSsh {
         // Podman 4.3 has no `network create --ignore`...
         let n = quote(name);
         let script = format!("sudo -n podman network exists {n} || sudo -n podman network create {n}");
-        must(&self.sh(&script, SHORT_TIMEOUT).await?, &format!("network create {name}"))
+        must(
+            &self.sh(&script, SHORT_TIMEOUT).await?,
+            &format!("network create {name}"),
+        )
     }
 
     async fn firewall(&self) -> EngineResult<()> {
-        let result = self.ssh(vec!["sudo".into(), "-n".into(), FIREWALL.into()], SHORT_TIMEOUT).await?;
+        let result = self
+            .ssh(vec!["sudo".into(), "-n".into(), FIREWALL.into()], SHORT_TIMEOUT)
+            .await?;
         must(&result, "firewall")
     }
 
@@ -336,7 +362,10 @@ impl Engine for PodmanOverSsh {
         // A --delete mirror of a missing or emptied slot would delete the worktree's files...
         let d = quote(remote);
         let guard = self
-            .sh(&format!(r#"d={d}; [ -d "$d" ] && [ -n "$(ls -A "$d")" ]"#), SHORT_TIMEOUT)
+            .sh(
+                &format!(r#"d={d}; [ -d "$d" ] && [ -n "$(ls -A "$d")" ]"#),
+                SHORT_TIMEOUT,
+            )
             .await?;
         if guard.exit_code == 1 {
             return Err(EngineError::Refused(format!(
@@ -554,7 +583,13 @@ impl Engine for PodmanOverSsh {
     async fn remove_image(&self, reference: &str, timeout: u64) -> EngineResult<()> {
         let result = self
             .ssh(
-                vec!["sudo".into(), "-n".into(), "podman".into(), "rmi".into(), quote(reference)],
+                vec![
+                    "sudo".into(),
+                    "-n".into(),
+                    "podman".into(),
+                    "rmi".into(),
+                    quote(reference),
+                ],
                 timeout,
             )
             .await?;
@@ -776,7 +811,9 @@ pub fn parse_health(stdout: &str) -> Health {
 
     Health {
         reachable: true,
-        error: podman_version.is_none().then(|| "podman version probe failed".to_owned()),
+        error: podman_version
+            .is_none()
+            .then(|| "podman version probe failed".to_owned()),
         podman_version,
         cpu_pct: cpu_pct(part(4)),
         mem_used,
@@ -808,7 +845,10 @@ pub fn bytes(size: &str) -> u64 {
         return 0;
     };
     let number: f64 = found[1].parse().unwrap_or(0.0);
-    let unit = found.get(2).map(|unit| unit.as_str().to_uppercase()).unwrap_or_else(|| "B".into());
+    let unit = found
+        .get(2)
+        .map(|unit| unit.as_str().to_uppercase())
+        .unwrap_or_else(|| "B".into());
     let base: f64 = if unit.contains('I') { 1024.0 } else { 1000.0 };
     let power = match unit.chars().next() {
         Some('K') => 1,

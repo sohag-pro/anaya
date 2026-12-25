@@ -49,8 +49,8 @@ pub fn parse(reply: &str) -> Result<Plan, String> {
     if end < start {
         return Err("The repair answered without a JSON object.".into());
     }
-    let mut plan: Plan =
-        serde_json::from_str(&reply[start..=end]).map_err(|error| format!("The repair's answer isn't valid: {error}"))?;
+    let mut plan: Plan = serde_json::from_str(&reply[start..=end])
+        .map_err(|error| format!("The repair's answer isn't valid: {error}"))?;
     plan.diagnosis = plan.diagnosis.trim().to_owned();
     if plan.diagnosis.is_empty() {
         return Err("The repair gave no diagnosis.".into());
@@ -164,7 +164,9 @@ async fn snapshot(checkout: &str, id: u64) -> std::io::Result<Snapshot> {
 
 /// Runs one repair attempt on an environment in `repairing`. Called by the repair job.
 pub async fn repair(id: u64, failure: &Failure) -> laravel::Result<()> {
-    let Some(env) = RunnerEnvironment::find(id).await? else { return Ok(()) };
+    let Some(env) = RunnerEnvironment::find(id).await? else {
+        return Ok(());
+    };
     if env.state != EnvState::Repairing {
         return Ok(());
     }
@@ -178,7 +180,10 @@ pub async fn repair(id: u64, failure: &Failure) -> laravel::Result<()> {
             })
             .await?;
             if !environments::requeue(&env, EnvState::Repairing).await? {
-                tracing::warn!(environment = id, "repaired environment changed state before its rebuild");
+                tracing::warn!(
+                    environment = id,
+                    "repaired environment changed state before its rebuild"
+                );
             }
             Ok(())
         }
@@ -260,7 +265,10 @@ mod tests {
         assert!(parse("no json here").is_err());
         assert!(parse("{\"dockerfile\": \"FROM x\"}").is_err());
         assert!(parse("{\"diagnosis\": \"fine\"}").is_err());
-        let huge = format!("{{\"diagnosis\": \"d\", \"compose\": \"{}\"}}", "a".repeat(MAX_RECIPE_BYTES + 1));
+        let huge = format!(
+            "{{\"diagnosis\": \"d\", \"compose\": \"{}\"}}",
+            "a".repeat(MAX_RECIPE_BYTES + 1)
+        );
         assert!(parse(&huge).is_err());
         let gave_up = parse("{\"diagnosis\": \"a test fails\", \"give_up\": \"not the environment\"}").unwrap();
         assert_eq!(gave_up.give_up.as_deref(), Some("not the environment"));
@@ -270,7 +278,11 @@ mod tests {
     fn reads_only_env_key_names() {
         let dir = std::env::temp_dir().join(format!("anaya-env-keys-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join(".env.example"), "# app\nAPP_KEY=secret\nexport DB_HOST=127.0.0.1\nbad line\n").unwrap();
+        std::fs::write(
+            dir.join(".env.example"),
+            "# app\nAPP_KEY=secret\nexport DB_HOST=127.0.0.1\nbad line\n",
+        )
+        .unwrap();
         assert_eq!(env_keys(&dir), vec!["APP_KEY", "DB_HOST"]);
         std::fs::remove_dir_all(dir).unwrap();
     }

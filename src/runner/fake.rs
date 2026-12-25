@@ -52,7 +52,9 @@ impl FakeEngine {
         let mut state = self.state.lock().unwrap();
         state.calls.push(call);
         if state.unreachable {
-            return Err(EngineError::Unreachable("ssh: connect to host runner port 22: Connection refused".into()));
+            return Err(EngineError::Unreachable(
+                "ssh: connect to host runner port 22: Connection refused".into(),
+            ));
         }
         Ok(())
     }
@@ -172,7 +174,11 @@ impl FakeEngine {
             state.containers.push(Container {
                 id: format!("{:064}", state.next_id),
                 name,
-                image: if service == "app" { image.clone() } else { format!("docker.io/library/{service}") },
+                image: if service == "app" {
+                    image.clone()
+                } else {
+                    format!("docker.io/library/{service}")
+                },
                 status: "running".into(),
                 labels,
                 started_at: Some(laravel::now().timestamp()),
@@ -217,7 +223,10 @@ impl Engine for FakeEngine {
         state.execs.push(argv.to_vec());
         let name = container_name(project, service);
         if !state.containers.iter().any(|c| c.name == name && c.running()) {
-            return Ok(ExecResult::failed(125, format!("Error: no container with name or ID \"{name}\" found")));
+            return Ok(ExecResult::failed(
+                125,
+                format!("Error: no container with name or ID \"{name}\" found"),
+            ));
         }
         state.answers.pop_front().unwrap_or_else(|| Ok(ExecResult::ok("")))
     }
@@ -249,7 +258,13 @@ impl Engine for FakeEngine {
 
     async fn image_exists(&self, tag: &str) -> EngineResult<bool> {
         self.record(format!("image_exists {tag}"))?;
-        Ok(self.state.lock().unwrap().images.iter().any(|image| image.tags.iter().any(|t| t == tag)))
+        Ok(self
+            .state
+            .lock()
+            .unwrap()
+            .images
+            .iter()
+            .any(|image| image.tags.iter().any(|t| t == tag)))
     }
 
     async fn ensure_network(&self, name: &str) -> EngineResult<()> {
@@ -292,7 +307,15 @@ impl Engine for FakeEngine {
             .containers
             .iter()
             .filter(|c| c.running())
-            .map(|c| (c.id.clone(), Stats { cpu: 1.5, mem: 64_000_000 }))
+            .map(|c| {
+                (
+                    c.id.clone(),
+                    Stats {
+                        cpu: 1.5,
+                        mem: 64_000_000,
+                    },
+                )
+            })
             .collect())
     }
 

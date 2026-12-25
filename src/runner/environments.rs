@@ -26,8 +26,8 @@ use super::jobs::{EnvironmentAction, ProvisionEnvironment, RepairEnvironment};
 use super::recipe::{self, Recipe};
 use super::ssh::clip;
 use super::{
-    APP_SERVICE, MAIN_SLOT, RunnerError, TOPICS, engine, ensure_enabled, project_name, recipe_dir, slot_dir,
-    validator, work_root,
+    APP_SERVICE, MAIN_SLOT, RunnerError, TOPICS, engine, ensure_enabled, project_name, recipe_dir, slot_dir, validator,
+    work_root,
 };
 use crate::models::{EnvState, Repository, RunnerEnvironment, repo_key, scope};
 
@@ -257,11 +257,15 @@ async fn follow(id: u64, next: Next) -> laravel::Result<()> {
 }
 
 async fn provision_locked(id: u64) -> laravel::Result<Next> {
-    let Some(env) = find(id).await? else { return Ok(Next::Nothing) };
+    let Some(env) = find(id).await? else {
+        return Ok(Next::Nothing);
+    };
     if env.state != EnvState::Queued || ensure_enabled().is_err() {
         return Ok(Next::Nothing);
     }
-    let Some(env) = admit(&env).await? else { return Ok(Next::Nothing) };
+    let Some(env) = admit(&env).await? else {
+        return Ok(Next::Nothing);
+    };
     let engine = engine().await?;
     match build(&*engine, &env).await {
         Ok(recipe) => {
@@ -294,11 +298,7 @@ async fn admit(env: &RunnerEnvironment) -> laravel::Result<Option<RunnerEnvironm
         .block(30.seconds())
         .get(async || {
             let active = RunnerEnvironment::query()
-                .filter(RunnerEnvironment::state.is_in([
-                    EnvState::Provisioning,
-                    EnvState::Ready,
-                    EnvState::Repairing,
-                ]))
+                .filter(RunnerEnvironment::state.is_in([EnvState::Provisioning, EnvState::Ready, EnvState::Repairing]))
                 .filter(RunnerEnvironment::id.ne(env.id))
                 .count()
                 .await?;
@@ -488,7 +488,12 @@ pub async fn health_report(engine: &dyn Engine, bad: &[&Container]) -> String {
             .logs(&container.id, REPORT_LOG_LINES)
             .await
             .unwrap_or_else(|error| error.to_string());
-        report.push_str(&format!("== {} ({}) ==\n{}\n", container.name, container.status_text, logs.trim_end()));
+        report.push_str(&format!(
+            "== {} ({}) ==\n{}\n",
+            container.name,
+            container.status_text,
+            logs.trim_end()
+        ));
     }
     report
 }
@@ -615,9 +620,7 @@ pub async fn act(id: u64, action: Action) -> laravel::Result<Result<(), String>>
     if ensure_enabled().is_err() {
         return Ok(Err("The runner is off.".into()));
     }
-    let done = build_lock(id)?
-        .get(async || act_locked(id, action).await)
-        .await?;
+    let done = build_lock(id)?.get(async || act_locked(id, action).await).await?;
     let Some(done) = done else {
         return Ok(Err("Another step holds the environment.".into()));
     };
