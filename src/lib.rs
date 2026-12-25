@@ -10,6 +10,7 @@ pub mod internet;
 pub mod listeners;
 pub mod llm;
 pub mod models;
+pub mod notes;
 pub mod people;
 pub mod power;
 pub mod push;

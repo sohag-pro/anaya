@@ -25,6 +25,8 @@ pub enum Purpose {
     NoteRewrite,
     /// Notes: a catalog for a group of notes.
     PacketCatalog,
+    /// Notes: the text of a PDF. Only Claude reads documents.
+    NoteDocument,
 }
 
 impl Purpose {
@@ -35,6 +37,7 @@ impl Purpose {
             Self::NoteLink => "note_link",
             Self::NoteRewrite => "note_rewrite",
             Self::PacketCatalog => "packet_catalog",
+            Self::NoteDocument => "note_document",
         }
     }
 
@@ -42,8 +45,13 @@ impl Purpose {
     pub fn claude_fallback(self) -> bool {
         matches!(
             self,
-            Self::NoteCatalog | Self::NoteVision | Self::NoteLink | Self::PacketCatalog
+            Self::NoteCatalog | Self::NoteVision | Self::NoteLink | Self::PacketCatalog | Self::NoteDocument
         )
+    }
+
+    /// Whether the free chain may take the call.
+    fn free(self) -> bool {
+        !matches!(self, Self::NoteDocument)
     }
 
     fn reasoning(self) -> ReasoningEffort {
@@ -122,6 +130,12 @@ impl Ask {
         self
     }
 
+    /// Adds a PDF, for purposes that send documents.
+    pub fn document(mut self, bytes: Vec<u8>) -> Self {
+        self.images.push((bytes, "application/pdf".to_owned()));
+        self
+    }
+
     pub fn json(mut self) -> Self {
         self.json = true;
         self
@@ -181,7 +195,7 @@ impl Ask {
             ));
         }
         let mut last = None;
-        if config.has_openrouter() {
+        if config.has_openrouter() && self.purpose.free() {
             for model in config.chain(!self.images.is_empty()) {
                 if cache::has(&bench_key(&model)).await.unwrap_or(false) {
                     continue;
