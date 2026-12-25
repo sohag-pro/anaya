@@ -89,6 +89,11 @@ fn schedule(schedule: &mut Schedule) {
     schedule.call(purge_people).name("people-purge").cron("22 3 * * *");
     schedule.call(purge_notes).name("notes-purge").cron("17 3 * * *");
     schedule.call(crate::ops::prune).name("ops-prune").cron("33 3 * * *");
+    schedule.call(probe_github).name("github-probe").every_fifteen_minutes();
+    schedule
+        .call(sync_repositories)
+        .name("repositories-sync")
+        .cron("17 4 * * *");
     // A no-op while live updates are off.
     schedule.call(crate::live::tick).name("live-tick").every_minute();
     schedule.call(purge_sms).name("sms-purge").cron("27 3 * * *");
@@ -235,4 +240,13 @@ async fn purge_people() -> laravel::Result<()> {
 
 async fn purge_sms() -> laravel::Result<()> {
     crate::sms::purge().await.map(|_| ())
+}
+
+async fn probe_github() -> laravel::Result<()> {
+    // Queued so a hung gh never holds up the scheduler.
+    crate::github::ProbeGithub.dispatch().await.map(|_| ())
+}
+
+async fn sync_repositories() -> laravel::Result<()> {
+    crate::repositories::SyncRepositories.dispatch().await.map(|_| ())
 }
