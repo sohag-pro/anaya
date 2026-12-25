@@ -1,7 +1,7 @@
 import { CommandPalette, type CommandGroup } from '@anaya/ui';
 import { router } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { commandSections, hitSections, type SearchHit } from '../domain/commands';
+import { askSection, commandSections, hitSections, type SearchHit } from '../domain/commands';
 import { modules } from '../domain/modules';
 import { settingsSections } from '../domain/settings';
 import { isApple, shortcutFor, shortcutLabel } from '../domain/shortcuts';
@@ -9,9 +9,10 @@ import { isApple, shortcutFor, shortcutLabel } from '../domain/shortcuts';
 /** Waits this long after the last key before asking the server. */
 const SEARCH_DELAY_MS = 200;
 
-/** The ⌘K palette: every module, create action and Settings section, plus server search hits. */
+/** The ⌘K palette: Ask the Assistant, every module, create action and Settings section, plus server search hits. */
 export function AppPalette({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange(isOpen: boolean): void }) {
   const [hits, setHits] = useState<SearchHit[]>([]);
+  const [typed, setTyped] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const asked = useRef(0);
   const apple = typeof navigator !== 'undefined' && isApple(navigator.platform);
@@ -32,6 +33,7 @@ export function AppPalette({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
   const base = useMemo(() => commandSections(modules, settingsSections), []);
 
   const search = (text: string) => {
+    setTyped(text);
     clearTimeout(timer.current);
     const q = text.trim();
     const ask = ++asked.current;
@@ -50,7 +52,7 @@ export function AppPalette({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
     }, SEARCH_DELAY_MS);
   };
 
-  const groups: CommandGroup[] = [...base, ...hitSections(hits, modules)];
+  const groups: CommandGroup[] = [...askSection(typed, modules), ...base, ...hitSections(hits, modules)];
 
   return (
     <CommandPalette

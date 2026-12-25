@@ -113,3 +113,44 @@ export function hitSections(hits: SearchHit[], modules: Module[]): CommandSectio
     ];
   });
 }
+
+/**
+ * "Ask the Assistant". With nothing typed it is one of the palette's own commands; once two or more characters are
+ * typed it asks that text, landing on the Assistant with the composer filled in. Empty when the Assistant is off.
+ */
+export function askSection(text: string, modules: Module[]): CommandSection[] {
+  const module = modules.find((candidate) => candidate.id === 'assistant' && candidate.enabled);
+  if (!module) return [];
+  const question = text.trim();
+  if (question.length < 2) {
+    return [
+      {
+        id: 'ask',
+        label: 'Assistant',
+        items: [
+          {
+            id: '/assistant?ask=',
+            label: 'Ask the Assistant',
+            icon: module.icon,
+            hue: module.hue,
+            keywords: ['question', 'chat', 'brief', 'plan'],
+          },
+        ],
+      },
+    ];
+  }
+  return [
+    {
+      id: 'ask-text',
+      label: 'Assistant',
+      items: [
+        {
+          id: `/assistant?ask=${encodeURIComponent(question)}`,
+          label: `Ask the Assistant: ${question}`,
+          icon: module.icon,
+          hue: module.hue,
+        },
+      ],
+    },
+  ];
+}
