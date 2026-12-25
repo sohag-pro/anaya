@@ -84,4 +84,46 @@ pub static REGISTRY: &[Setting] = &[
         kind: Kind::Bool,
         default: "true",
     },
+    Setting {
+        key: "car.monitoring",
+        section: "car",
+        kind: Kind::Bool,
+        default: "true",
+    },
+    Setting {
+        key: "car.alert_overspeed",
+        section: "car",
+        kind: Kind::Bool,
+        default: "true",
+    },
+    Setting {
+        key: "car.alert_geofence",
+        section: "car",
+        kind: Kind::Bool,
+        default: "true",
+    },
+    Setting {
+        key: "car.alert_papers",
+        section: "car",
+        kind: Kind::Bool,
+        default: "true",
+    },
+    Setting {
+        key: "car.alert_service",
+        section: "car",
+        kind: Kind::Bool,
+        default: "true",
+    },
+    Setting {
+        key: "car.brief",
+        section: "car",
+        kind: Kind::Bool,
+        default: "true",
+    },
+    Setting {
+        key: "car.brief_hour",
+        section: "car",
+        kind: Kind::Int { min: 0, max: 23 },
+        default: "8",
+    },
 ];
