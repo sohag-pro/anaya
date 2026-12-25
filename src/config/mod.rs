@@ -4,6 +4,7 @@ pub mod car;
 pub mod claude;
 mod cors;
 mod database;
+pub mod engineer;
 pub mod github;
 pub mod internet;
 pub mod live;
