@@ -866,6 +866,57 @@ const sparkline: PropagationCase[] = [
   { token: '--sparkline-line', sentinel: color, component: 'Sparkline', select: '.a-sparkline:not([data-tone]) .a-sparkline-line', read: style('stroke'), expected: color },
 ];
 
+/** Waits for Leaflet, which loads in an effect, to draw the gallery's markers. */
+const mapReady = async () => {
+  for (let i = 0; i < 100; i++) {
+    if (document.querySelector('[data-gallery-render] .a-map-marker[data-pulse]') && document.querySelector('[data-gallery-render] .a-map-zoom')) return;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  throw new Error('the map never drew its markers');
+};
+const mapDark = async () => {
+  await mapReady();
+  const meta = document.createElement('meta');
+  meta.name = 'color-scheme';
+  meta.content = 'dark';
+  document.head.append(meta);
+};
+const big = '777px';
+const filter = 'blur(7px)';
+const ring = '.a-map-marker[data-pulse]';
+
+const map: PropagationCase[] = [
+  { token: '--map-block-size', sentinel: big, component: 'Map', select: '.a-map[data-size="regular"]', read: style('block-size'), expected: big },
+  { token: '--map-min-block-size', sentinel: big, component: 'Map', select: '.a-map[data-size="regular"]', read: style('block-size'), expected: big },
+  { token: '--map-block-size-tall', sentinel: big, component: 'Map', select: '.a-map[data-size="tall"]', read: style('block-size'), expected: big },
+  { token: '--map-min-block-size-tall', sentinel: big, component: 'Map', select: '.a-map[data-size="tall"]', read: style('block-size'), expected: big },
+  { token: '--map-radius', sentinel: length, component: 'Map', select: '.a-map-canvas', read: style('border-top-left-radius'), expected: length },
+  { token: '--map-background', sentinel: color, component: 'Map', select: '.a-map-canvas', read: style('background-color'), expected: color },
+  { token: '--map-tile-filter', sentinel: filter, component: 'Map', select: '.a-map-tiles', read: style('filter'), expected: filter, setup: mapReady },
+  { token: '--map-tile-filter-dark', sentinel: filter, component: 'Map', select: '.a-map-tiles', read: style('filter'), expected: filter, setup: mapDark },
+  { token: '--map-dot-size', sentinel: length, component: 'Map', select: '.a-map-dot', read: style('inline-size'), expected: length, setup: mapReady },
+  { token: '--map-arrow-size', sentinel: length, component: 'Map', select: '.a-map-arrow', read: style('inline-size'), expected: length, setup: mapReady },
+  { token: '--map-marker-ring-width', sentinel: length, component: 'Map', select: '.a-map-dot', read: style('border-top-width'), expected: length, setup: mapReady },
+  { token: '--map-marker-ring-color', sentinel: color, component: 'Map', select: '.a-map-dot', read: style('border-top-color'), expected: color, setup: mapReady },
+  { token: '--map-marker-shadow', sentinel: filter, component: 'Map', select: '.a-map-dot', read: style('filter'), expected: filter, setup: mapReady },
+  { token: '--map-pulse-scale', sentinel: '7', component: 'Map', select: ring, read: pseudo('--_pulse-to', '::before'), expected: '7', setup: mapReady },
+  { token: '--map-pulse-opacity', sentinel: '0.07', component: 'Map', select: ring, read: pseudo('--_pulse-from', '::before'), expected: '0.07', setup: mapReady },
+  { token: '--map-pulse-duration', sentinel: '7s', component: 'Map', select: ring, read: pseudo('animation-duration', '::before'), expected: '7s', setup: mapReady },
+  { token: '--map-pulse-iterations', sentinel: '7', component: 'Map', select: ring, read: pseudo('animation-iteration-count', '::before'), expected: '7', setup: mapReady },
+  { token: '--map-trail', sentinel: color, component: 'Map', select: '.a-map-trail', read: style('stroke'), expected: color, setup: mapReady },
+  { token: '--map-trail-stroke', sentinel: length, component: 'Map', select: '.a-map-trail', read: style('stroke-width'), expected: length, setup: mapReady },
+  { token: '--map-trail-dash', sentinel: length, component: 'Map', select: '.a-map-trail', read: style('stroke-dasharray'), expected: length, setup: mapReady },
+  { token: '--map-overlay-background', sentinel: color, component: 'Map', select: '.a-map-message', read: style('background-color'), expected: color },
+  { token: '--map-overlay-color', sentinel: color, component: 'Map', select: '.a-map-message', read: style('color'), expected: color },
+  { token: '--map-overlay-secondary-color', sentinel: color, component: 'Map', select: '.a-map-attribution', read: style('color'), expected: color },
+  { token: '--map-overlay-font', sentinel: font, component: 'Map', select: '.a-map-message', read: style('font-size'), expected: '21px' },
+  { token: '--map-overlay-padding', sentinel: length, component: 'Map', select: '.a-map-message', read: style('padding-top'), expected: length },
+  { token: '--map-overlay-radius', sentinel: length, component: 'Map', select: '.a-map-message', read: style('border-top-left-radius'), expected: length },
+  { token: '--map-overlay-shadow', sentinel: shadow, component: 'Map', select: '.a-map-message', read: style('box-shadow'), expected: shadowComputed },
+  { token: '--map-control-size', sentinel: length, component: 'Map', select: '.a-map-zoom > a', read: style('inline-size'), expected: length, setup: mapReady },
+  { token: '--map-attribution-font', sentinel: font, component: 'Map', select: '.a-map-attribution', read: style('font-size'), expected: '21px' },
+];
+
 const progressRing: PropagationCase[] = [
   { token: '--progress-ring-size', sentinel: length, component: 'ProgressRing', select: '.a-progress-ring-svg', read: style('inline-size'), expected: length, setup: regularViewport },
   { token: '--progress-ring-size-compact', sentinel: length, component: 'ProgressRing', select: '.a-progress-ring-svg', read: style('inline-size'), expected: length, setup: compactViewport },
@@ -1289,4 +1340,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...sparkline, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...system, ...dateTimeField];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...sparkline, ...map, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...system, ...dateTimeField];

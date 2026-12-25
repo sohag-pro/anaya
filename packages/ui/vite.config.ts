@@ -6,6 +6,8 @@ import { css, cssBuild } from './vite.shared.ts';
 export default defineConfig({
   root: fileURLToPath(new URL('./gallery', import.meta.url)),
   plugins: [react()],
+  // Map loads Leaflet in an effect. Listing it here bundles it up front, so the first map never reloads the page.
+  optimizeDeps: { include: ['leaflet'] },
   css,
   build: {
     ...cssBuild,
