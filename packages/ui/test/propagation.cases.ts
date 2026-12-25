@@ -804,6 +804,31 @@ const dayStrip: PropagationCase[] = [
 ];
 const dayStripForced: PropagationCase = { token: '--day-strip-forced-border', sentinel: forcedOutline, component: 'DayStrip', select: '.a-day-strip-day[data-tone="warning"]', read: style('border-top-width'), expected: length, setup: forcedColors };
 
+const lineChart: PropagationCase[] = [
+  { token: '--line-chart-block-size', sentinel: length, component: 'LineChart', select: '.a-line-chart-plot', read: style('block-size'), expected: length },
+  { token: '--line-chart-gap', sentinel: length, component: 'LineChart', select: '.a-line-chart', read: style('row-gap'), expected: length },
+  { token: '--line-chart-line', sentinel: color, component: 'LineChart', select: '.a-line-chart-line', read: style('stroke'), expected: color },
+  { token: '--line-chart-stroke', sentinel: length, component: 'LineChart', select: '.a-line-chart-line', read: style('stroke-width'), expected: length },
+  { token: '--line-chart-area-opacity', sentinel: '0.7', component: 'LineChart', select: '.a-line-chart-area', read: style('fill-opacity'), expected: '0.7' },
+  { token: '--line-chart-grid', sentinel: color, component: 'LineChart', select: '.a-line-chart-grid', read: style('stroke'), expected: color },
+  { token: '--line-chart-grid-stroke', sentinel: length, component: 'LineChart', select: '.a-line-chart-grid', read: style('stroke-width'), expected: length },
+  { token: '--line-chart-threshold', sentinel: color, component: 'LineChart', select: '.a-line-chart-threshold', read: style('stroke'), expected: color },
+  { token: '--line-chart-threshold-dash', sentinel: '7 7', component: 'LineChart', select: '.a-line-chart-threshold', read: style('stroke-dasharray'), expected: '7px, 7px' },
+  { token: '--line-chart-threshold-label-color', sentinel: color, component: 'LineChart', select: '.a-line-chart-threshold-label', read: style('color'), expected: color },
+  { token: '--line-chart-range', sentinel: color, component: 'LineChart', select: '.a-line-chart-range', read: style('background-color'), expected: color },
+  // The second sample outage lasts two minutes of a day, far under the sentinel width
+  { token: '--line-chart-range-min-size', sentinel: length, component: 'LineChart', select: '.a-line-chart-range:nth-child(2 of .a-line-chart-range)', read: style('inline-size'), expected: length },
+  { token: '--line-chart-crosshair', sentinel: color, component: 'LineChart', select: '.a-line-chart-crosshair', read: style('border-left-color'), expected: color },
+  { token: '--line-chart-dot-size', sentinel: length, component: 'LineChart', select: '.a-line-chart-dot', read: style('inline-size'), expected: length },
+  { token: '--line-chart-dot-ring', sentinel: forcedOutline, component: 'LineChart', select: '.a-line-chart-dot', read: style('border-top-width'), expected: length },
+  { token: '--line-chart-fade', sentinel: '777ms', component: 'LineChart', select: '.a-line-chart-crosshair', read: style('transition-duration'), expected: '0.777s' },
+  { token: '--line-chart-readout-font', sentinel: font, component: 'LineChart', select: '.a-line-chart-readout', read: style('font-size'), expected: '21px' },
+  { token: '--line-chart-readout-color', sentinel: color, component: 'LineChart', select: '.a-line-chart-readout', read: style('color'), expected: color },
+  { token: '--line-chart-caption-font', sentinel: font, component: 'LineChart', select: '.a-line-chart-captions, .a-line-chart-threshold-label', read: style('font-size'), expected: '21px' },
+  { token: '--line-chart-caption-tracking', sentinel: length, component: 'LineChart', select: '.a-line-chart-captions, .a-line-chart-readout', read: style('letter-spacing'), expected: length },
+  { token: '--line-chart-caption-color', sentinel: color, component: 'LineChart', select: '.a-line-chart-captions', read: style('color'), expected: color },
+];
+
 const progressRing: PropagationCase[] = [
   { token: '--progress-ring-size', sentinel: length, component: 'ProgressRing', select: '.a-progress-ring-svg', read: style('inline-size'), expected: length, setup: regularViewport },
   { token: '--progress-ring-size-compact', sentinel: length, component: 'ProgressRing', select: '.a-progress-ring-svg', read: style('inline-size'), expected: length, setup: compactViewport },
@@ -1227,4 +1252,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...system, ...dateTimeField];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...system, ...dateTimeField];

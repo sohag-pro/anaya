@@ -738,6 +738,7 @@ The target catalog for version 1 of `@anaya/ui`. A component is built when a scr
 | `ProgressRing` | Usage ring (R1 Claude usage) |
 | `Meter` | Segmented bar (R1 budget by category) |
 | `DayStrip` | One thin bar per day for a service's daily status, oldest on the left and today on the right, with optional captions under the ends. Bars use the tone marks, and a day with no data yet uses a quiet fill. Screen readers get a labelled list with one item per day that reads the day's label, which is also its tooltip. The bars take no focus because they are not controls. It sits on a card, a sheet or a list row, which is where its bars reach 3:1. |
+| `LineChart` | A time series: a line with a soft area, a dot on the latest reading, gridlines, dashed warning thresholds and shaded critical ranges such as outages. A gap in the readings breaks the line. Pointer, touch and arrow keys move a crosshair and a readout of time, value and range. Screen readers get one slider that reads each point, plus a short summary of the lowest, highest and latest readings, the thresholds and the ranges. |
 | `StatusLabel` | Dot plus text, such as "Building" with a live dot (R1) |
 | `Spinner` | Indeterminate activity |
 | `Skeleton` | Loading placeholder shaped like the content |

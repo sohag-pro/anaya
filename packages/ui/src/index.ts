@@ -94,6 +94,8 @@ export { Meter } from './components/Meter/Meter';
 export type { MeterProps, MeterSegment } from './components/Meter/Meter';
 export { DayStrip, dayStripTones } from './components/DayStrip/DayStrip';
 export type { DayStripDay, DayStripProps, DayStripTone } from './components/DayStrip/DayStrip';
+export { LineChart } from './components/LineChart/LineChart';
+export type { LineChartPoint, LineChartProps, LineChartRange, LineChartThreshold } from './components/LineChart/LineChart';
 export { ProgressRing } from './components/ProgressRing/ProgressRing';
 export type { ProgressRingProps } from './components/ProgressRing/ProgressRing';
 export { StatusLabel } from './components/StatusLabel/StatusLabel';
