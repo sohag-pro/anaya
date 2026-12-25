@@ -132,4 +132,11 @@ pub static REGISTRY: &[Setting] = &[
         kind: Kind::Bool,
         default: "true",
     },
+    // SMS: push each one-time code to the owner's browsers.
+    Setting {
+        key: "sms.otp_push",
+        section: "sms",
+        kind: Kind::Bool,
+        default: "true",
+    },
 ];
