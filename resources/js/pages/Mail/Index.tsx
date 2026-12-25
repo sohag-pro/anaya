@@ -25,6 +25,7 @@ import {
   Switch,
   Symbol,
   Text,
+  useShell,
   TextField,
 } from '@anaya/ui';
 import {
@@ -133,15 +134,17 @@ export default function MailIndex() {
 function Feed({ props, base }: { props: Props; base: Query }) {
   const { mails, counts, filter, pagination } = props;
   const pages = Math.max(1, Math.ceil(pagination.total / pagination.perPage));
+  const compact = useShell().densityComputed === 'compact';
+  const choices = filters.map((id) => ({ id, label: `${filterLabel[id]} ${counts[id]}` }));
+  const pick = (key: string | number | null) => key !== null && visit({ v: key === 'all' ? undefined : String(key) });
   return (
     <Section title={filterLabel[filter]} count={pagination.total}>
       <Stack gap="lg">
-        <SegmentedControl
-          label="Filter by verdict"
-          items={filters.map((id) => ({ id, label: `${filterLabel[id]} ${counts[id]}` }))}
-          selectedKey={filter}
-          onSelectionChange={(key) => visit({ v: key === 'all' ? undefined : key })}
-        />
+        {compact ? (
+          <Select label="Show" items={choices} selectedKey={filter} onSelectionChange={pick} />
+        ) : (
+          <SegmentedControl label="Filter by verdict" items={choices} selectedKey={filter} onSelectionChange={pick} />
+        )}
         {mails.length ? (
           <List>
             {mails.map((mail) => (
