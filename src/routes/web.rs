@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    auth, backups, deadlines, home, internet, more, power, privacy, push, server, services, settings, tasks,
+    auth, backups, car, deadlines, home, internet, more, power, privacy, push, server, services, settings, tasks,
 };
 use crate::http::middleware::ensure_two_factor;
 
@@ -44,6 +44,15 @@ pub fn routes(route: &mut Router) {
             route.get("/backups/drive/connect", backups::connect);
             route.get("/backups/drive/callback", backups::callback);
             route.post("/backups/drive/unlink", backups::unlink);
+            route.get("/car", car::index);
+            route.post("/car/sync", car::sync);
+            route.get("/car/{id}", car::show);
+            route.post("/car/{id}/active", car::toggle_active);
+            route.post("/car/{id}/documents", car::store_document);
+            route.put("/car/{id}/documents/{document}", car::update_document);
+            route.delete("/car/{id}/documents/{document}", car::destroy_document);
+            route.post("/car/{id}/services", car::store_service);
+            route.delete("/car/{id}/services/{service}", car::destroy_service);
             route.get("/power", power::show);
             route.get("/server", server::show);
             route.post("/server/refresh", server::refresh);

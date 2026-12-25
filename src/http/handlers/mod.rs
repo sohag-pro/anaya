@@ -1,5 +1,6 @@
 pub mod auth;
 pub mod backups;
+pub mod car;
 pub mod deadlines;
 pub mod home;
 pub mod internet;
