@@ -38,6 +38,7 @@ import {
 import { formatRelative } from '@/lib/format';
 import { NoteCapture, type CaptureSeed } from '@/patterns/NoteCapture';
 import { useLive } from '@/lib/live';
+import { takeCreate } from '@/lib/url';
 
 interface Props {
   items: Item[];
@@ -117,7 +118,7 @@ export default function NotesIndex() {
   useLive(['notes']);
   const { items, hasMore, inFlight: flight, counts, trashed, query, status, error } = usePage<Props>().props;
   const [q, setQ] = useState(query.q ?? '');
-  const [capture, setCapture] = useState<CaptureSeed | null>(null);
+  const [capture, setCapture] = useState<CaptureSeed | null>(() => (takeCreate() ? { tab: 'text' } : null));
   const first = useRef(true);
   const compact = useShell().densityComputed === 'compact';
   const busy = flight.some((note) => inFlight(note.status));

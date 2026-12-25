@@ -44,6 +44,7 @@ import {
 import { countdown, splitUpcoming, urgencyTone, type Deadline, type Deadlines } from '@/domain/deadlines';
 import { formatDay, formatDue, formatRelative } from '@/lib/format';
 import { useLive } from '@/lib/live';
+import { takeCreate } from '@/lib/url';
 
 type View = 'inbox' | 'active' | 'deadlines' | 'done';
 
@@ -71,6 +72,7 @@ export default function TasksIndex() {
   const compact = useShell().densityComputed === 'compact';
   // A notification opens the task it is about: /tasks?task=12.
   const [editing, setEditing] = useState<Task | 'new' | null>(() => {
+    if (takeCreate()) return 'new';
     const id = Number(new URLSearchParams(window.location.search).get('task'));
     return (id && tasks.find((candidate) => candidate.id === id)) || null;
   });

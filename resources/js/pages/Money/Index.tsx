@@ -49,6 +49,7 @@ import {
 import { formatDate, formatMoney } from '@/lib/format';
 import { BudgetList } from '@/patterns/BudgetList';
 import { useLive } from '@/lib/live';
+import { takeCreate } from '@/lib/url';
 
 interface Option {
   value: string;
@@ -131,7 +132,7 @@ export default function MoneyIndex() {
   useLive(['money']);
   const props = usePage<Props>().props;
   const { summary, budgets, pending, expenses, pagination, breakdown, filters, status, error } = props;
-  const [editing, setEditing] = useState<Expense | 'new' | null>(null);
+  const [editing, setEditing] = useState<Expense | 'new' | null>(() => (takeCreate() ? 'new' : null));
   usePoll(20_000, { only: ['pending', 'summary'] });
 
   const go = (changes: Query) => {
