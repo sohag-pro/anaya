@@ -4,7 +4,7 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     auth, backups, calendar, car, claude, deadlines, github, home, internet, mail, money, more, notes, ops, people,
-    power, privacy, push, repositories, search, server, services, settings, sms, tasks,
+    power, privacy, prompts, push, repositories, reviews, search, server, services, settings, sms, tasks,
 };
 use crate::http::middleware::ensure_two_factor;
 
@@ -143,6 +143,19 @@ pub fn routes(route: &mut Router) {
             route.put("/repositories/{id}", repositories::update);
             route.delete("/repositories/{id}", repositories::destroy);
             route.delete("/repositories/{id}/lessons/{lesson}", repositories::destroy_lesson);
+            route.get("/reviews", reviews::index);
+            route.post("/reviews", reviews::store);
+            route.get("/reviews/prompts", prompts::index);
+            route.get("/reviews/prompts/{key}", prompts::show);
+            route.put("/reviews/prompts/{key}", prompts::update);
+            route.post("/reviews/prompts/{key}/versions", prompts::store_version);
+            route.post("/reviews/prompts/{key}/versions/{id}/activate", prompts::activate);
+            route.get("/reviews/{id}", reviews::show);
+            route.post("/reviews/{id}/retry", reviews::retry);
+            route.post("/reviews/{id}/runs/{run}/retry", reviews::retry_run);
+            route.post("/reviews/{id}/findings/{finding}/flip", reviews::flip);
+            route.post("/reviews/{id}/{action}", reviews::act);
+            route.get("/settings/reviews", reviews::settings);
             route.get("/settings/github", github::settings);
             route.post("/settings/github/check", github::check);
             route.get("/power", power::show);
