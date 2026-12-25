@@ -1,9 +1,11 @@
+mod car;
 mod deadlines;
 mod internet;
 mod power;
 mod server;
 mod services;
 
+pub use car::car;
 pub use deadlines::deadlines;
 pub use internet::internet;
 pub use power::power;
