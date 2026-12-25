@@ -1328,6 +1328,15 @@ const select: PropagationCase[] = [
   { token: '--select-item-check-color', sentinel: color, component: 'Select', select: '.a-select-item-check', read: style('color'), expected: color, setup: async () => void (await waitForSelectItem()) },
 ];
 
+const prose: PropagationCase[] = [
+  { token: '--prose-font', sentinel: font, component: 'Prose', select: '.a-prose', read: style('font-size'), expected: '21px' },
+  { token: '--prose-tracking', sentinel: length, component: 'Prose', select: '.a-prose:not([data-mono])', read: style('letter-spacing'), expected: length, unchanged: '.a-prose[data-mono]' },
+  { token: '--prose-color', sentinel: color, component: 'Prose', select: '.a-prose', read: style('color'), expected: color },
+  { token: '--prose-mono-family', sentinel: 'serif', component: 'Prose', select: '.a-prose[data-mono]', read: style('font-family'), expected: 'serif', unchanged: '.a-prose:not([data-mono])' },
+  { token: '--prose-mono-tracking', sentinel: length, component: 'Prose', select: '.a-prose[data-mono]', read: style('letter-spacing'), expected: length, unchanged: '.a-prose:not([data-mono])' },
+  { token: '--prose-measure', sentinel: length, component: 'Prose', select: '.a-prose', read: style('max-width'), expected: length },
+];
+
 const system: PropagationCase[] = [
   {
     token: '--type-body',
@@ -1340,4 +1349,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...sparkline, ...map, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...system, ...dateTimeField];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...sparkline, ...map, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...prose, ...system, ...dateTimeField];
