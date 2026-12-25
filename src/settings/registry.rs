@@ -170,4 +170,23 @@ pub static REGISTRY: &[Setting] = &[
         kind: Kind::Int { min: 0, max: 23 },
         default: "8",
     },
+    // Claude: alerts for logins, credit and limits, and the levels at which background work waits.
+    Setting {
+        key: "claude.alerts",
+        section: "claude",
+        kind: Kind::Bool,
+        default: "true",
+    },
+    Setting {
+        key: "claude.session_level",
+        section: "claude",
+        kind: Kind::Int { min: 50, max: 100 },
+        default: "85",
+    },
+    Setting {
+        key: "claude.weekly_level",
+        section: "claude",
+        kind: Kind::Int { min: 50, max: 100 },
+        default: "95",
+    },
 ];

@@ -108,6 +108,20 @@ fn schedule(schedule: &mut Schedule) {
         .hourly()
         .without_overlapping();
     schedule.call(prune_mail).name("mail-prune").cron("37 3 * * *");
+    schedule
+        .call(probe_claude_limits)
+        .name("claude-limits")
+        .every_minute()
+        .without_overlapping_for(5.minutes());
+    schedule
+        .call(crate::claude::limits::prune)
+        .name("claude-prune")
+        .cron("47 3 * * *");
+}
+
+async fn probe_claude_limits() -> laravel::Result<()> {
+    // A failed probe is saved in the snapshot for the Claude screen; only database errors fail the run.
+    crate::claude::limits::probe().await.map(|_| ())
 }
 
 async fn poll_mail() -> laravel::Result<()> {

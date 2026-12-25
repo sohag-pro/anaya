@@ -61,6 +61,26 @@ async fn needs(user: &User) -> laravel::Result<Vec<Value>> {
             "See server",
         ));
     }
+    if crate::claude::login::any_down().await? {
+        out.push(need(
+            "claude-login",
+            "settings",
+            "Claude is signed out".into(),
+            "Renew the login so Claude calls and the plan limits work again.",
+            "/settings/claude",
+            "Fix",
+        ));
+    }
+    if let Some(window) = crate::claude::limits::locked().await?.first() {
+        out.push(need(
+            "claude-limits",
+            "settings",
+            format!("Claude's {} limit is used up", window.label.to_lowercase()),
+            "Background Claude work waits until the window resets.",
+            "/settings/claude",
+            "See limits",
+        ));
+    }
     if crate::backups::badge().await? > 0 {
         out.push(need(
             "backups",

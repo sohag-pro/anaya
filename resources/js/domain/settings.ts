@@ -67,6 +67,13 @@ export const settingsSections: SettingsSection[] = [
     route: '/settings/sms',
   },
   {
+    title: 'Claude',
+    subtitle: 'Sign-in, billing and plan limits',
+    icon: 'assistant',
+    hue: 'purple',
+    route: '/settings/claude',
+  },
+  {
     title: 'GitHub',
     subtitle: 'The gh sign-in, token scopes and rate limit',
     icon: 'branch',

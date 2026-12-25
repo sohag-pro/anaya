@@ -2,6 +2,7 @@ pub mod auth;
 pub mod backups;
 pub mod calendar;
 pub mod car;
+pub mod claude;
 pub mod deadlines;
 pub mod github;
 pub mod home;
