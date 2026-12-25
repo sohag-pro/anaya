@@ -1,6 +1,7 @@
 mod car;
 mod deadlines;
 mod internet;
+mod mail;
 mod money;
 mod notes;
 mod people;
@@ -11,6 +12,7 @@ mod services;
 pub use car::car;
 pub use deadlines::deadlines;
 pub use internet::internet;
+pub use mail::mail;
 pub use money::money;
 pub use notes::notes;
 pub use people::people;
