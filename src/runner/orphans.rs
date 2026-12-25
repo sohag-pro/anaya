@@ -9,7 +9,7 @@
 use std::collections::{HashMap, HashSet};
 
 use laravel::time::{Timestamp, ToSpan};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use super::engine::Container;
 use crate::models::{EnvState, RunnerEnvironment};
@@ -20,7 +20,7 @@ pub const EGRESS_CONTAINER: &str = "anaya-egress";
 pub const CREDPROXY_CONTAINER: &str = "anaya-credproxy";
 
 /// Why a container is an orphan.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Reason {
     /// Labelled with an owner that no longer exists.
