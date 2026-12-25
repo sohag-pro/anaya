@@ -67,7 +67,16 @@ export const modules: Module[] = [
     enabled: false,
   },
   { id: 'notes', label: 'Notes', icon: 'notes', hue: 'yellow', group: 'Life', route: '/notes', enabled: false },
-  { id: 'people', label: 'People', icon: 'people', hue: 'pink', group: 'Life', route: '/people', enabled: false },
+  {
+    id: 'people',
+    label: 'People',
+    icon: 'people',
+    hue: 'pink',
+    group: 'Life',
+    route: '/people',
+    badge: 'overdue',
+    enabled: true,
+  },
   { id: 'money', label: 'Money', icon: 'money', hue: 'mint', group: 'Life', route: '/money', enabled: false },
   { id: 'mail', label: 'Mail', icon: 'mail', hue: 'blue', group: 'Life', route: '/mail', enabled: false },
   {
