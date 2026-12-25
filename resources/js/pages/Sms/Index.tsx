@@ -10,12 +10,14 @@ import {
   PageHeader,
   Row,
   SearchField,
+  SegmentedControl,
   Section,
   Select,
   Sheet,
   Stack,
   StatusLabel,
   Text,
+  useShell,
 } from '@anaya/ui';
 import { classChip, classes, deviceLine, expenseHref, outcomeLine, preview, type SmsMessage } from '@/domain/sms';
 import { formatDateTime, formatRelative } from '@/lib/format';
@@ -36,6 +38,7 @@ export default function SmsIndex() {
   const [open, setOpen] = useState<SmsMessage | null>(null);
   const first = useRef(true);
   const pages = Math.max(1, Math.ceil(pagination.total / pagination.perPage));
+  const compact = useShell().densityComputed === 'compact';
 
   const go = (changes: Partial<{ class: string | null; q: string; page: number }>) => {
     const next = { class: filters.class, q, page: 1, ...changes };
@@ -45,6 +48,8 @@ export default function SmsIndex() {
     if (next.page > 1) params.page = String(next.page);
     router.get('/sms', params, keep);
   };
+  const shown = [{ id: 'all', label: 'All' }, ...classes];
+  const pick = (key: string | number | null) => key !== null && go({ class: key === 'all' ? null : String(key) });
 
   // Search as the owner types, a beat after the last key.
   useEffect(() => {
@@ -62,17 +67,14 @@ export default function SmsIndex() {
   return (
     <Page>
       <Head title="SMS" />
-      <PageHeader
-        title="SMS"
-        subtitle={pagination.total === 1 ? '1 message' : `${pagination.total} messages`}
-      />
+      <PageHeader title="SMS" subtitle={pagination.total === 1 ? '1 message' : `${pagination.total} messages`} />
       <Stack gap="section">
         {configured ? null : (
           <Banner tone="info">
             SMS forwarding is off. Set SMS_INGEST_TOKEN and point the gateway app on your phone at /api/sms/ingest.
           </Banner>
         )}
-        <Row gap="md">
+        <Stack gap="md">
           <SearchField
             variant="inline"
             aria-label="Search by sender"
@@ -80,13 +82,17 @@ export default function SmsIndex() {
             value={q}
             onChange={setQ}
           />
-          <Select
-            label="Show"
-            items={[{ id: 'all', label: 'All' }, ...classes]}
-            selectedKey={filters.class ?? 'all'}
-            onSelectionChange={(key) => key !== null && go({ class: key === 'all' ? null : String(key) })}
-          />
-        </Row>
+          {compact ? (
+            <Select label="Show" items={shown} selectedKey={filters.class ?? 'all'} onSelectionChange={pick} />
+          ) : (
+            <SegmentedControl
+              label="Show"
+              items={shown}
+              selectedKey={filters.class ?? 'all'}
+              onSelectionChange={pick}
+            />
+          )}
+        </Stack>
 
         <Section title="Messages" count={pagination.total || undefined}>
           {messages.length ? (
