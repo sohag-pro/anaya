@@ -14,6 +14,7 @@ pub mod people;
 pub mod power;
 pub mod privacy;
 pub mod push;
+pub mod repositories;
 pub mod server;
 pub mod services;
 pub mod settings;
