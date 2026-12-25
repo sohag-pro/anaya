@@ -36,6 +36,7 @@ export const modules: Module[] = [
     hue: 'orange',
     group: 'Engineering',
     route: '/reviews',
+    badge: 'waiting for you',
     enabled: true,
   },
   {
