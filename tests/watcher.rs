@@ -253,3 +253,16 @@ async fn a_watcher_turned_off_does_nothing(app: Application) -> laravel::Result<
         .equals("watching", serde_json::Value::Null);
     Ok(())
 }
+
+#[laravel::test]
+async fn the_seeder_adds_looks_and_an_automatic_review(_app: Application) -> laravel::Result<()> {
+    app::seeders::reviews().await?;
+    assert_eq!(WatcherRun::query().count().await?, 4);
+    let auto = Review::query()
+        .filter(Review::source.eq(ReviewSource::Auto))
+        .get()
+        .await?;
+    assert!(!auto.is_empty());
+    assert!(auto.iter().all(|review| review.status == ReviewStatus::AwaitingApproval));
+    Ok(())
+}
