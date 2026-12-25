@@ -3,6 +3,7 @@ pub mod backups;
 pub mod calendar;
 pub mod car;
 pub mod deadlines;
+pub mod github;
 pub mod home;
 pub mod internet;
 pub mod mail;

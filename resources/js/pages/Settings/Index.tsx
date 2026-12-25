@@ -68,6 +68,13 @@ const sections: SettingsSection[] = [
     route: '/settings/sms',
   },
   {
+    title: 'GitHub',
+    subtitle: 'The gh sign-in, token scopes and rate limit',
+    icon: 'branch',
+    hue: 'indigo',
+    route: '/settings/github',
+  },
+  {
     title: 'Activity',
     subtitle: 'Background work and failures',
     icon: 'services',
