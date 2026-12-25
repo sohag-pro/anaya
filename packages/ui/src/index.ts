@@ -96,6 +96,8 @@ export { DayStrip, dayStripTones } from './components/DayStrip/DayStrip';
 export type { DayStripDay, DayStripProps, DayStripTone } from './components/DayStrip/DayStrip';
 export { LineChart } from './components/LineChart/LineChart';
 export type { LineChartPoint, LineChartProps, LineChartRange, LineChartThreshold } from './components/LineChart/LineChart';
+export { BarChart, barChartTones } from './components/BarChart/BarChart';
+export type { BarChartBar, BarChartProps, BarChartTone } from './components/BarChart/BarChart';
 export { ProgressRing } from './components/ProgressRing/ProgressRing';
 export type { ProgressRingProps } from './components/ProgressRing/ProgressRing';
 export { StatusLabel } from './components/StatusLabel/StatusLabel';

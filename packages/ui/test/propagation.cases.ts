@@ -829,6 +829,36 @@ const lineChart: PropagationCase[] = [
   { token: '--line-chart-caption-color', sentinel: color, component: 'LineChart', select: '.a-line-chart-captions', read: style('color'), expected: color },
 ];
 
+/** Gives every bar with a value a zero share, so each one shows the smallest size. */
+const flattenBars = async () => {
+  for (const bar of document.querySelectorAll<HTMLElement>('[data-gallery-render] .a-bar-chart-bar:not([data-tone="none"])')) bar.style.setProperty('--_value', '0');
+};
+
+/** Hovers the first bar and stops the fade, so the others read their resting opacity at once. */
+const hoverFirstBar = async () => {
+  for (const fill of document.querySelectorAll<HTMLElement>('[data-gallery-render] .a-bar-chart-fill')) fill.style.transition = 'none';
+  await userEvent.hover(document.querySelector('[data-gallery-render] .a-bar-chart-bar')!);
+};
+
+const barChart: PropagationCase[] = [
+  { token: '--bar-chart-block-size', sentinel: length, component: 'BarChart', select: '.a-bar-chart-bars', read: style('block-size'), expected: length },
+  { token: '--bar-chart-gap', sentinel: length, component: 'BarChart', select: '.a-bar-chart-bars', read: style('column-gap'), expected: length },
+  { token: '--bar-chart-radius', sentinel: length, component: 'BarChart', select: '.a-bar-chart-fill', read: style('border-top-left-radius'), expected: length },
+  { token: '--bar-chart-bar', sentinel: color, component: 'BarChart', select: '.a-bar-chart-bar:not([data-tone]) .a-bar-chart-fill', read: style('background-color'), expected: color },
+  { token: '--bar-chart-critical', sentinel: color, component: 'BarChart', select: '.a-bar-chart-bar[data-tone="critical"] .a-bar-chart-fill', read: style('background-color'), expected: color },
+  { token: '--bar-chart-none', sentinel: color, component: 'BarChart', select: '.a-bar-chart-bar[data-tone="none"] .a-bar-chart-fill', read: style('background-color'), expected: color },
+  { token: '--bar-chart-none-size', sentinel: length, component: 'BarChart', select: '.a-bar-chart-bar[data-tone="none"] .a-bar-chart-fill', read: style('block-size'), expected: length },
+  { token: '--bar-chart-min-size', sentinel: length, component: 'BarChart', select: '.a-bar-chart-bar:not([data-tone="none"]) .a-bar-chart-fill', read: style('block-size'), expected: length, setup: flattenBars },
+  { token: '--bar-chart-rest-opacity', sentinel: '0.7', component: 'BarChart', select: '.a-bar-chart-bar:not([data-active]) .a-bar-chart-fill', read: style('opacity'), expected: '0.7', setup: hoverFirstBar },
+  { token: '--bar-chart-fade', sentinel: '777ms', component: 'BarChart', select: '.a-bar-chart-fill', read: style('transition-duration'), expected: '0.777s' },
+  { token: '--bar-chart-caption-gap', sentinel: length, component: 'BarChart', select: '.a-bar-chart', read: style('row-gap'), expected: length },
+  { token: '--bar-chart-readout-font', sentinel: font, component: 'BarChart', select: '.a-bar-chart-readout', read: style('font-size'), expected: '21px' },
+  { token: '--bar-chart-readout-color', sentinel: color, component: 'BarChart', select: '.a-bar-chart-readout', read: style('color'), expected: color },
+  { token: '--bar-chart-caption-font', sentinel: font, component: 'BarChart', select: '.a-bar-chart-captions', read: style('font-size'), expected: '21px' },
+  { token: '--bar-chart-caption-tracking', sentinel: length, component: 'BarChart', select: '.a-bar-chart-captions, .a-bar-chart-readout', read: style('letter-spacing'), expected: length },
+  { token: '--bar-chart-caption-color', sentinel: color, component: 'BarChart', select: '.a-bar-chart-captions', read: style('color'), expected: color },
+];
+
 const progressRing: PropagationCase[] = [
   { token: '--progress-ring-size', sentinel: length, component: 'ProgressRing', select: '.a-progress-ring-svg', read: style('inline-size'), expected: length, setup: regularViewport },
   { token: '--progress-ring-size-compact', sentinel: length, component: 'ProgressRing', select: '.a-progress-ring-svg', read: style('inline-size'), expected: length, setup: compactViewport },
@@ -1252,4 +1282,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...system, ...dateTimeField];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...system, ...dateTimeField];

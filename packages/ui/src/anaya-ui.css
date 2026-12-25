@@ -38,6 +38,7 @@
 @import "./tokens/components/meter.css" layer(tokens);
 @import "./tokens/components/day-strip.css" layer(tokens);
 @import "./tokens/components/line-chart.css" layer(tokens);
+@import "./tokens/components/bar-chart.css" layer(tokens);
 @import "./tokens/components/progress-ring.css" layer(tokens);
 @import "./tokens/components/status-label.css" layer(tokens);
 @import "./tokens/components/text-field.css" layer(tokens);
@@ -90,6 +91,7 @@
 @import "./components/Meter/meter.css" layer(components);
 @import "./components/DayStrip/day-strip.css" layer(components);
 @import "./components/LineChart/line-chart.css" layer(components);
+@import "./components/BarChart/bar-chart.css" layer(components);
 @import "./components/ProgressRing/progress-ring.css" layer(components);
 @import "./components/StatusLabel/status-label.css" layer(components);
 @import "./components/TextField/text-field.css" layer(components);

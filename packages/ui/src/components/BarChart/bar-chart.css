@@ -1,0 +1,96 @@
+.a-bar-chart-bar[data-tone="critical"] { --_fill: var(--bar-chart-critical); }
+
+.a-bar-chart-bar[data-tone="none"] {
+  --_fill: var(--bar-chart-none);
+  --_size: var(--bar-chart-none-size);
+}
+
+.a-bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bar-chart-caption-gap);
+  inline-size: 100%;
+}
+
+.a-bar-chart-readout {
+  font: var(--bar-chart-readout-font);
+  letter-spacing: var(--bar-chart-caption-tracking);
+  /* After the font shorthand, which resets font-variant-numeric. */
+  font-variant-numeric: tabular-nums;
+  color: var(--bar-chart-readout-color);
+}
+
+.a-bar-chart-bars {
+  display: flex;
+  gap: var(--bar-chart-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  block-size: var(--bar-chart-block-size);
+}
+
+/* Each bar takes an equal share of the width and the full height, so the whole column answers the pointer */
+.a-bar-chart-bar {
+  /* The component sets the bar's share of the largest value inline */
+  --_value: 0;
+
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  min-inline-size: 0;
+  border-radius: var(--bar-chart-radius);
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.a-bar-chart-fill {
+  inline-size: 100%;
+  block-size: var(--_size, max(var(--bar-chart-min-size), calc(var(--_value) * 100%)));
+  border-radius: var(--bar-chart-radius);
+  background: var(--_fill, var(--bar-chart-bar));
+  transition: opacity var(--bar-chart-fade);
+}
+
+/* While one bar is read, the others step back */
+.a-bar-chart-bars:has([data-active]) .a-bar-chart-bar:not([data-active]) .a-bar-chart-fill {
+  opacity: var(--bar-chart-rest-opacity);
+}
+
+/* Read by screen readers, invisible to everyone else */
+.a-bar-chart-text {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.a-bar-chart-captions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--bar-chart-caption-gap);
+  font: var(--bar-chart-caption-font);
+  letter-spacing: var(--bar-chart-caption-tracking);
+  color: var(--bar-chart-caption-color);
+}
+
+/* Forced colors repaint backgrounds as Canvas, so the bars keep system colors: critical in the highlight color */
+@media (forced-colors: active) {
+  .a-bar-chart-fill {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .a-bar-chart-bar[data-tone="critical"] .a-bar-chart-fill {
+    background: Highlight;
+  }
+
+  .a-bar-chart-bar[data-tone="none"] .a-bar-chart-fill {
+    background: GrayText;
+  }
+}
