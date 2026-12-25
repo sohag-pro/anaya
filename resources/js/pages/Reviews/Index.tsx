@@ -36,6 +36,7 @@ import {
   type ReviewFilter,
   type ReviewRow,
 } from '@/domain/reviews';
+import { startLine } from '@/domain/watcher';
 import { formatRelative } from '@/lib/format';
 import { useLive } from '@/lib/live';
 
@@ -48,6 +49,7 @@ interface Props {
   reviews: ReviewRow[];
   repositories: RepoChoice[];
   gate: boolean;
+  watching: number | null;
   pulls?: Pulls;
   status: string | null;
   error: string | null;
@@ -58,7 +60,7 @@ const filters: ReviewFilter[] = ['all', 'needs_you', 'running', 'done'];
 
 export default function ReviewsIndex() {
   useLive(['reviews']);
-  const { reviews, repositories, gate, pulls, status, error } = usePage<Props>().props;
+  const { reviews, repositories, gate, watching, pulls, status, error } = usePage<Props>().props;
   const compact = useShell().densityComputed === 'compact';
   const [filter, setFilter] = useState<ReviewFilter>('all');
   const [search, setSearch] = useState('');
@@ -110,7 +112,9 @@ export default function ReviewsIndex() {
                   return (
                     <ListRow
                       key={review.id}
-                      leading={<Symbol icon="reviews" hue={statusTone(review.status) === 'neutral' ? 'gray' : 'orange'} />}
+                      leading={
+                        <Symbol icon="reviews" hue={statusTone(review.status) === 'neutral' ? 'gray' : 'orange'} />
+                      }
                       title={review.title || `${review.repo}#${review.number}`}
                       subtitle={
                         <Stack gap="xs">
@@ -137,9 +141,7 @@ export default function ReviewsIndex() {
               </Text>
             )}
             <Text variant="footnote" color="secondary">
-              {gate
-                ? 'New reviews wait for your approval unless you start them yourself. Change this in Settings.'
-                : 'Reviews start straight away. You can turn the approval gate on in Settings.'}
+              {startLine(gate, watching)}
             </Text>
           </Stack>
         </Section>
@@ -222,7 +224,11 @@ function StartSheet({ isOpen, repositories, pulls, gate, onClose }: StartSheetPr
                 items={pullChoices}
                 selectedKey={picked ? picked.url : null}
                 onSelectionChange={(key) => key && form.setData('url', key)}
-                description={picked ? `${picked.author ?? 'Unknown author'} · updated ${formatRelative(picked.updatedAt)}` : undefined}
+                description={
+                  picked
+                    ? `${picked.author ?? 'Unknown author'} · updated ${formatRelative(picked.updatedAt)}`
+                    : undefined
+                }
               />
             ) : (
               <Text color="secondary">This repository has no open pull requests.</Text>

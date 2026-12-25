@@ -96,7 +96,7 @@ export const settingsSections: SettingsSection[] = [
   },
   {
     title: 'Reviews',
-    subtitle: 'The approval gate for pull request reviews',
+    subtitle: 'The approval gate and the watcher that starts reviews by itself',
     icon: 'reviews',
     hue: 'orange',
     route: '/settings/reviews',
