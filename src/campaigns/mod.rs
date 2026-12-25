@@ -22,6 +22,7 @@ pub mod events;
 pub mod fake;
 pub mod feedback;
 pub mod issues;
+pub mod lane;
 pub mod planning;
 pub mod tick;
 
