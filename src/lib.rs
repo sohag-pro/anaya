@@ -1,6 +1,7 @@
 mod app;
 pub mod assistant;
 pub mod backups;
+pub mod campaigns;
 pub mod car;
 pub mod claude;
 pub mod config;
@@ -10,6 +11,7 @@ pub mod events;
 pub mod expenses;
 pub mod github;
 pub mod http;
+pub mod inbox;
 pub mod internet;
 pub mod listeners;
 pub mod live;
