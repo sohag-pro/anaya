@@ -10,10 +10,11 @@ use serde_json::json;
 
 use crate::config::live::Live;
 use crate::models::{
-    AssistantMessage, AssistantSession, BackupRun, ContactEvent, DeadlineEvent, Expense, GridOutage, GridState,
-    MailMessage, NetworkDevice, Note, NotePacket, Person, PromptVersion, RepoLesson, Repository, Review, ReviewFinding,
-    ReviewRun, RunnerEnvironment, RunnerRun, SecurityAlert, ServerSnapshot, SmsMessage, Specialist, Task,
-    UptimeMonitor, VehicleDocument, VehicleService, WanOutage, WanSpeedTest, WatcherRun, WhatsAppMessage,
+    AssistantMessage, AssistantSession, BackupRun, Campaign, CampaignCard, CampaignEvent, CampaignFeedback,
+    CampaignTask, ContactEvent, DeadlineEvent, Expense, GridOutage, GridState, MailMessage, NetworkDevice, Note,
+    NotePacket, Person, PromptVersion, RepoLesson, Repository, Review, ReviewFinding, ReviewRun, RunnerEnvironment,
+    RunnerRun, SecurityAlert, ServerSnapshot, SmsMessage, Specialist, Task, UptimeMonitor, VehicleDocument,
+    VehicleService, WanOutage, WanSpeedTest, WatcherRun, WhatsAppMessage,
 };
 
 /// Every topic a page may listen on. Channel authorisation refuses anything else.
@@ -40,6 +41,8 @@ pub const TOPICS: &[&str] = &[
     "reviews",
     "assistant",
     "runner",
+    "campaigns",
+    "inbox",
 ];
 
 /// The job name the ops log skips, or every flush would log a row.
@@ -143,7 +146,7 @@ signals! {
     repo_lesson: RepoLesson => ["repositories"],
     whatsapp_message: WhatsAppMessage => ["whatsapp"],
     security_alert: SecurityAlert => ["security"],
-    review: Review => ["reviews"],
+    review: Review => ["reviews", "inbox"],
     review_run: ReviewRun => ["reviews"],
     review_finding: ReviewFinding => ["reviews"],
     specialist: Specialist => ["reviews"],
@@ -153,4 +156,9 @@ signals! {
     watcher_run: WatcherRun => ["reviews"],
     runner_environment: RunnerEnvironment => ["runner", "repositories"],
     runner_run: RunnerRun => ["runner", "repositories"],
+    campaign: Campaign => ["campaigns", "inbox"],
+    campaign_task: CampaignTask => ["campaigns"],
+    campaign_card: CampaignCard => ["campaigns", "inbox"],
+    campaign_event: CampaignEvent => ["campaigns"],
+    campaign_feedback: CampaignFeedback => ["campaigns"],
 }

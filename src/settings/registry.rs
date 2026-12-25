@@ -301,6 +301,41 @@ pub static REGISTRY: &[Setting] = &[
         kind: Kind::Int { min: 1, max: 200 },
         default: "20",
     },
+    // Campaigns: whether issues assigned to you become proposals, and for how long after their
+    // last change.
+    Setting {
+        key: "campaigns.issue_watch",
+        section: "campaigns",
+        kind: Kind::Bool,
+        default: "true",
+    },
+    Setting {
+        key: "campaigns.issue_max_age_days",
+        section: "campaigns",
+        kind: Kind::Int { min: 1, max: 60 },
+        default: "14",
+    },
+    // The most engineer lanes at once, across every campaign.
+    Setting {
+        key: "campaigns.max_lanes",
+        section: "campaigns",
+        kind: Kind::Int { min: 1, max: 8 },
+        default: "4",
+    },
+    // Claude calls a new campaign may make before it asks you to raise the cap.
+    Setting {
+        key: "campaigns.calls_cap",
+        section: "campaigns",
+        kind: Kind::Int { min: 10, max: 500 },
+        default: "50",
+    },
+    // Feedback rounds that start by themselves; later ones wait for "Sweep feedback".
+    Setting {
+        key: "campaigns.feedback_auto_rounds",
+        section: "campaigns",
+        kind: Kind::Int { min: 0, max: 10 },
+        default: "3",
+    },
     // Runner: alerts when the host is down, its disk fills or a build fails.
     Setting {
         key: "runner.alerts",

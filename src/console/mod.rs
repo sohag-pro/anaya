@@ -167,6 +167,40 @@ fn schedule(schedule: &mut Schedule) {
         .call(crate::watcher::scheduled)
         .name("watcher-tick")
         .every_five_minutes();
+    // Campaigns: lapsed lanes, limit pauses and branch reviews every minute; reviewer feedback
+    // every five; card reminders and the closed-issue guard every ten; the cost check every
+    // fifteen. The issue watch is queued so a hung gh never holds up the scheduler.
+    schedule
+        .call(crate::campaigns::tick::minute)
+        .name("campaigns-tick")
+        .every_minute()
+        .without_overlapping();
+    schedule
+        .call(watch_issues)
+        .name("campaigns-issue-watch")
+        .every_five_minutes();
+    schedule
+        .call(crate::campaigns::tick::feedback)
+        .name("campaigns-feedback")
+        .every_five_minutes()
+        .without_overlapping();
+    schedule
+        .call(crate::campaigns::tick::ten_minutes)
+        .name("campaigns-cards")
+        .cron("*/10 * * * *")
+        .without_overlapping();
+    schedule
+        .call(crate::campaigns::tick::cost_check)
+        .name("campaigns-cost")
+        .cron("*/15 * * * *")
+        .without_overlapping();
+}
+
+async fn watch_issues() -> laravel::Result<()> {
+    if crate::settings::get_bool(crate::campaigns::ISSUE_WATCH).await? {
+        let _ = crate::campaigns::issues::WatchIssues.dispatch().await?;
+    }
+    Ok(())
 }
 
 async fn assistant_sweep() -> laravel::Result<()> {

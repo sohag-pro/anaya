@@ -55,7 +55,11 @@ pub trait CardHandler: Sync {
 }
 
 /// Every card kind Anaya sends.
-pub static HANDLERS: &[&dyn CardHandler] = &[&TaskCard, &crate::assistant::AssistantCard];
+pub static HANDLERS: &[&dyn CardHandler] = &[
+    &TaskCard,
+    &crate::assistant::AssistantCard,
+    &crate::campaigns::cards::CampaignCardHandler,
+];
 
 pub fn handler(kind: &str) -> Option<&'static dyn CardHandler> {
     HANDLERS.iter().copied().find(|handler| handler.kind() == kind)
