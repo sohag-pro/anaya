@@ -26,6 +26,39 @@ jobs:
       - run: npm test
       - run: npm run build -w @anaya/ui
       - run: npm run size:check -w @anaya/ui
+      - run: npm run build
+  rust:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_USER: anaya
+          POSTGRES_PASSWORD: anaya
+          POSTGRES_DB: anaya
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U anaya"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
+      DATABASE_URL: postgres://anaya:anaya@127.0.0.1:5432/anaya
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
   visual:
     runs-on: ubuntu-latest
     # The image tools/visual.sh uses, so CI renders the same pixels as the baselines.

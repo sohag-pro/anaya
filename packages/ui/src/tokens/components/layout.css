@@ -1,5 +1,9 @@
 :root {
   --page-max-inline-size: var(--content-max);
+  /* Long text, such as a policy, keeps lines to a readable length */
+  --page-readable-max-inline-size: 42rem;
+  /* A single form, such as sign-in */
+  --page-narrow-max-inline-size: 26rem;
   --page-padding-inline: var(--page-inset-inline);
   --page-padding-start: var(--page-inset-start);
   --page-padding-end: var(--page-inset-end);

@@ -1,0 +1,83 @@
+.a-checkbox {
+  /* Private slots: the base rule reads only these */
+  --_box-bg: var(--checkbox-bg);
+  --_box-border: var(--checkbox-border);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+
+  &[data-selected],
+  &[data-indeterminate] {
+    --_box-bg: var(--checkbox-bg-checked);
+    --_box-border: var(--checkbox-bg-checked);
+  }
+
+  &[data-invalid] { --_box-border: var(--checkbox-border-invalid); }
+  &[data-disabled] { opacity: var(--checkbox-disabled-opacity); }
+}
+
+.a-checkbox-button {
+  /* Holds React Aria's visually hidden input */
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--checkbox-gap);
+  min-inline-size: var(--checkbox-min-block-size);
+  max-inline-size: 100%;
+  min-block-size: var(--checkbox-min-block-size);
+  cursor: pointer;
+
+  &[data-disabled] { cursor: default; }
+}
+
+.a-checkbox-box {
+  --icon-context-size: var(--checkbox-glyph-size);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--checkbox-size);
+  block-size: var(--checkbox-size);
+  border: var(--checkbox-border-width) solid var(--_box-border);
+  border-radius: var(--checkbox-radius);
+  background-color: var(--_box-bg);
+  color: var(--checkbox-color-checked);
+}
+
+.a-checkbox-button[data-focus-visible] .a-checkbox-box {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.a-checkbox-label {
+  min-inline-size: 0;
+  font: var(--checkbox-font);
+  letter-spacing: var(--checkbox-tracking);
+  color: var(--checkbox-color);
+  overflow-wrap: anywhere;
+}
+
+/* Lines up under the label text */
+.a-checkbox-error {
+  padding-inline-start: calc(var(--checkbox-size) + var(--checkbox-gap));
+  font: var(--checkbox-error-font);
+  letter-spacing: var(--checkbox-error-tracking);
+  color: var(--checkbox-error-color);
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  .a-checkbox-box {
+    border-color: ButtonText;
+  }
+
+  .a-checkbox:is([data-selected], [data-indeterminate]) .a-checkbox-box {
+    border-color: Highlight;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}

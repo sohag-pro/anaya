@@ -1,0 +1,12 @@
+.a-logo {
+  --_height: var(--logo-height-medium);
+
+  display: inline-block;
+  flex: none;
+  block-size: var(--_height);
+  inline-size: auto;
+  overflow: visible;
+}
+
+.a-logo[data-size="small"] { --_height: var(--logo-height-small); }
+.a-logo[data-size="large"] { --_height: var(--logo-height-large); }

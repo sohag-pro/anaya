@@ -34,8 +34,9 @@
       "tab-bar";
   }
 
-  /* A sidebar that renders nothing (closed at medium) frees its column and the page's start padding. */
-  &:has(> .a-app-shell-sidebar:empty) {
+  /* A sidebar that renders nothing (closed at medium) frees its column and the page's start padding. Compact
+     keeps its own areas, which have a row for the tab bar. */
+  &:not([data-density="compact"]):has(> .a-app-shell-sidebar:empty) {
     grid-template-columns: 1fr;
     grid-template-areas:
       "toolbar"

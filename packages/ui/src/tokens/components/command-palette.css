@@ -1,0 +1,42 @@
+:root {
+  --command-palette-inline-size: 640px;
+  --command-palette-max-block-size: 70dvb;
+  --command-palette-offset-block-start: 12dvb;
+  /* Compact: a full-width sheet near the top, held off the edges by this inset. */
+  --command-palette-inset-compact: var(--ref-space-8);
+  --command-palette-radius: var(--radius-sheet);
+  --command-palette-padding: var(--ref-space-8);
+  --command-palette-gap: var(--gap-xs);
+  --command-palette-scrim: var(--scrim);
+  --command-palette-scrim-blur: var(--scrim-blur);
+  --command-palette-enter-duration: var(--duration-base);
+  --command-palette-enter-easing: var(--ease-standard);
+  /* Reduce motion sets this to 0, so the palette fades in without sliding. */
+  --command-palette-enter-offset: calc(-1 * var(--ref-space-8));
+  --command-palette-field-min-block-size: var(--control-height-lg);
+  --command-palette-field-padding-inline: var(--ref-space-10);
+  --command-palette-field-gap: var(--gap-sm);
+  --command-palette-field-icon-size: var(--icon-md);
+  --command-palette-field-font: var(--type-title-3);
+  --command-palette-field-color: var(--text-primary);
+  --command-palette-field-placeholder-color: var(--text-secondary);
+  --command-palette-field-separator: var(--separator);
+  --command-palette-field-separator-width: 1px;
+  --command-palette-header-font: var(--type-caption);
+  --command-palette-header-color: var(--text-secondary);
+  --command-palette-header-padding-inline: var(--ref-space-10);
+  --command-palette-header-padding-block: var(--ref-space-8) var(--ref-space-4);
+  --command-palette-item-min-block-size: var(--control-height-lg);
+  --command-palette-item-padding-inline: var(--ref-space-10);
+  --command-palette-item-gap: var(--gap-sm);
+  --command-palette-item-radius: var(--radius-row);
+  --command-palette-item-color: var(--text-primary);
+  --command-palette-item-bg-focus: var(--selection-fill);
+  --command-palette-item-icon-size: var(--icon-md);
+  --command-palette-item-detail-color: var(--text-secondary);
+  --command-palette-item-detail-font: var(--type-footnote);
+  --command-palette-item-shortcut-color: var(--text-secondary);
+  --command-palette-empty-color: var(--text-secondary);
+  --command-palette-empty-padding-block: var(--ref-space-24);
+  --command-palette-preview-block-size: 440px;
+}

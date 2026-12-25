@@ -6,4 +6,6 @@
   --page-header-title-tracking: var(--type-large-title-tracking);
   --page-header-subtitle-color: var(--text-secondary);
   --page-header-actions-min-inline-size: 0;
+  /* On a phone the floating toolbar sits over the title's first line; a long title wraps before it */
+  --page-header-title-reserve-compact: calc(var(--control-height-lg) + var(--ref-space-12));
 }

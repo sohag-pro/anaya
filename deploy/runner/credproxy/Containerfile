@@ -1,0 +1,14 @@
+# Anaya credential proxy: engineer lanes reach the Anthropic API only through it, with a per-session
+# key the proxy swaps for the real credential. Built and started on the runner by
+# `cargo run -- missions:engineer-kit` (image localhost/anaya-credproxy:1, container anaya-credproxy,
+# --network host, port 3130, --read-only with the /run/anaya-cred tmpfs holding the credentials
+# and session keys). Runs as the container's root with no capabilities (--cap-drop=ALL,
+# no-new-privileges, read-only root): the 0700 tmpfs and the files `podman exec` writes into it
+# are root-owned.
+FROM docker.io/library/debian:12-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+COPY credproxy.py /usr/local/lib/anaya/credproxy.py
+EXPOSE 3130
+ENTRYPOINT ["python3", "-I", "-B", "-u", "/usr/local/lib/anaya/credproxy.py"]

@@ -1,0 +1,119 @@
+/*
+ * A grid of two columns: the label, description and error stack at the start, and the track sits at the end
+ * across them. The button is a <label> with no box of its own, so its label and track become grid items.
+ */
+.a-switch {
+  /* Private slots: the base rule reads only these */
+  --_track-bg: var(--switch-track-bg);
+  --_track-border: var(--switch-track-border);
+  --_thumb-bg: var(--switch-thumb-bg);
+  /* The thumb fills the track's height inside the border, less the gap on each side */
+  --_thumb-size: calc(var(--switch-track-block-size) - var(--switch-track-border-width) - var(--switch-track-border-width) - var(--switch-thumb-gap) - var(--switch-thumb-gap));
+  --_thumb-offset: var(--switch-thumb-gap);
+
+  /* Holds React Aria's visually hidden input */
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    "label track"
+    "description track"
+    "error track";
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--switch-gap);
+  align-items: center;
+  min-inline-size: 0;
+
+  &[data-selected] {
+    --_track-bg: var(--switch-track-bg-on);
+    --_track-border: var(--switch-track-bg-on);
+    --_thumb-bg: var(--switch-thumb-bg-on);
+    --_thumb-offset: calc(var(--switch-track-inline-size) - var(--switch-track-border-width) - var(--switch-track-border-width) - var(--_thumb-size) - var(--switch-thumb-gap));
+  }
+
+  &[data-invalid] { --_track-border: var(--switch-track-border-invalid); }
+  &[data-disabled] { opacity: var(--switch-disabled-opacity); }
+}
+
+.a-switch-button {
+  display: contents;
+  cursor: pointer;
+
+  &[data-disabled] { cursor: default; }
+}
+
+.a-switch-label {
+  grid-area: label;
+  display: flex;
+  align-items: center;
+  min-block-size: var(--switch-min-block-size);
+  font: var(--switch-font);
+  letter-spacing: var(--switch-tracking);
+  color: var(--switch-color);
+  overflow-wrap: anywhere;
+}
+
+.a-switch-track {
+  position: relative;
+  grid-area: track;
+  box-sizing: border-box;
+  inline-size: var(--switch-track-inline-size);
+  block-size: var(--switch-track-block-size);
+  border: var(--switch-track-border-width) solid var(--_track-border);
+  border-radius: var(--switch-track-radius);
+  background-color: var(--_track-bg);
+}
+
+.a-switch-thumb {
+  position: absolute;
+  inset-block-start: var(--switch-thumb-gap);
+  inset-inline-start: var(--_thumb-offset);
+  inline-size: var(--_thumb-size);
+  block-size: var(--_thumb-size);
+  border-radius: var(--switch-track-radius);
+  background-color: var(--_thumb-bg);
+  box-shadow: var(--switch-thumb-shadow);
+  transition: inset-inline-start var(--switch-thumb-duration) var(--switch-thumb-easing);
+}
+
+.a-switch-button[data-focus-visible] .a-switch-track {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.a-switch-description,
+.a-switch-error {
+  /* A margin, not a row gap, so the empty rows the track spans add nothing */
+  margin-block-start: var(--switch-text-gap);
+  font: var(--switch-help-font);
+  letter-spacing: var(--switch-help-tracking);
+  overflow-wrap: anywhere;
+}
+
+.a-switch-description {
+  grid-area: description;
+  color: var(--switch-description-color);
+}
+
+.a-switch-error {
+  grid-area: error;
+  color: var(--switch-error-color);
+}
+
+@media (forced-colors: active) {
+  .a-switch-track {
+    border-color: ButtonText;
+  }
+
+  .a-switch-thumb {
+    background-color: ButtonText;
+  }
+
+  .a-switch[data-selected] .a-switch-track {
+    border-color: Highlight;
+    background-color: Highlight;
+  }
+
+  .a-switch[data-selected] .a-switch-thumb {
+    background-color: HighlightText;
+  }
+}

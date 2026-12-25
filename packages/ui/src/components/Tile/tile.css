@@ -44,3 +44,21 @@
   color: var(--tile-detail-color);
   overflow-wrap: anywhere;
 }
+
+/* A tile with an href is one link: the whole block takes the press and the focus ring. */
+.a-tile[data-interactive] {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+
+  &[data-hovered],
+  &[data-pressed] {
+    background-color: var(--tile-bg-hover);
+  }
+
+  &[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}

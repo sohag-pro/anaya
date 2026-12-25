@@ -1,0 +1,40 @@
+:root {
+  /* Row: the label and its description at the start, the switch at the inline end, as in System Settings */
+  --switch-gap: var(--gap-md);
+  --switch-text-gap: var(--gap-2xs);
+  /* The whole label row is the target */
+  --switch-min-block-size: var(--hit-min);
+  --switch-font: var(--type-body);
+  --switch-tracking: var(--type-body-tracking);
+  --switch-color: var(--text-primary);
+  --switch-help-font: var(--type-footnote);
+  --switch-help-tracking: var(--type-footnote-tracking);
+  --switch-description-color: var(--text-secondary);
+  --switch-error-color: var(--tone-critical-ink);
+  --switch-disabled-opacity: 0.4;
+
+  /* Track and thumb */
+  --switch-track-inline-size: var(--ref-space-40);
+  --switch-track-block-size: var(--ref-space-24);
+  --switch-track-radius: var(--radius-control);
+  --switch-track-border-width: 1px;
+  /* A fill alone is too faint to show the control, so the off track keeps the field border (§5.5) */
+  --switch-track-bg: var(--fill-primary);
+  --switch-track-border: var(--field-border);
+  --switch-track-border-invalid: var(--tone-critical-ink);
+  --switch-track-bg-on: var(--accent-solid);
+  /* The thumb fills the rest of the track's height */
+  --switch-thumb-gap: var(--ref-space-2);
+  --switch-thumb-bg: var(--ref-white);
+  /* White on every accent but Yellow, which takes black, as its label does */
+  --switch-thumb-bg-on: var(--accent-on);
+  --switch-thumb-shadow: var(--shadow-control);
+  --switch-thumb-duration: var(--duration-fast);
+  --switch-thumb-easing: var(--ease-standard);
+
+  /* The iOS size on a phone */
+  @media (--compact-metrics) {
+    --switch-track-inline-size: var(--ref-space-48);
+    --switch-track-block-size: var(--ref-space-28);
+  }
+}

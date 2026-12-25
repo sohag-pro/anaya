@@ -119,6 +119,17 @@ test('Page insets and caps its width, and reserves space for the tab bar when co
   expect(style.paddingBlockEnd).toBe('120px');
 });
 
+test('Page narrows for long text and for a single form', async () => {
+  await render(
+    <>
+      <Page width="readable">{items}</Page>
+      <Page width="narrow">{items}</Page>
+    </>,
+  );
+  expect(getComputedStyle(find('.a-page[data-width="readable"]')).maxInlineSize).toBe('672px');
+  expect(getComputedStyle(find('.a-page[data-width="narrow"]')).maxInlineSize).toBe('416px');
+});
+
 test('base styles set body type, color, root size, backdrop and the focus ring', async () => {
   await render(<div tabIndex={0}>Focusable</div>);
   const body = getComputedStyle(document.body);

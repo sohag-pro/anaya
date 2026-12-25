@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+{% set a = page.props.appearance|default({}) %}
+{% set accent = a.accent|default("blue") %}
+{% set text_size = a.textSize|default("default") %}
+{% set mode = a.appearance|default("system") %}
+<html lang="en"{% if accent != "blue" %} data-accent="{{ accent }}"{% endif %}{% if text_size != "default" %} data-text-size="{{ text_size }}"{% endif %}{% if a.reduceTransparency|default(false) %} data-transparency="reduced"{% endif %}{% if a.increaseContrast|default(false) %} data-contrast="more"{% endif %}{% if a.reduceMotion|default(false) %} data-motion="reduced"{% endif %}>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="color-scheme" content="{% if mode == "light" %}light{% elif mode == "dark" %}dark{% else %}light dark{% endif %}">
+
+        <meta name="theme-color" content="#EEF1F9" media="(prefers-color-scheme: light)">
+        <meta name="theme-color" content="#0A0D24" media="(prefers-color-scheme: dark)">
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+        <link rel="manifest" href="/manifest.webmanifest">
+
+        {{ vite_react_refresh() }}
+        {{ vite("resources/js/app.tsx", "resources/js/pages/" ~ page.component ~ ".tsx") }}
+        {{ inertia_head }}
+    </head>
+    <body>
+        {{ inertia }}
+    </body>
+</html>

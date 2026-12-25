@@ -1,0 +1,23 @@
+:root {
+  --text-field-gap: var(--gap-xs);
+  --text-field-label-font: var(--type-headline);
+  --text-field-label-tracking: var(--type-headline-tracking);
+  --text-field-label-color: var(--text-primary);
+  --text-field-min-block-size: var(--control-height-lg);
+  --text-field-padding-inline: var(--ref-space-10);
+  --text-field-radius: var(--radius-row);
+  --text-field-border-width: 1px;
+  --text-field-border: var(--field-border);
+  --text-field-border-invalid: var(--tone-critical-ink);
+  --text-field-bg: var(--material-inset);
+  --text-field-color: var(--text-primary);
+  /* Body is 17px in compact, so focusing a field on a phone never zooms the page */
+  --text-field-font: var(--type-body);
+  --text-field-tracking: var(--type-body-tracking);
+  --text-field-placeholder-color: var(--text-secondary);
+  --text-field-help-font: var(--type-footnote);
+  --text-field-help-tracking: var(--type-footnote-tracking);
+  --text-field-description-color: var(--text-secondary);
+  --text-field-error-color: var(--tone-critical-ink);
+  --text-field-disabled-opacity: 0.4;
+}

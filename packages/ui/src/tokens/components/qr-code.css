@@ -1,0 +1,9 @@
+:root {
+  /* The code's side, not counting the padding */
+  --qr-code-size: 12rem;
+  --qr-code-padding: var(--ref-space-12);
+  --qr-code-radius: var(--radius-panel);
+  /* Dark on light in every appearance, so phone cameras read it */
+  --qr-code-background: var(--ref-white);
+  --qr-code-ink: var(--ref-black);
+}

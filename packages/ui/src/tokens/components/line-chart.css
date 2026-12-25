@@ -1,0 +1,28 @@
+/* §5.11: a time series over a plot this tall */
+:root {
+  --line-chart-block-size: 160px;
+  /* Between the readout, the plot and the captions */
+  --line-chart-gap: var(--gap-xs);
+  --line-chart-line: var(--chart-mark);
+  --line-chart-stroke: 2px;
+  /* The area under the line is the line color, this see-through */
+  --line-chart-area-opacity: 0.14;
+  --line-chart-grid: var(--separator);
+  --line-chart-grid-stroke: 1px;
+  --line-chart-threshold: var(--tone-warning-mark);
+  --line-chart-threshold-dash: 4 4;
+  --line-chart-threshold-label-color: var(--tone-warning-ink);
+  --line-chart-range: var(--tone-critical-tint);
+  /* A range of a few seconds in a day still shows this wide */
+  --line-chart-range-min-size: 3px;
+  --line-chart-crosshair: var(--text-tertiary);
+  --line-chart-dot-size: 8px;
+  /* Lifts the dot off the line in the color of the card under it */
+  --line-chart-dot-ring: 2px solid var(--material-regular-solid);
+  --line-chart-fade: var(--duration-fast);
+  --line-chart-readout-font: var(--type-footnote);
+  --line-chart-readout-color: var(--text-primary);
+  --line-chart-caption-font: var(--type-footnote);
+  --line-chart-caption-tracking: var(--type-footnote-tracking);
+  --line-chart-caption-color: var(--text-secondary);
+}

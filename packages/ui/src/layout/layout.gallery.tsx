@@ -9,8 +9,8 @@ export default [
   defineGallery({
     name: 'Page',
     options: Page.options,
-    render: () => (
-      <Page>
+    render: ({ width }) => (
+      <Page width={width}>
         <Stack>
           <span>One</span>
           <span>Two</span>

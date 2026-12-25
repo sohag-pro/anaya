@@ -1,0 +1,171 @@
+.a-line-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--line-chart-gap);
+  inline-size: 100%;
+}
+
+.a-line-chart-readout {
+  font: var(--line-chart-readout-font);
+  letter-spacing: var(--line-chart-caption-tracking);
+  /* After the font shorthand, which resets font-variant-numeric. */
+  font-variant-numeric: tabular-nums;
+  color: var(--line-chart-readout-color);
+}
+
+/* Readings run left to right; vertical drags still scroll the page on touch */
+.a-line-chart-plot {
+  position: relative;
+  block-size: var(--line-chart-block-size);
+  touch-action: pan-y;
+  border-radius: var(--radius-indicator);
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.a-line-chart-svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+/* The viewBox stretches to the plot, so strokes keep their width in screen pixels */
+.a-line-chart-svg > * {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+
+.a-line-chart-grid {
+  stroke: var(--line-chart-grid);
+  stroke-width: var(--line-chart-grid-stroke);
+}
+
+.a-line-chart-area {
+  fill: var(--line-chart-line);
+  fill-opacity: var(--line-chart-area-opacity);
+}
+
+.a-line-chart-line {
+  stroke: var(--line-chart-line);
+  stroke-width: var(--line-chart-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.a-line-chart-threshold {
+  stroke: var(--line-chart-threshold);
+  stroke-width: var(--line-chart-stroke);
+  stroke-dasharray: var(--line-chart-threshold-dash);
+}
+
+/* Overlays take positions in percent of the plot, which the component sets inline */
+.a-line-chart-range,
+.a-line-chart-threshold-label,
+.a-line-chart-dot,
+.a-line-chart-point,
+.a-line-chart-crosshair {
+  --_from: 0;
+  --_span: 0;
+  --_x: 0;
+  --_y: 0;
+}
+
+.a-line-chart-range {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--_from) * 1%);
+  inline-size: max(var(--line-chart-range-min-size), calc(var(--_span) * 1%));
+  background: var(--line-chart-range);
+}
+
+.a-line-chart-threshold-label {
+  position: absolute;
+  inset-block-start: calc(var(--_y) * 1%);
+  inset-inline-end: 0;
+  translate: 0 -100%;
+  font: var(--line-chart-caption-font);
+  letter-spacing: var(--line-chart-caption-tracking);
+  color: var(--line-chart-threshold-label-color);
+}
+
+.a-line-chart-dot,
+.a-line-chart-point {
+  position: absolute;
+  inset-block-start: calc(var(--_y) * 1%);
+  inset-inline-start: calc(var(--_x) * 1%);
+  box-sizing: content-box;
+  inline-size: var(--line-chart-dot-size);
+  block-size: var(--line-chart-dot-size);
+  translate: -50% -50%;
+  border: var(--line-chart-dot-ring);
+  border-radius: 50%;
+  background: var(--line-chart-line);
+}
+
+.a-line-chart-crosshair {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--_x) * 1%);
+  border-inline-start: var(--line-chart-grid-stroke) solid var(--line-chart-crosshair);
+  opacity: 0;
+  transition: opacity var(--line-chart-fade);
+}
+
+.a-line-chart-plot[data-active] .a-line-chart-crosshair {
+  opacity: 1;
+}
+
+/* The dot on the latest reading steps aside while the pointer reads another */
+.a-line-chart-plot[data-active] .a-line-chart-dot {
+  opacity: 0;
+}
+
+.a-line-chart-captions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--line-chart-gap);
+  font: var(--line-chart-caption-font);
+  letter-spacing: var(--line-chart-caption-tracking);
+  color: var(--line-chart-caption-color);
+}
+
+/* Read by screen readers, invisible to everyone else */
+.a-line-chart-summary {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Forced colors keep strokes as authored, so the chart takes system colors of its own */
+@media (forced-colors: active) {
+  .a-line-chart-line,
+  .a-line-chart-threshold {
+    stroke: CanvasText;
+  }
+
+  .a-line-chart-area {
+    fill: none;
+  }
+
+  .a-line-chart-grid {
+    stroke: GrayText;
+  }
+
+  .a-line-chart-range {
+    border-inline: var(--forced-outline);
+  }
+
+  .a-line-chart-dot,
+  .a-line-chart-point {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

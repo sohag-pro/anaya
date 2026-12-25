@@ -1,0 +1,23 @@
+# Local services for development. Ports are offset so they do not clash with other projects.
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: anaya
+      POSTGRES_PASSWORD: anaya
+      POSTGRES_DB: anaya
+    ports:
+      - "127.0.0.1:54320:5432"
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U anaya"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "127.0.0.1:63791:6379"
+volumes:
+  postgres:

@@ -9,7 +9,7 @@ export interface ListRowProps {
   subtitle?: ReactNode;
   /** Usually a value, a `Badge` or a chevron icon. */
   trailing?: ReactNode;
-  /** Makes the whole row a button. */
+  /** Makes the whole row a button. Leave it out when `leading` or `trailing` holds a control: buttons can't nest. */
   onPress?(): void;
 }
 

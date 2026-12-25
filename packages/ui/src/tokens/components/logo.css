@@ -1,0 +1,6 @@
+:root {
+  /* The mark's height at each size. The logo guidelines set 16 pixels as the floor. */
+  --logo-height-small: var(--ref-space-16);
+  --logo-height-medium: var(--ref-space-24);
+  --logo-height-large: var(--ref-space-48);
+}

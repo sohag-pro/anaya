@@ -1,0 +1,32 @@
+:root {
+  /* The label, the box and its help lines take the text field's look, so a change to fields reaches both */
+  --number-field-gap: var(--text-field-gap);
+  --number-field-label-font: var(--text-field-label-font);
+  --number-field-label-tracking: var(--text-field-label-tracking);
+  --number-field-label-color: var(--text-field-label-color);
+  --number-field-min-block-size: var(--text-field-min-block-size);
+  --number-field-padding-inline: var(--text-field-padding-inline);
+  --number-field-radius: var(--text-field-radius);
+  --number-field-border-width: var(--text-field-border-width);
+  --number-field-border: var(--text-field-border);
+  --number-field-border-invalid: var(--text-field-border-invalid);
+  --number-field-bg: var(--text-field-bg);
+  --number-field-color: var(--text-field-color);
+  --number-field-font: var(--text-field-font);
+  --number-field-tracking: var(--text-field-tracking);
+  --number-field-help-font: var(--text-field-help-font);
+  --number-field-help-tracking: var(--text-field-help-tracking);
+  --number-field-description-color: var(--text-field-description-color);
+  --number-field-error-color: var(--text-field-error-color);
+  --number-field-disabled-opacity: var(--text-field-disabled-opacity);
+
+  /* The minus and plus buttons at the end of the box: square, and at least the minimum target */
+  --number-field-step-inline-size: var(--control-height-lg);
+  --number-field-step-icon-size: var(--icon-sm);
+  --number-field-step-color: var(--text-primary);
+  --number-field-step-bg-hover: var(--fill-quaternary);
+  --number-field-step-bg-pressed: var(--fill-tertiary);
+  --number-field-step-divider: var(--separator);
+  /* At the minimum or the maximum */
+  --number-field-step-disabled-opacity: 0.4;
+}

@@ -1,0 +1,30 @@
+.a-sparkline[data-tone="neutral"] { --_line: var(--tone-neutral-solid); }
+.a-sparkline[data-tone="info"] { --_line: var(--tone-info-solid); }
+.a-sparkline[data-tone="success"] { --_line: var(--tone-success-mark); }
+.a-sparkline[data-tone="warning"] { --_line: var(--tone-warning-mark); }
+.a-sparkline[data-tone="critical"] { --_line: var(--tone-critical-mark); }
+
+/* The stroke overhangs the viewBox by half its width, so it is never clipped at the top or bottom */
+.a-sparkline {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--sparkline-inline-size);
+  block-size: var(--sparkline-block-size);
+  overflow: visible;
+  vertical-align: middle;
+}
+
+.a-sparkline-line {
+  fill: none;
+  stroke: var(--_line, var(--sparkline-line));
+  stroke-width: var(--sparkline-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+@media (forced-colors: active) {
+  .a-sparkline-line {
+    stroke: CanvasText;
+  }
+}

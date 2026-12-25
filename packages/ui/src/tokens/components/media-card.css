@@ -1,0 +1,55 @@
+:root {
+  /* A gallery card: solid, not glass, so a long grid of them stays inside the blur budget (§5.3) */
+  --media-card-radius: var(--radius-panel);
+  --media-card-padding: var(--ref-space-8);
+  --media-card-gap: var(--ref-space-8);
+  --media-card-press-scale: var(--press-scale);
+
+  /* The top: an image, cover-cropped, or a quiet panel with a symbol or an excerpt */
+  --media-card-media-aspect: 4 / 3;
+  /* Concentric with the card (§5.4) */
+  --media-card-media-radius: max(var(--radius-min), calc(var(--media-card-radius) - var(--media-card-padding)));
+  --media-card-panel-bg: var(--fill-quaternary);
+  --media-card-panel-padding: var(--ref-space-10);
+  --media-card-excerpt-font: var(--type-footnote);
+  --media-card-excerpt-tracking: var(--type-footnote-tracking);
+  --media-card-excerpt-color: var(--text-secondary);
+  --media-card-excerpt-lines: 6;
+  /* Fades the last lines when the panel is too short for them, as on a phone or at a large text size */
+  --media-card-excerpt-mask: var(--fade-block-end);
+
+  /* The corner slot for a StatusLabel or a Badge: an opaque chip, so it reads over any image */
+  --media-card-status-inset: var(--ref-space-6);
+  --media-card-status-max-inline-size: calc(100% - 2 * var(--media-card-status-inset));
+  --media-card-status-padding-block: var(--ref-space-2);
+  --media-card-status-padding-inline: var(--ref-space-8);
+  --media-card-status-radius: var(--radius-control);
+  --media-card-status-bg: var(--material-thick-solid);
+  --media-card-status-color: var(--text-primary);
+  --media-card-status-font: var(--type-caption);
+
+  /* The text under the top */
+  --media-card-body-padding-inline: var(--ref-space-4);
+  --media-card-body-padding-block: var(--ref-space-2);
+  --media-card-body-gap: var(--gap-2xs);
+  --media-card-title-font: var(--type-headline);
+  --media-card-title-tracking: var(--type-headline-tracking);
+  --media-card-title-color: var(--text-primary);
+  --media-card-title-lines: 2;
+  --media-card-subtitle-font: var(--type-subheadline);
+  --media-card-subtitle-tracking: var(--type-subheadline-tracking);
+  --media-card-subtitle-color: var(--text-secondary);
+  --media-card-meta-font: var(--type-footnote);
+  --media-card-meta-tracking: var(--type-footnote-tracking);
+  --media-card-meta-color: var(--text-secondary);
+
+  /* Stacked: two layers peek out under the card, so a group of items reads as a stack */
+  --media-card-stack-offset: var(--ref-space-4);
+  /* Room under every card for the two layers, so stacked and single cards in a row end on one line */
+  --media-card-stack-room: calc(2 * var(--media-card-stack-offset));
+  --media-card-stack-inset: var(--ref-space-8);
+  --media-card-stack-inset-deep: var(--ref-space-16);
+  --media-card-stack-bg: var(--fill-tertiary);
+  --media-card-stack-border-width: 0.5px;
+  --media-card-stack-border: var(--separator);
+}

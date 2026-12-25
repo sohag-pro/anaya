@@ -1,0 +1,46 @@
+.a-form,
+.a-form-section,
+.a-form-section-body,
+.a-form-row {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.a-form {
+  gap: var(--form-gap);
+}
+
+.a-form-section {
+  gap: var(--form-section-gap);
+}
+
+.a-form-section-title,
+.a-form-section-footer {
+  margin: 0;
+  padding-inline: var(--form-section-padding-inline);
+  overflow-wrap: anywhere;
+}
+
+.a-form-section-title {
+  font: var(--form-section-title-font);
+  letter-spacing: var(--form-section-title-tracking);
+  color: var(--form-section-title-color);
+}
+
+.a-form-section-footer {
+  font: var(--form-section-footer-font);
+  letter-spacing: var(--form-section-footer-tracking);
+  color: var(--form-section-footer-color);
+}
+
+/* Inside a card or a sheet the group takes the inset material. On the backdrop it brings its own fill. */
+.a-form-section-body:not(.a-surface .a-form-section-body) {
+  background-color: var(--form-section-bg-standalone);
+  box-shadow: var(--form-section-shadow-standalone);
+}
+
+.a-form-row {
+  padding-block: var(--form-row-padding-block);
+  padding-inline: var(--form-row-padding-inline);
+}

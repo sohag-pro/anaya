@@ -1,0 +1,59 @@
+.a-text-field {
+  /* Private slots: the base rule reads only these */
+  --_border: var(--text-field-border);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--text-field-gap);
+  min-inline-size: 0;
+
+  &[data-invalid] { --_border: var(--text-field-border-invalid); }
+  &[data-disabled] { opacity: var(--text-field-disabled-opacity); }
+}
+
+.a-text-field-label {
+  font: var(--text-field-label-font);
+  letter-spacing: var(--text-field-label-tracking);
+  color: var(--text-field-label-color);
+  overflow-wrap: anywhere;
+}
+
+.a-text-field-input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--text-field-min-block-size);
+  padding-block: 0;
+  padding-inline: var(--text-field-padding-inline);
+  border: var(--text-field-border-width) solid var(--_border);
+  border-radius: var(--text-field-radius);
+  background: var(--text-field-bg);
+  color: var(--text-field-color);
+  font: var(--text-field-font);
+  letter-spacing: var(--text-field-tracking);
+
+  &::placeholder {
+    color: var(--text-field-placeholder-color);
+    opacity: 1;
+  }
+
+  &[data-focused] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.a-text-field-description,
+.a-text-field-error {
+  font: var(--text-field-help-font);
+  letter-spacing: var(--text-field-help-tracking);
+  overflow-wrap: anywhere;
+}
+
+.a-text-field-description {
+  color: var(--text-field-description-color);
+}
+
+.a-text-field-error {
+  color: var(--text-field-error-color);
+}

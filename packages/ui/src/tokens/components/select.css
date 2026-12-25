@@ -1,0 +1,43 @@
+:root {
+  /* The trigger takes the text field's look, so a change to fields reaches both */
+  --select-gap: var(--text-field-gap);
+  --select-label-font: var(--text-field-label-font);
+  --select-label-tracking: var(--text-field-label-tracking);
+  --select-label-color: var(--text-field-label-color);
+  --select-min-block-size: var(--text-field-min-block-size);
+  --select-padding-inline: var(--text-field-padding-inline);
+  --select-radius: var(--text-field-radius);
+  --select-border-width: var(--text-field-border-width);
+  --select-border: var(--text-field-border);
+  --select-border-invalid: var(--text-field-border-invalid);
+  --select-bg: var(--text-field-bg);
+  --select-color: var(--text-field-color);
+  --select-font: var(--text-field-font);
+  --select-tracking: var(--text-field-tracking);
+  --select-placeholder-color: var(--text-field-placeholder-color);
+  --select-help-font: var(--text-field-help-font);
+  --select-help-tracking: var(--text-field-help-tracking);
+  --select-description-color: var(--text-field-description-color);
+  --select-error-color: var(--text-field-error-color);
+  --select-disabled-opacity: var(--text-field-disabled-opacity);
+  --select-trigger-gap: var(--gap-sm);
+  --select-chevron-size: var(--icon-sm);
+  --select-chevron-color: var(--text-secondary);
+
+  /* The list opens in a popover that takes the menu's look */
+  --select-popover-radius: var(--menu-radius);
+  --select-popover-padding: var(--menu-padding-block);
+  --select-item-radius: var(--menu-item-radius);
+  --select-item-padding-inline: var(--menu-item-padding-inline);
+  --select-item-padding-block: var(--menu-item-padding-block);
+  --select-item-gap: var(--menu-item-gap);
+  --select-item-color: var(--menu-item-color);
+  --select-item-bg-hover: var(--menu-item-bg-hover);
+  --select-item-font: var(--type-body);
+  --select-item-tracking: var(--type-body-tracking);
+  --select-item-description-font: var(--type-footnote);
+  --select-item-description-tracking: var(--type-footnote-tracking);
+  --select-item-description-color: var(--text-secondary);
+  --select-item-check-size: var(--menu-item-icon-size);
+  --select-item-check-color: var(--accent-ink);
+}

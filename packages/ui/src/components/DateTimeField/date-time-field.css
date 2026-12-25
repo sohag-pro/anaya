@@ -1,0 +1,249 @@
+.a-date-time-field {
+  /* Private slots: the base rule reads only these */
+  --_border: var(--date-time-field-border);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--date-time-field-gap);
+  min-inline-size: 0;
+
+  &[data-invalid] { --_border: var(--date-time-field-border-invalid); }
+  &[data-disabled] { opacity: var(--date-time-field-disabled-opacity); }
+}
+
+.a-date-time-field-label {
+  font: var(--date-time-field-label-font);
+  letter-spacing: var(--date-time-field-label-tracking);
+  color: var(--date-time-field-label-color);
+  overflow-wrap: anywhere;
+}
+
+/* The bordered box: the segments, then the calendar button flush with the end edge */
+.a-date-time-field-group {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--date-time-field-min-block-size);
+  padding-inline-start: var(--date-time-field-padding-inline);
+  border: var(--date-time-field-border-width) solid var(--_border);
+  border-radius: var(--date-time-field-radius);
+  background: var(--date-time-field-bg);
+  color: var(--date-time-field-color);
+  font: var(--date-time-field-font);
+  letter-spacing: var(--date-time-field-tracking);
+
+  &[data-focus-within] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.a-date-time-field-input {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  min-inline-size: 0;
+  /* RAC renders the segments in the order the locale reads them */
+  unicode-bidi: isolate;
+}
+
+.a-date-time-field-segment {
+  padding-inline: var(--date-time-field-segment-padding-inline);
+  border-radius: var(--date-time-field-segment-radius);
+  font-variant-numeric: tabular-nums;
+  /* A literal such as ", " is its own flex item, which would otherwise drop its trailing space */
+  white-space: pre;
+  outline: none;
+  caret-color: transparent;
+
+  &[data-type="literal"] { padding-inline: 0; }
+  &[data-placeholder] { color: var(--date-time-field-placeholder-color); }
+
+  &[data-focused] {
+    background: var(--date-time-field-segment-bg-focus);
+    color: var(--date-time-field-segment-color-focus);
+  }
+}
+
+.a-date-time-field-button {
+  --icon-context-size: var(--date-time-field-button-icon-size);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  align-self: stretch;
+  inline-size: var(--date-time-field-button-inline-size);
+  /* Reaches over the border, so the target is the field's full height */
+  margin-block: var(--date-time-field-button-outset);
+  margin-inline-end: var(--date-time-field-button-outset);
+  padding: 0;
+  border: 0;
+  border-radius: var(--date-time-field-radius);
+  background: none;
+  color: var(--date-time-field-button-color);
+  cursor: pointer;
+  outline: none;
+
+  &[data-hovered] { background: var(--date-time-field-button-bg-hover); }
+
+  &[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: 0;
+  }
+
+  &[data-disabled] { cursor: default; }
+}
+
+.a-date-time-field-description,
+.a-date-time-field-error {
+  font: var(--date-time-field-help-font);
+  letter-spacing: var(--date-time-field-help-tracking);
+  overflow-wrap: anywhere;
+}
+
+.a-date-time-field-description { color: var(--date-time-field-description-color); }
+.a-date-time-field-error { color: var(--date-time-field-error-color); }
+
+.a-date-time-field-popover {
+  box-sizing: border-box;
+  padding: var(--date-time-field-popover-padding);
+  border-radius: var(--date-time-field-popover-radius);
+  outline: none;
+}
+
+.a-date-time-field-dialog {
+  outline: none;
+}
+
+.a-date-time-field-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--date-time-field-calendar-gap);
+}
+
+.a-date-time-field-calendar-header {
+  display: flex;
+  align-items: center;
+  gap: var(--date-time-field-calendar-gap);
+}
+
+.a-date-time-field-calendar-heading {
+  flex: 1;
+  margin: 0;
+  font: var(--date-time-field-calendar-heading-font);
+  letter-spacing: var(--date-time-field-calendar-heading-tracking);
+  color: var(--date-time-field-calendar-heading-color);
+  text-align: center;
+}
+
+.a-date-time-field-calendar-nav {
+  --icon-context-size: var(--date-time-field-button-icon-size);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: var(--date-time-field-calendar-nav-size);
+  block-size: var(--date-time-field-calendar-nav-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--date-time-field-calendar-cell-radius);
+  background: none;
+  color: var(--date-time-field-calendar-nav-color);
+  cursor: pointer;
+  outline: none;
+
+  /* One chevron drawing: the previous button turns it around */
+  &[slot="previous"] .a-icon { rotate: var(--date-time-field-calendar-previous-rotate); }
+  &:dir(rtl)[slot="previous"] .a-icon { rotate: none; }
+  &:dir(rtl)[slot="next"] .a-icon { rotate: var(--date-time-field-calendar-previous-rotate); }
+
+  &[data-hovered] { background: var(--date-time-field-calendar-cell-bg-hover); }
+
+  &[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: 0;
+  }
+
+  &[data-disabled] {
+    opacity: var(--date-time-field-calendar-cell-disabled-opacity);
+    cursor: default;
+  }
+}
+
+.a-date-time-field-calendar-grid {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+.a-date-time-field-calendar-weekday {
+  padding: 0;
+  font: var(--date-time-field-calendar-weekday-font);
+  letter-spacing: var(--date-time-field-calendar-weekday-tracking);
+  color: var(--date-time-field-calendar-weekday-color);
+  text-align: center;
+}
+
+.a-date-time-field-calendar-cell {
+  /* Private slots: the base rule reads only these */
+  --_cell-bg: transparent;
+  --_cell-color: var(--date-time-field-calendar-cell-color);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--date-time-field-calendar-cell-size);
+  block-size: var(--date-time-field-calendar-cell-size);
+  border-radius: var(--date-time-field-calendar-cell-radius);
+  background: var(--_cell-bg);
+  color: var(--_cell-color);
+  font: var(--date-time-field-calendar-cell-font);
+  letter-spacing: var(--date-time-field-calendar-cell-tracking);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  outline: none;
+  forced-color-adjust: none;
+
+  &[data-today] { --_cell-color: var(--date-time-field-calendar-cell-color-today); }
+  &[data-hovered] { --_cell-bg: var(--date-time-field-calendar-cell-bg-hover); }
+
+  &[data-selected] {
+    --_cell-bg: var(--date-time-field-calendar-cell-bg-selected);
+    --_cell-color: var(--date-time-field-calendar-cell-color-selected);
+  }
+
+  &[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &[data-disabled],
+  &[data-unavailable] {
+    opacity: var(--date-time-field-calendar-cell-disabled-opacity);
+    cursor: default;
+  }
+
+  &[data-outside-month] { visibility: hidden; }
+}
+
+@media (forced-colors: active) {
+  .a-date-time-field-group { border-color: ButtonText; }
+
+  .a-date-time-field-segment[data-focused],
+  .a-date-time-field-calendar-cell[data-selected] {
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .a-date-time-field-calendar-cell:not([data-selected]) { color: CanvasText; }
+}
+
+/* Gallery only: a box that holds an open calendar in place of the page. */
+.a-date-time-field-preview {
+  position: relative;
+  min-block-size: var(--date-time-field-preview-block-size);
+}

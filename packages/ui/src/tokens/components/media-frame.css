@@ -1,0 +1,8 @@
+:root {
+  /* A preview of an image, a video or a PDF */
+  --media-frame-radius: var(--radius-panel);
+  --media-frame-max-block-size: 70vb;
+  --media-frame-bg: var(--fill-quaternary);
+  /* A PDF has no height of its own, so its frame takes this one */
+  --media-frame-document-block-size: min(75vb, 60rem);
+}

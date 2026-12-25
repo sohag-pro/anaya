@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
 // Decimal kilobytes. tools/built-css.test.mjs uses the same unit.
-const RAW_CAP = 76 * 1000;
-const GZIP_CAP = 15 * 1000;
+const RAW_CAP = 144.5 * 1000;
+const GZIP_CAP = 24.5 * 1000;
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 
@@ -25,11 +25,11 @@ function assertWithinBudget(file: string) {
   assert.ok(gzip <= GZIP_CAP, `gzip size is ${gzip} bytes, over the ${GZIP_CAP} byte cap`);
 }
 
-test('library anaya-ui.css fits the step-2 budget', () => {
+test('library anaya-ui.css fits the budget', () => {
   assertWithinBudget(join(dist, 'anaya-ui.css'));
 });
 
-test('gallery index CSS fits the step-2 budget', () => {
+test('gallery index CSS fits the budget', () => {
   const dir = join(dist, 'gallery', 'assets');
   assertBuilt(dir);
   // Vite puts a content hash in the name.

@@ -1,0 +1,7 @@
+include = [{ path = "config.local.toml", optional = true }]
+
+[env]
+# Tests run queued jobs on the spot, so a campaign's whole chain of jobs (plan, build, merge,
+# open the pull request, review it) nests on one test thread. Debug builds need more than the
+# default 2 MiB for that.
+RUST_MIN_STACK = "16777216"

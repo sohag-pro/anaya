@@ -217,7 +217,7 @@ The contrast test checks every material, the inset material, the selected row an
 
 **Accent.** One set of five tokens: `--accent` (hue), `--accent-ink`, `--accent-solid`, `--accent-on` (label color on the solid: `--ref-white`, or `--ref-black` for Yellow), `--accent-tint`. The default accent, blue, is defined in `tokens/system.css`; the other choices are `data-accent` blocks in `tokens/themes/accent.css`. Settings offers Blue, Purple, Pink, Red, Orange, Yellow, Green and Graphite (gray), each of which points the five tokens at that hue's forms.
 
-**Tones** carry meaning: `neutral` (gray), `info` (blue), `success` (green), `warning` (orange), `critical` (red). Each tone has the same four forms: `--tone-critical-hue`, `-ink`, `-solid`, `-tint`.
+**Tones** carry meaning: `neutral` (gray), `info` (blue), `success` (green), `warning` (orange), `critical` (red). Each tone has the same four forms: `--tone-critical-hue`, `-ink`, `-solid`, `-tint`. Success, warning and critical add a fifth, `-mark`, for bars and other graphics that carry state: the solid in light and the brighter hue in dark, so each one reaches 3:1 on glass in both appearances.
 
 **Text:**
 
@@ -359,8 +359,9 @@ Motion shows where something came from or went. It never decorates.
 ### 5.11 Data visualization
 
 - **Rings** (usage): 64px regular, 72px compact, stroke 7, round caps. Track `--fill-secondary`, value in a hue or tone, number in the center. Each ring is a `meter` with an accessible value.
-- **Tracks and bars**: progress tracks 6px tall; segmented budget bars 8px tall with 2px gaps between segments.
+- **Tracks and bars**: progress tracks 6px tall; segmented budget bars 8px tall with 2px gaps between segments; day strips 28px tall with 2px gaps between days.
 - **Chart palette**: `--chart-1` to `--chart-8` = blue, teal, purple, orange, green, pink, indigo, yellow. One place to reorder. Money categories use the first four.
+- **Single-series charts**: `--chart-mark` is the line and bar color of a chart with one series. It is the first chart color, a step brighter in dark so lines and bars reach 3:1 on glass. Line charts are 160px tall with a 2px line; bar charts 96px tall with 2px gaps; sparklines 48 by 14px.
 - Charts use only chart, tone and text tokens.
 
 ### 5.12 Voice and naming
@@ -684,10 +685,14 @@ The target catalog for version 1 of `@anaya/ui`. A component is built when a scr
 | `TextField`, `TextArea`, `NumberField` | Text entry; bordered capsule or rounded field |
 | `SearchField` | Search capsule (R1 toolbar); `variant` glass or inline |
 | `Select`, `ComboBox` | Choose from a list |
-| `DatePicker`, `DateRangePicker` | Dates, in the user's time zone |
+| `DateTimeField`, `DateRangePicker` | Dates and times, in the user's time zone. `DateTimeField` takes `granularity` day or minute |
+| `MonthGrid` | The month calendar of the Calendar screen: the month name with a Today button and previous and next arrows, the weekday names, then the weeks. It is React Aria's `Calendar`, so the arrow keys walk the days, Page Up and Page Down the months, and screen readers read each full date. A day shows up to three dots in the tone marks for what it holds, and their label ("2 deadlines, 1 task") is the day's description. Today has an accent ring, the selected day an accent fill, and days of the months around are muted and take no focus; weekends look like other days. Days are at least 44px tall on a phone. It sits on a card or a sheet, which is where its ring and dots reach 3:1 |
 | `Checkbox`, `RadioGroup`, `Switch`, `Slider` | Standard choices |
 | `SegmentedControl` | Two to five mutually exclusive views |
 | `Form`, `FormSection`, `FormRow` | Grouped inset forms in the style of System Settings |
+| `FilePicker` | Add files: a drop target with a "Choose files" button and the line "or drop them here". It takes a label, a description, the accepted types and an error, and hands the chosen or dropped files to `onSelect` without listing them. Keyboard and screen-reader users choose with the button or focus the drop target and paste. While files are dragged over it, its dashed border turns solid accent on a tinted fill |
+
+`TextField`, `TextArea`, `NumberField`, `Select`, `Checkbox`, `Switch`, `SegmentedControl`, `DateTimeField`, `Form`, `FormSection` and `FormRow` are built. A field sits on a material: a card, a sheet, or the group a `FormSection` draws, which is opaque when it stands on the backdrop. `TextArea`, `NumberField` and `Select` take their field tokens from `TextField`'s, so a change to fields reaches all four, and the `Select` list takes the `Menu` row look. `DateTimeField` is React Aria's `DatePicker`: typed segments plus a button that opens a calendar on thick glass, like a menu. It takes `@internationalized/date` values, and a `ZonedDateTime` keeps its time zone. A `Switch` puts its label at the start of its row and the switch at the inline end, as in System Settings. A `SegmentedControl` goes on a card or a sheet, not on clear chrome glass, where its accent label would drop below 4.5:1 in dark.
 
 ### 7.4 Navigation and chrome
 
@@ -710,6 +715,7 @@ The target catalog for version 1 of `@anaya/ui`. A component is built when a scr
 | `Card`, `CardHeader` | Regular-glass card with title, subtitle, "Show all" link and actions (R1) |
 | `Section` | Page section heading with count and content (R1 "Needs you 3") |
 | `Tile` | Status tile: symbol, label, value, detail (R1 Home tiles) |
+| `MediaCard` | A gallery card that is one link, for a `Grid` of notes, files and photos: an image cover-cropped to a fixed aspect ratio, or a quiet panel with a symbol or a faded excerpt, then a title clamped to two lines, a subtitle and a footnote meta line. A `StatusLabel` or `Badge` sits in the top corner on an opaque chip, and `stacked` draws two layers under the card so a group reads as a stack. Cards are solid, not glass, so a long grid stays inside the blur budget (§5.3). The link's name starts with the title |
 | `Carousel` | Horizontal snapping row on phone (R1 "Needs you" on phone) |
 | `Disclosure` | Expandable section |
 | `SplitView` | List and detail side by side (Inbox, Mail, Notes) |
@@ -726,6 +732,8 @@ The target catalog for version 1 of `@anaya/ui`. A component is built when a scr
 | `StepTrack` | Ordered stages with the current one marked (Plan → Build → Test → Review → Deliver) |
 | `CodeBlock`, `DiffView` | Code and diffs (Reviews) |
 | `Markdown` | Rendered notes and assistant replies |
+| `Prose` | Long plain text, such as a note's body: it keeps line breaks, wraps long words, stays selectable and stops at a readable line length. `mono` sets it in the monospace font. Nothing in it is parsed as markup |
+| `MediaFrame` | A preview of one file: an image scaled to fit under a height cap, a video with the browser's controls, or a PDF in a titled frame |
 
 ### 7.7 Feedback and status
 
@@ -734,10 +742,15 @@ The target catalog for version 1 of `@anaya/ui`. A component is built when a scr
 | `ProgressBar` | Progress track (R1 mission progress) |
 | `ProgressRing` | Usage ring (R1 Claude usage) |
 | `Meter` | Segmented bar (R1 budget by category) |
+| `DayStrip` | One thin bar per day for a service's daily status, oldest on the left and today on the right, with optional captions under the ends. Bars use the tone marks, and a day with no data yet uses a quiet fill. Screen readers get a labelled list with one item per day that reads the day's label, which is also its tooltip. The bars take no focus because they are not controls. It sits on a card, a sheet or a list row, which is where its bars reach 3:1. |
+| `LineChart` | A time series: a line with a soft area, a dot on the latest reading, gridlines, dashed warning thresholds and shaded critical ranges such as outages. A gap in the readings breaks the line. Pointer, touch and arrow keys move a crosshair and a readout of time, value and range. Screen readers get one slider that reads each point, plus a short summary of the lowest, highest and latest readings, the thresholds and the ranges. |
+| `BarChart` | Vertical bars as tall as their share of the largest value, such as energy by hour, with captions under the ends and the middle. A bar with no data is a quiet stub; a bar that needs attention is in the critical mark. Like `DayStrip` it is a labelled list, one tab stop that arrow keys walk, and the bar under the pointer or the focus shows its label. |
+| `Sparkline` | A tiny trend line for a tile detail or a list row, in a tone or the chart mark. One image named by its label. |
+| `Map` | Positions on OpenStreetMap tiles, drawn by Leaflet: a dot per position, or an arrow when it has a heading, in a state tone, with an optional breathing ring and a dashed breadcrumb trail. It fits the first positions once and never moves the view on later updates. It is a labelled region whose markers are named images with a tooltip on hover and focus. Dark appearance filters the tiles, reduce motion stops the ring, and Leaflet and its stylesheet load only when a map mounts. |
 | `StatusLabel` | Dot plus text, such as "Building" with a live dot (R1) |
 | `Spinner` | Indeterminate activity |
 | `Skeleton` | Loading placeholder shaped like the content |
-| `Banner` | Inline message: info, warning, critical |
+| `Banner` | Inline message: info, success, warning, critical |
 | `Toast` | Transient message |
 | `EmptyState` | Nothing here yet, plus one action |
 

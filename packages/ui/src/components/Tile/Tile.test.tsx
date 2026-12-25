@@ -93,3 +93,16 @@ test('axe finds no violations', async () => {
   const view = await render(<Card>{power}</Card>);
   await expectNoAxeViolations(view.container);
 });
+
+test('a tile with an href is one link that keeps the inset surface', async () => {
+  const view = await render(
+    <Card>
+      <Tile symbol={<Symbol icon="power" hue="green" />} label="Power" value="On grid" href="/power" />
+    </Card>,
+  );
+  const link = page.getByRole('link', { name: /Power/ });
+  await expect.element(link).toHaveAttribute('href', '/power');
+  expect(find('.a-tile').tagName).toBe('A');
+  expect(find('.a-tile').dataset.material).toBe('inset');
+  await expectNoAxeViolations(view.container);
+});

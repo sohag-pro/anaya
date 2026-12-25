@@ -10,6 +10,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./styles.css": "./dist/anaya-ui.css",
+    "./source.css": "./src/anaya-ui.css",
+    "./vite": "./vite.shared.ts",
     "./gallery": "./src/gallery.ts"
   },
   "scripts": {
@@ -24,6 +26,8 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.1",
+    "@internationalized/date": "3.12.4",
+    "leaflet": "1.9.4",
     "react-aria-components": "1.23.0"
   },
   "peerDependencies": {
@@ -31,6 +35,7 @@
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
+    "@types/leaflet": "1.9.23",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

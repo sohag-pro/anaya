@@ -1,0 +1,7 @@
+# Local runtime files. Never commit secrets or the spool.
+.venv/
+spool.jsonl
+grid-sentinel.env
+device.json
+*.pyc
+__pycache__/

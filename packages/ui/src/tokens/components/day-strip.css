@@ -1,0 +1,18 @@
+:root {
+  /* A status-page strip: one bar per day, this tall */
+  --day-strip-block-size: 28px;
+  --day-strip-gap: var(--gap-2xs);
+  --day-strip-radius: var(--radius-indicator);
+  --day-strip-success: var(--tone-success-mark);
+  --day-strip-warning: var(--tone-warning-mark);
+  --day-strip-critical: var(--tone-critical-mark);
+  /* Days before history began: quiet, so the eye reads them as empty */
+  --day-strip-none: var(--fill-secondary);
+  /* Between the bars and the captions under the ends */
+  --day-strip-caption-gap: var(--gap-xs);
+  --day-strip-caption-font: var(--type-footnote);
+  --day-strip-caption-tracking: var(--type-footnote-tracking);
+  --day-strip-caption-color: var(--text-secondary);
+  /* Forced colors repaint backgrounds as Canvas, so a warning day is drawn by its border */
+  --day-strip-forced-border: var(--forced-outline);
+}

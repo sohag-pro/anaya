@@ -61,7 +61,7 @@
   --accent-on: var(--ref-white);
   --accent-tint: var(--tint-blue);
 
-  /* Tones carry meaning (§5.5) */
+  /* Tones carry meaning (§5.5). Success, warning and critical also have a mark: a bar or other graphic that needs 3:1 on glass, the solid in light and the brighter hue in dark. */
   --tone-neutral-hue: var(--hue-gray);
   --tone-neutral-ink: var(--ink-gray);
   --tone-neutral-solid: var(--solid-gray);
@@ -74,14 +74,17 @@
   --tone-success-ink: var(--ink-green);
   --tone-success-solid: var(--solid-green);
   --tone-success-tint: var(--tint-green);
+  --tone-success-mark: light-dark(var(--solid-green), var(--hue-green));
   --tone-warning-hue: var(--hue-orange);
   --tone-warning-ink: var(--ink-orange);
   --tone-warning-solid: var(--solid-orange);
   --tone-warning-tint: var(--tint-orange);
+  --tone-warning-mark: light-dark(var(--solid-orange), var(--hue-orange));
   --tone-critical-hue: var(--hue-red);
   --tone-critical-ink: var(--ink-red);
   --tone-critical-solid: var(--solid-red);
   --tone-critical-tint: var(--tint-red);
+  --tone-critical-mark: light-dark(var(--solid-red), var(--hue-red));
 
   /* Chart palette (§5.11): one place to reorder */
   --chart-1: var(--hue-blue);
@@ -92,6 +95,8 @@
   --chart-6: var(--hue-pink);
   --chart-7: var(--hue-indigo);
   --chart-8: var(--hue-yellow);
+  /* A chart with one series: the first chart color, a step brighter in dark so its line and bars reach 3:1 on glass */
+  --chart-mark: light-dark(var(--ref-blue-light), var(--ref-blue-mark-dark));
 
   /* Text (§5.5) */
   --text-primary: light-dark(var(--ref-black), var(--ref-white));
@@ -193,6 +198,8 @@
   /* Opaque against the chrome, clear at the far end. Alpha only, so no color is involved. */
   --scroll-edge-mirror: var(--ref-mirror);
   --scroll-edge-fade: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%);
+  /* Clips text that runs past the bottom of a fixed-height box. Alpha only, like the scroll edge fade. */
+  --fade-block-end: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
   --live-throttle: 10000ms;
 
   /* Spacing roles (§5.7) */
