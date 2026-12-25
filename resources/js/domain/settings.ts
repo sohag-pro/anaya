@@ -1,0 +1,83 @@
+import type { IconName, SymbolHue } from '@anaya/ui';
+
+export interface SettingsSection {
+  title: string;
+  subtitle: string;
+  icon: IconName;
+  hue: SymbolHue;
+  route: string;
+}
+
+/** Each module adds its section here when it lands. */
+export const settingsSections: SettingsSection[] = [
+  {
+    title: 'General',
+    subtitle: 'Timezone',
+    icon: 'clock',
+    hue: 'gray',
+    route: '/settings/general',
+  },
+  {
+    title: 'Appearance',
+    subtitle: 'Light or dark, accent color and text size',
+    icon: 'circle',
+    hue: 'blue',
+    route: '/settings/appearance',
+  },
+  {
+    title: 'Notifications',
+    subtitle: 'Alerts on this browser and others',
+    icon: 'bell',
+    hue: 'red',
+    route: '/settings/notifications',
+  },
+  {
+    title: 'Deadlines',
+    subtitle: 'Calendar feeds and which events count',
+    icon: 'calendar',
+    hue: 'indigo',
+    route: '/settings/deadlines',
+  },
+  {
+    title: 'Money',
+    subtitle: 'Categories, budgets and merchants',
+    icon: 'money',
+    hue: 'mint',
+    route: '/settings/money',
+  },
+  {
+    title: 'Mail',
+    subtitle: 'Alerts, digest hours and quiet hours',
+    icon: 'mail',
+    hue: 'blue',
+    route: '/settings/mail',
+  },
+  {
+    title: 'People',
+    subtitle: 'Groups and kinds of relationship',
+    icon: 'people',
+    hue: 'pink',
+    route: '/settings/people',
+  },
+  {
+    title: 'SMS',
+    subtitle: 'Code alerts and how long messages are kept',
+    icon: 'message',
+    hue: 'green',
+    route: '/settings/sms',
+  },
+  {
+    title: 'Activity',
+    subtitle: 'Background work and failures',
+    icon: 'services',
+    hue: 'gray',
+    route: '/settings/activity',
+  },
+  {
+    title: 'Security',
+    subtitle: 'Sign-in methods and browsers',
+    icon: 'security',
+    hue: 'red',
+    route: '/settings/security',
+  },
+];
