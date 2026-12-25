@@ -219,3 +219,114 @@ async fn linking_drive_round_trips_the_oauth_state(app: Application) -> laravel:
         );
     Ok(())
 }
+
+/// pg_dump writes a dump; psql and migrate succeed without touching anything.
+fn fake_tools() -> process::ProcessFake {
+    process::fake().with("*", |invocation: &Invocation| {
+        if invocation.command().starts_with("pg_dump")
+            && let Some(file) = invocation
+                .command()
+                .split_whitespace()
+                .find_map(|arg| arg.trim_matches('\'').strip_prefix("--file="))
+        {
+            std::fs::write(file, "-- fake dump\n").unwrap();
+        }
+        process::result()
+    })
+}
+
+async fn one_backup() -> laravel::Result<String> {
+    run::backup(RunTrigger::Cli, None).await?;
+    Ok(BackupRun::query().first().await?.unwrap().archive.unwrap())
+}
+
+#[laravel::test(app = armed)]
+async fn a_restore_snapshots_first_then_imports_files_and_env(_app: Application) -> laravel::Result<()> {
+    use app::backups::restore;
+    let processes = fake_tools();
+    let name = one_backup().await?;
+    let base = laravel::config().app.base_path.clone();
+    std::fs::write(base.join("storage/app/notes/hello.txt"), "changed since").unwrap();
+    std::fs::write(base.join("storage/app/new.txt"), "made later").unwrap();
+    std::fs::write(
+        base.join(".env"),
+        "APP_NAME=Changed\nDATABASE_URL=postgres://this-host\n",
+    )
+    .unwrap();
+
+    let row = restore::begin(RunTrigger::Cli, &name).await?;
+    let request = restore::Request {
+        name: name.clone(),
+        password: PASSWORD.into(),
+        with_env: true,
+    };
+    let outcome = restore::restore(request, row).await?;
+    let restore::Outcome::Restored {
+        snapshot: Some(snapshot),
+        ..
+    } = outcome
+    else {
+        panic!("expected a restore, got {outcome:?}");
+    };
+    assert!(snapshot.starts_with("pre-restore/"));
+    assert!(app::backups::catalog::root().join(&snapshot).is_file());
+    assert_eq!(
+        std::fs::read_to_string(base.join("storage/app/notes/hello.txt")).unwrap(),
+        "hello"
+    );
+    assert!(!base.join("storage/app/new.txt").exists());
+    let env = std::fs::read_to_string(base.join(".env")).unwrap();
+    assert!(env.contains("APP_NAME=Anaya"));
+    assert!(env.contains("DATABASE_URL=postgres://this-host"));
+    processes.assert_ran_where(|invocation| invocation.command().contains("DROP SCHEMA public CASCADE"));
+    processes.assert_ran_where(|invocation| invocation.command().contains("migrate --force"));
+    assert!(!restore::restoring());
+    let latest = BackupRun::query()
+        .order_by(BackupRun::id.desc())
+        .first()
+        .await?
+        .unwrap();
+    assert_eq!(latest.status, RunStatus::Ok);
+    Ok(())
+}
+
+#[laravel::test(app = armed)]
+async fn a_wrong_passphrase_touches_nothing(_app: Application) -> laravel::Result<()> {
+    use app::backups::restore;
+    let processes = fake_tools();
+    let name = one_backup().await?;
+    assert_eq!(
+        restore::check(&name, "wrong").await?,
+        Err("Wrong passphrase: the archive did not decrypt.".to_owned())
+    );
+    let row = restore::begin(RunTrigger::Cli, &name).await?;
+    let request = restore::Request {
+        name,
+        password: "wrong".into(),
+        with_env: false,
+    };
+    let outcome = restore::restore(request, row).await?;
+    assert!(matches!(outcome, restore::Outcome::Refused(_)));
+    processes.assert_not_ran("psql *");
+    assert_eq!(
+        app::backups::catalog::scan_local(&app::backups::catalog::root()).len(),
+        1
+    );
+    Ok(())
+}
+
+#[laravel::test(app = armed)]
+async fn the_app_holds_requests_while_restoring(app: Application) -> laravel::Result<()> {
+    let gate = app::backups::restore::gate_path();
+    std::fs::create_dir_all(gate.parent().unwrap()).unwrap();
+    std::fs::write(&gate, "now").unwrap();
+    app.get("/login")
+        .await
+        .assert_status(503)
+        .assert_see("restoring a backup");
+    std::fs::remove_file(&gate).unwrap();
+    // This test's app directory has no views, so the page itself errors; it just isn't held.
+    let status = app.get("/login").await.status();
+    assert_ne!(status, 503);
+    Ok(())
+}
