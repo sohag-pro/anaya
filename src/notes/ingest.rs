@@ -18,6 +18,12 @@ pub struct IngestNote {
     pub note_id: u64,
 }
 
+/// Catalogs a note again from the text it already has, after the owner edits it.
+#[derive(Queueable)]
+pub struct RecatalogNote {
+    pub note_id: u64,
+}
+
 #[derive(Queueable)]
 pub struct CatalogPacket {
     pub packet_id: u64,
@@ -84,8 +90,8 @@ async fn fail(note: &mut Note, message: &str) -> laravel::Result<()> {
     Ok(())
 }
 
-/// Runs the whole pipeline on one note.
-pub async fn run(note_id: u64) -> laravel::Result<()> {
+/// Runs the whole pipeline on one note. With `keep_text`, the note's current text is the source.
+pub async fn run(note_id: u64, keep_text: bool) -> laravel::Result<()> {
     let Some(mut note) = Note::find(note_id).await? else {
         return Ok(());
     };
@@ -98,9 +104,16 @@ pub async fn run(note_id: u64) -> laravel::Result<()> {
         error: None::<String>
     })
     .await?;
-    let extracted = match extract::extract(&note).await {
-        Ok(extracted) => extracted,
-        Err(message) => return fail(&mut note, &message).await,
+    let kept = note
+        .raw_text
+        .clone()
+        .filter(|text| keep_text && !text.trim().is_empty());
+    let extracted = match kept {
+        Some(text) => extract::Extracted { text, title: None },
+        None => match extract::extract(&note).await {
+            Ok(extracted) => extracted,
+            Err(message) => return fail(&mut note, &message).await,
+        },
     };
     let title_is_link = note.title.as_deref().is_none_or(|title| title.starts_with("http"));
     let title = match (&extracted.title, title_is_link) {
@@ -263,7 +276,14 @@ pub async fn catalog_packet(packet_id: u64) -> laravel::Result<()> {
 #[job(tries = 2, backoff = 5.seconds(), timeout = 25.minutes())]
 impl IngestNote {
     async fn handle(self) -> laravel::Result<()> {
-        run(self.note_id).await
+        run(self.note_id, false).await
+    }
+}
+
+#[job(tries = 2, backoff = 5.seconds(), timeout = 10.minutes())]
+impl RecatalogNote {
+    async fn handle(self) -> laravel::Result<()> {
+        run(self.note_id, true).await
     }
 }
 

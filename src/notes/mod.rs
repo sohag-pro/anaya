@@ -17,7 +17,7 @@ use laravel::time::{Timestamp, ToSpan};
 
 use crate::models::{Note, NotePacket};
 
-pub use ingest::{CatalogPacket, IngestNote};
+pub use ingest::{CatalogPacket, IngestNote, RecatalogNote};
 
 /// The largest file a capture accepts.
 pub const MAX_FILE_BYTES: u64 = 40 * 1024 * 1024;
