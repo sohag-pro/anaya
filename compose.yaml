@@ -1,7 +1,7 @@
 # Local services for development. Ports are offset so they do not clash with other projects.
 services:
   postgres:
-    image: postgres:18-alpine
+    image: pgvector/pgvector:pg18
     environment:
       POSTGRES_USER: anaya
       POSTGRES_PASSWORD: anaya
