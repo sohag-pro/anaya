@@ -103,6 +103,7 @@ name = "anaya"
 version = "0.1.0"
 dependencies = [
  "base64ct",
+ "deunicode",
  "flate2",
  "hex",
  "laravel-rust",
