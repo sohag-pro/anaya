@@ -4,7 +4,7 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     auth, backups, calendar, car, claude, deadlines, github, home, internet, mail, money, more, notes, ops, people,
-    power, privacy, push, repositories, search, server, services, settings, sms, tasks,
+    power, privacy, push, repositories, search, security, server, services, settings, sms, tasks,
 };
 use crate::http::middleware::ensure_two_factor;
 
@@ -143,6 +143,15 @@ pub fn routes(route: &mut Router) {
             route.put("/repositories/{id}", repositories::update);
             route.delete("/repositories/{id}", repositories::destroy);
             route.delete("/repositories/{id}/lessons/{lesson}", repositories::destroy_lesson);
+            route.get("/security", security::index);
+            route.get("/security/{id}", security::show);
+            route.post("/security/{id}/scan", security::scan);
+            route.post("/security/{id}/acknowledge", security::acknowledge_all);
+            route.post("/security/alerts/{id}/acknowledge", security::acknowledge);
+            route.post("/security/alerts/{id}/dismiss", security::dismiss);
+            route.post("/security/alerts/{id}/restore", security::restore);
+            route.get("/settings/vulnerabilities", security::settings);
+            route.post("/settings/vulnerabilities/scan", security::scan_all);
             route.get("/settings/github", github::settings);
             route.post("/settings/github/check", github::check);
             route.get("/power", power::show);
