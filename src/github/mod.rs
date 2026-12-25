@@ -307,6 +307,21 @@ pub trait Gh: Send + Sync {
     async fn dependabot_alerts(&self, repo: &str) -> GhResult<DependabotAlerts>;
     /// One Dependabot alert by number. `None` when GitHub no longer has it.
     async fn dependabot_alert(&self, repo: &str, number: u64) -> GhResult<Option<DependabotAlert>>;
+    /// One issue with its body and comments.
+    async fn issue(&self, repo: &str, number: u64) -> GhResult<IssueDetail>;
+    /// Open issues assigned to the signed-in account, in every repository.
+    async fn assigned_issues(&self) -> GhResult<Vec<AssignedIssue>>;
+    /// Closes an issue.
+    async fn close_issue(&self, repo: &str, number: u64) -> GhResult<()>;
+    /// Makes `branch` at the head of `from`. A branch that already exists is left as it is.
+    async fn create_branch(&self, repo: &str, branch: &str, from: &str) -> GhResult<()>;
+    /// Opens a pull request, or finds the open one for the same head.
+    async fn open_pull_request(&self, repo: &str, pull: &NewPull) -> GhResult<PullRef>;
+    /// Merges a pull request only while its head is still `head_sha`. Returns the merge commit.
+    async fn merge_pull_request(&self, repo: &str, number: u64, head_sha: &str) -> GhResult<String>;
+    /// Reviews, unresolved review threads and comments on a pull request.
+    async fn pull_feedback(&self, repo: &str, number: u64) -> GhResult<Vec<PullFeedback>>;
+    async fn resolve_thread(&self, thread_id: &str) -> GhResult<()>;
 }
 
 /// The body with Anaya's marker at the end, once.
@@ -840,6 +855,250 @@ impl ProbeGithub {
         probe(&*gh).await;
         Ok(())
     }
+}
+
+/// An issue as a campaign reads it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IssueDetail {
+    pub number: u64,
+    pub title: String,
+    pub body: String,
+    /// OPEN or CLOSED.
+    pub state: String,
+    pub labels: Vec<String>,
+    pub url: String,
+    pub comments: Vec<IssueComment>,
+    pub updated_at: Timestamp,
+}
+
+impl IssueDetail {
+    pub fn is_closed(&self) -> bool {
+        self.state.eq_ignore_ascii_case("closed")
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IssueComment {
+    pub author: Option<String>,
+    pub body: String,
+}
+
+/// An issue assigned to the account, with the repository it lives in.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AssignedIssue {
+    pub repo: String,
+    pub issue: Issue,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NewPull {
+    pub head: String,
+    pub base: String,
+    pub title: String,
+    pub body: String,
+    pub draft: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PullRef {
+    pub number: u64,
+    pub url: String,
+}
+
+/// One piece of reviewer feedback. `source` is review, thread or comment.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PullFeedback {
+    pub source: String,
+    pub id: String,
+    pub thread_id: Option<String>,
+    pub author: Option<String>,
+    pub body: String,
+    pub path: Option<String>,
+    pub line: Option<u64>,
+    pub url: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct RawComment {
+    author: Option<Login>,
+    #[serde(default)]
+    body: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RawIssueDetail {
+    number: u64,
+    title: String,
+    #[serde(default)]
+    body: String,
+    state: String,
+    #[serde(default)]
+    labels: Vec<RawLabel>,
+    url: String,
+    #[serde(default)]
+    comments: Vec<RawComment>,
+    updated_at: Timestamp,
+}
+
+/// Reads `gh issue view --json`.
+pub fn parse_issue_detail(text: &str) -> GhResult<IssueDetail> {
+    let raw: RawIssueDetail = read(text)?;
+    Ok(IssueDetail {
+        number: raw.number,
+        title: raw.title,
+        body: raw.body,
+        state: raw.state,
+        labels: raw.labels.into_iter().map(|label| label.name).collect(),
+        url: raw.url,
+        comments: raw
+            .comments
+            .into_iter()
+            .map(|comment| IssueComment {
+                author: comment.author.map(|author| author.login),
+                body: comment.body,
+            })
+            .collect(),
+        updated_at: raw.updated_at,
+    })
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RawRepoName {
+    name_with_owner: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RawAssigned {
+    #[serde(flatten)]
+    issue: RawIssue,
+    repository: RawRepoName,
+}
+
+/// Reads `gh search issues --json`.
+pub fn parse_assigned_issues(text: &str) -> GhResult<Vec<AssignedIssue>> {
+    Ok(read::<Vec<RawAssigned>>(text)?
+        .into_iter()
+        .filter(|raw| is_repo_name(&raw.repository.name_with_owner))
+        .map(|raw| AssignedIssue {
+            repo: raw.repository.name_with_owner,
+            issue: Issue {
+                number: raw.issue.number,
+                title: raw.issue.title,
+                state: raw.issue.state,
+                author: raw.issue.author.map(|author| author.login),
+                labels: raw.issue.labels.into_iter().map(|label| label.name).collect(),
+                url: raw.issue.url,
+                created_at: raw.issue.created_at,
+                updated_at: raw.issue.updated_at,
+            },
+        })
+        .collect())
+}
+
+/// Reads the number from a pull request URL.
+pub fn pull_ref(url: &str) -> GhResult<PullRef> {
+    let url = url.trim();
+    let (_, number) = parse_url(url, "pull").ok_or_else(|| unreadable(format!("not a pull request URL: {url}")))?;
+    Ok(PullRef {
+        number,
+        url: url.to_owned(),
+    })
+}
+
+#[derive(Deserialize)]
+struct RawUser {
+    login: String,
+}
+
+#[derive(Deserialize)]
+struct RawReview {
+    id: u64,
+    user: Option<RawUser>,
+    #[serde(default)]
+    body: Option<String>,
+    #[serde(default)]
+    html_url: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct RawIssueNote {
+    id: u64,
+    user: Option<RawUser>,
+    #[serde(default)]
+    body: Option<String>,
+    #[serde(default)]
+    html_url: Option<String>,
+}
+
+/// Reads `gh api --paginate repos/{repo}/pulls/{n}/reviews`: reviews with words in them.
+pub fn parse_review_feedback(text: &str) -> GhResult<Vec<PullFeedback>> {
+    Ok(read_pages::<RawReview>(text)?
+        .into_iter()
+        .filter_map(|raw| {
+            let body = raw.body.unwrap_or_default();
+            (!body.trim().is_empty()).then(|| PullFeedback {
+                source: "review".into(),
+                id: raw.id.to_string(),
+                thread_id: None,
+                author: raw.user.map(|user| user.login),
+                body,
+                path: None,
+                line: None,
+                url: raw.html_url,
+            })
+        })
+        .collect())
+}
+
+/// Reads `gh api --paginate repos/{repo}/issues/{n}/comments`.
+pub fn parse_comment_feedback(text: &str) -> GhResult<Vec<PullFeedback>> {
+    Ok(read_pages::<RawIssueNote>(text)?
+        .into_iter()
+        .map(|raw| PullFeedback {
+            source: "comment".into(),
+            id: raw.id.to_string(),
+            thread_id: None,
+            author: raw.user.map(|user| user.login),
+            body: raw.body.unwrap_or_default(),
+            path: None,
+            line: None,
+            url: raw.html_url,
+        })
+        .collect())
+}
+
+/// Reads the review threads GraphQL answer: the first comment of each unresolved thread.
+pub fn parse_thread_feedback(text: &str) -> GhResult<Vec<PullFeedback>> {
+    let value: serde_json::Value = read(text)?;
+    let threads = value
+        .pointer("/data/repository/pullRequest/reviewThreads/nodes")
+        .and_then(serde_json::Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    Ok(threads
+        .iter()
+        .filter(|thread| thread.get("isResolved").and_then(serde_json::Value::as_bool) != Some(true))
+        .filter_map(|thread| {
+            let comment = thread.pointer("/comments/nodes/0")?;
+            let text = |key: &str| comment.get(key).and_then(serde_json::Value::as_str).map(str::to_owned);
+            Some(PullFeedback {
+                source: "thread".into(),
+                id: comment.get("databaseId")?.as_u64()?.to_string(),
+                thread_id: thread.get("id").and_then(serde_json::Value::as_str).map(str::to_owned),
+                author: comment
+                    .pointer("/author/login")
+                    .and_then(serde_json::Value::as_str)
+                    .map(str::to_owned),
+                body: text("body").unwrap_or_default(),
+                path: text("path"),
+                line: comment.get("line").and_then(serde_json::Value::as_u64),
+                url: text("url"),
+            })
+        })
+        .collect())
 }
 
 #[cfg(test)]
