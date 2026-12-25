@@ -5,6 +5,7 @@ mod cors;
 mod database;
 pub mod internet;
 pub mod llm;
+pub mod mail;
 pub mod money;
 pub mod pii;
 pub mod power;

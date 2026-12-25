@@ -132,4 +132,29 @@ pub static REGISTRY: &[Setting] = &[
         kind: Kind::Bool,
         default: "true",
     },
+    // Mail: alerts for urgent mail, digests at these hours, and quiet hours that hold alerts.
+    Setting {
+        key: "mail.alerts",
+        section: "mail",
+        kind: Kind::Bool,
+        default: "true",
+    },
+    Setting {
+        key: "mail.digest_hours",
+        section: "mail",
+        kind: Kind::Text { max: 100 },
+        default: "\"8, 11, 14, 17, 20\"",
+    },
+    Setting {
+        key: "mail.quiet_from",
+        section: "mail",
+        kind: Kind::Int { min: 0, max: 23 },
+        default: "23",
+    },
+    Setting {
+        key: "mail.quiet_to",
+        section: "mail",
+        kind: Kind::Int { min: 0, max: 23 },
+        default: "8",
+    },
 ];
