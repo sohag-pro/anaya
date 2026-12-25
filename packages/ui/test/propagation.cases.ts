@@ -1328,6 +1328,41 @@ const select: PropagationCase[] = [
   { token: '--select-item-check-color', sentinel: color, component: 'Select', select: '.a-select-item-check', read: style('color'), expected: color, setup: async () => void (await waitForSelectItem()) },
 ];
 
+/** Marks the first drop target as dragged over, as React Aria does while files hover it. */
+const dragOver = async () => {
+  const zone = document.querySelector('[data-gallery-render] .a-file-picker-zone');
+  if (!zone) throw new Error('no drop target');
+  zone.setAttribute('data-drop-target', 'true');
+};
+const fpZone = '.a-file-picker-zone';
+const fpHelp = '.a-file-picker-description, .a-file-picker-hint, .a-file-picker-error';
+
+const filePicker: PropagationCase[] = [
+  { token: '--file-picker-gap', sentinel: length, component: 'FilePicker', select: '.a-file-picker', read: style('row-gap'), expected: length },
+  { token: '--file-picker-gap', sentinel: length, component: 'FilePicker', select: fpZone, read: style('row-gap'), expected: length },
+  { token: '--file-picker-padding-block', sentinel: length, component: 'FilePicker', select: fpZone, read: style('padding-block-start'), expected: length },
+  { token: '--file-picker-padding-inline', sentinel: length, component: 'FilePicker', select: fpZone, read: style('padding-inline-start'), expected: length },
+  radius('--file-picker-radius', 'FilePicker', fpZone),
+  { token: '--file-picker-border-width', sentinel: length, component: 'FilePicker', select: fpZone, read: style('border-top-width'), expected: length },
+  { token: '--file-picker-border-style', sentinel: 'dotted', component: 'FilePicker', select: `${fpZone}:not([data-drop-target])`, read: style('border-top-style'), expected: 'dotted' },
+  { token: '--file-picker-border', sentinel: color, component: 'FilePicker', select: `${fpZone}:not([data-invalid])`, read: style('border-top-color'), expected: color, unchanged: `${fpZone}[data-invalid]` },
+  { token: '--file-picker-border-invalid', sentinel: color, component: 'FilePicker', select: `${fpZone}[data-invalid]`, read: style('border-top-color'), expected: color, unchanged: `${fpZone}:not([data-invalid])` },
+  { token: '--file-picker-bg', sentinel: color, component: 'FilePicker', select: `${fpZone}:not([data-drop-target])`, read: style('background-color'), expected: color },
+  { token: '--file-picker-border-drop', sentinel: color, component: 'FilePicker', select: `${fpZone}[data-drop-target]`, read: style('border-top-color'), expected: color, setup: dragOver },
+  { token: '--file-picker-bg-drop', sentinel: color, component: 'FilePicker', select: `${fpZone}[data-drop-target]`, read: style('background-color'), expected: color, setup: dragOver },
+  { token: '--file-picker-icon-size', sentinel: length, component: 'FilePicker', select: `${fpZone} > .a-icon`, read: style('width'), expected: length },
+  { token: '--file-picker-icon-color', sentinel: color, component: 'FilePicker', select: `${fpZone} > .a-icon`, read: style('color'), expected: color },
+  { token: '--file-picker-label-font', sentinel: font, component: 'FilePicker', select: '.a-file-picker-label', read: style('font-size'), expected: '21px' },
+  { token: '--file-picker-label-tracking', sentinel: length, component: 'FilePicker', select: '.a-file-picker-label', read: style('letter-spacing'), expected: length },
+  { token: '--file-picker-label-color', sentinel: color, component: 'FilePicker', select: '.a-file-picker-label', read: style('color'), expected: color },
+  { token: '--file-picker-help-font', sentinel: font, component: 'FilePicker', select: fpHelp, read: style('font-size'), expected: '21px' },
+  { token: '--file-picker-help-tracking', sentinel: length, component: 'FilePicker', select: fpHelp, read: style('letter-spacing'), expected: length },
+  { token: '--file-picker-description-color', sentinel: color, component: 'FilePicker', select: '.a-file-picker-description', read: style('color'), expected: color },
+  { token: '--file-picker-hint-color', sentinel: color, component: 'FilePicker', select: '.a-file-picker-hint', read: style('color'), expected: color },
+  { token: '--file-picker-error-color', sentinel: color, component: 'FilePicker', select: '.a-file-picker-error', read: style('color'), expected: color },
+  { token: '--file-picker-disabled-opacity', sentinel: '0.7', component: 'FilePicker', select: '.a-file-picker[data-disabled]', read: style('opacity'), expected: '0.7', unchanged: '.a-file-picker:not([data-disabled])' },
+];
+
 /** Marks every card link as pressed, as React Aria does under the pointer, with the press transition off so the scale reads at once. */
 const pressCards = async () => {
   const still = document.createElement('style');
@@ -1411,4 +1446,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...sparkline, ...map, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...mediaCard, ...mediaFrame, ...prose, ...system, ...dateTimeField];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...sparkline, ...map, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...filePicker, ...mediaCard, ...mediaFrame, ...prose, ...system, ...dateTimeField];
