@@ -346,3 +346,11 @@ async fn lessons_merge_repeats_and_keep_the_most_used(_app: Application) -> lara
     assert_eq!(lessons::for_prompt(found.id).await?.len(), lessons::FOR_PROMPT as usize);
     Ok(())
 }
+
+#[laravel::test]
+async fn the_sample_data_seeds(_app: Application) -> laravel::Result<()> {
+    app::seeders::repositories().await?;
+    assert_eq!(Repository::query().count().await?, 6);
+    assert_eq!(RepoLesson::query().count().await?, 3);
+    Ok(())
+}
