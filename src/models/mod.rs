@@ -2,6 +2,7 @@ mod backup;
 mod deadline;
 mod grid;
 mod network;
+mod note;
 mod passkey;
 mod person;
 mod push_subscription;
@@ -16,6 +17,7 @@ pub use backup::{BackupDrive, BackupRun, RunKind, RunStatus, RunTrigger};
 pub use deadline::{DeadlineEvent, DeadlineFeed, DeadlineReminder, Override, SyncStatus};
 pub use grid::{GridOutage, GridReading, GridRollup, GridState, GridVoltageEvent, VoltageKind};
 pub use network::{AlertDelivery, DeviceStatus, NetworkDevice, WanCheck, WanOutage, WanSpeedTest};
+pub use note::{Note, NotePacket};
 pub use passkey::Passkey;
 pub use person::{
     ContactEvent, PeopleReminder, Person, PersonAddress, PersonChannel, PersonDate, PersonField, PersonGroup,
