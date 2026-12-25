@@ -1,4 +1,5 @@
 mod internet;
+mod power;
 mod push_vapid;
 mod reset_two_factor;
 mod server;
@@ -50,6 +51,16 @@ fn schedule(schedule: &mut Schedule) {
         .without_overlapping();
     schedule.call(send_device_digest).cron("5 */3 * * *");
     schedule.call(prune_wan_checks).daily();
+    schedule
+        .call(roll_up_power)
+        .name("power-rollup")
+        .every_minute()
+        .without_overlapping();
+    schedule
+        .call(crate::power::watchdog)
+        .name("power-watchdog")
+        .every_minute();
+    schedule.call(crate::power::prune).daily();
 }
 
 async fn send_task_reminders() -> laravel::Result<()> {
@@ -108,4 +119,12 @@ async fn prune_wan_checks() -> laravel::Result<()> {
     crate::internet::wan::prune(&crate::internet::config())
         .await
         .map(|_| ())
+}
+
+async fn roll_up_power() -> laravel::Result<()> {
+    let config = crate::power::config();
+    if config.configured() {
+        crate::power::rollup(&config.device).await?;
+    }
+    Ok(())
 }
