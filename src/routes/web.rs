@@ -4,7 +4,7 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     auth, backups, calendar, car, claude, deadlines, github, home, internet, mail, money, more, notes, ops, people,
-    power, privacy, push, repositories, search, server, services, settings, sms, tasks,
+    power, privacy, push, repositories, search, server, services, settings, sms, tasks, whatsapp,
 };
 use crate::http::middleware::ensure_two_factor;
 
@@ -151,6 +151,9 @@ pub fn routes(route: &mut Router) {
             route.get("/services", services::index);
             route.get("/sms", sms::index);
             route.get("/settings/sms", sms::settings);
+            route.get("/whatsapp", whatsapp::index);
+            route.get("/settings/whatsapp", whatsapp::settings);
+            route.post("/settings/whatsapp/test", whatsapp::test);
             route.get("/settings", settings::index::show);
             route.get("/settings/appearance", settings::appearance::show);
             route.get("/settings/general", settings::general::show);

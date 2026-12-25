@@ -23,3 +23,4 @@ pub mod services;
 pub mod settings;
 pub mod sms;
 pub mod tasks;
+pub mod whatsapp;

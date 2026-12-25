@@ -16,6 +16,7 @@ mod trusted_device;
 mod uptime;
 mod user;
 mod vehicle;
+mod whatsapp;
 
 pub use backup::{BackupDrive, BackupRun, RunKind, RunStatus, RunTrigger};
 pub use deadline::{DeadlineEvent, DeadlineFeed, DeadlineReminder, Override, SyncStatus};
@@ -41,3 +42,4 @@ pub use trusted_device::TrustedDevice;
 pub use uptime::{AlertKind, MonitorState, UptimeEvent, UptimeMonitor, UptimeSync};
 pub use user::{User, UserFactory};
 pub use vehicle::{Vehicle, VehicleAlert, VehicleDocument, VehicleEvent, VehiclePosition, VehicleService, VehicleTrip};
+pub use whatsapp::{WaButton, WaDirection, WaMedia, WaStatus, WhatsAppMessage};

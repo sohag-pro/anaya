@@ -18,3 +18,4 @@ pub mod server;
 pub mod services;
 pub mod sms;
 pub mod uptime;
+pub mod whatsapp;

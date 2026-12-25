@@ -11,6 +11,7 @@ mod repositories;
 mod server;
 mod services;
 mod sms;
+mod whatsapp;
 
 pub use car::car;
 pub use claude::claude;
@@ -25,6 +26,7 @@ pub use repositories::repositories;
 pub use server::server;
 pub use services::services;
 pub use sms::sms;
+pub use whatsapp::whatsapp;
 
 use laravel::db::seeder;
 use laravel::model::create;

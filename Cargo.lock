@@ -109,6 +109,7 @@ dependencies = [
  "flate2",
  "futures-util",
  "hex",
+ "hmac 0.13.0",
  "laravel-rust",
  "mail-parser",
  "mimalloc",

@@ -81,6 +81,13 @@ export const settingsSections: SettingsSection[] = [
     route: '/settings/github',
   },
   {
+    title: 'WhatsApp',
+    subtitle: 'Alerts on your phone, window reminders and a test message',
+    icon: 'message',
+    hue: 'teal',
+    route: '/settings/whatsapp',
+  },
+  {
     title: 'Activity',
     subtitle: 'Background work and failures',
     icon: 'services',

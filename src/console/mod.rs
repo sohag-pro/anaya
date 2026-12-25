@@ -98,6 +98,12 @@ fn schedule(schedule: &mut Schedule) {
     schedule.call(crate::live::tick).name("live-tick").every_minute();
     schedule.call(purge_sms).name("sms-purge").cron("27 3 * * *");
     schedule
+        .call(crate::whatsapp::remind_window)
+        .name("whatsapp-window")
+        .every_minute()
+        .without_overlapping();
+    schedule.call(purge_whatsapp).name("whatsapp-purge").cron("29 3 * * *");
+    schedule
         .call(poll_mail)
         .name("mail-poll")
         .every_thirty_seconds()
@@ -250,6 +256,10 @@ async fn purge_notes() -> laravel::Result<()> {
 
 async fn purge_people() -> laravel::Result<()> {
     crate::people::purge_trash().await.map(|_| ())
+}
+
+async fn purge_whatsapp() -> laravel::Result<()> {
+    crate::whatsapp::purge().await.map(|_| ())
 }
 
 async fn purge_sms() -> laravel::Result<()> {

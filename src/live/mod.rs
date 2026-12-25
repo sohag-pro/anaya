@@ -12,7 +12,7 @@ use crate::config::live::Live;
 use crate::models::{
     BackupRun, ContactEvent, DeadlineEvent, Expense, GridOutage, GridState, MailMessage, NetworkDevice, Note,
     NotePacket, Person, RepoLesson, Repository, ServerSnapshot, SmsMessage, Task, UptimeMonitor, VehicleDocument,
-    VehicleService, WanOutage, WanSpeedTest,
+    VehicleService, WanOutage, WanSpeedTest, WhatsAppMessage,
 };
 
 /// Every topic a page may listen on. Channel authorisation refuses anything else.
@@ -32,6 +32,7 @@ pub const TOPICS: &[&str] = &[
     "services",
     "backups",
     "ops",
+    "whatsapp",
     "tick",
     "repositories",
 ];
@@ -135,4 +136,5 @@ signals! {
     backup_run: BackupRun => ["backups"],
     repository: Repository => ["repositories"],
     repo_lesson: RepoLesson => ["repositories"],
+    whatsapp_message: WhatsAppMessage => ["whatsapp"],
 }
