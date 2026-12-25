@@ -8,6 +8,7 @@ pub mod events;
 pub mod http;
 pub mod internet;
 pub mod listeners;
+pub mod llm;
 pub mod models;
 pub mod people;
 pub mod power;

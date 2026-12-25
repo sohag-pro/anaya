@@ -44,6 +44,13 @@ pub fn configure() -> ApplicationBuilder {
             ("CAR_TRACKER_API_HASH", ""),
             ("CAR_TRACKER_EMAIL", ""),
             ("CAR_TRACKER_PASSWORD", ""),
+            ("OPENROUTER_API_KEY", ""),
+            ("OPENROUTER_BASE_URL", "https://openrouter.example.test/api/v1"),
+            ("ANTHROPIC_API_KEY", ""),
+            ("LLM_MODELS", "first:free,second:free"),
+            ("LLM_VISION_MODELS", "eyes:free"),
+            ("AI_EMBEDDINGS_PROVIDER", "ollama"),
+            ("OLLAMA_URL", "http://ollama.example.test/v1"),
         ])
         .refresh_database()
 }
