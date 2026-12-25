@@ -41,7 +41,7 @@ export function commandSections(modules: Module[], settings: SettingsSection[]):
         label: module.label,
         icon: module.icon,
         hue: module.hue,
-        detail: module.group,
+        keywords: module.group ? [module.group] : undefined,
       })),
     },
     {

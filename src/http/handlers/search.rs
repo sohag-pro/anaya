@@ -71,12 +71,13 @@ pub async fn index(
         .get()
         .await?;
     for expense in &expenses {
-        let detail = format!(
-            "{} {} · {}",
-            expense.currency,
-            format_minor(expense.amount_minor, &expense.currency),
-            expense.spent_on
-        );
+        let amount = format_minor(expense.amount_minor, &expense.currency);
+        let amount = if expense.currency == "BDT" {
+            format!("৳{amount}")
+        } else {
+            format!("{} {amount}", expense.currency)
+        };
+        let detail = format!("{amount} · {}", expense.spent_on.strftime("%-d %b %Y"));
         hits.push(hit(
             "expense",
             expense.merchant.as_deref().unwrap_or("Expense"),
