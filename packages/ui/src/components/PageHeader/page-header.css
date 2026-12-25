@@ -45,6 +45,10 @@
     flex-wrap: wrap;
   }
 
+  .a-page-header-title {
+    padding-inline-end: var(--page-header-title-reserve-compact);
+  }
+
   .a-page-header-actions {
     flex-basis: 100%;
     justify-content: flex-start;

@@ -576,6 +576,7 @@ const pageHeader: PropagationCase[] = [
   { token: '--page-header-title-tracking', sentinel: length, component: 'PageHeader', select: '.a-page-header-title', read: style('letter-spacing'), expected: length },
   { token: '--page-header-subtitle-color', sentinel: color, component: 'PageHeader', select: '.a-page-header-subtitle', read: style('color'), expected: color },
   { token: '--page-header-actions-min-inline-size', sentinel: length, component: 'PageHeader', select: '.a-page-header-actions', read: style('min-inline-size'), expected: length },
+  { token: '--page-header-title-reserve-compact', sentinel: length, component: 'PageHeader', select: '.a-page-header-title', read: style('padding-inline-end'), expected: length, setup: compactViewport },
 ];
 
 const regularSheet = '.a-sheet-scrim[data-density="regular"]';
