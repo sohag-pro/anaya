@@ -9,6 +9,7 @@ mod passkey;
 mod person;
 mod push_subscription;
 mod repository;
+mod runner;
 mod server_snapshot;
 mod sms;
 mod task;
@@ -35,6 +36,7 @@ pub use person::{
 };
 pub use push_subscription::PushSubscription;
 pub use repository::{CliTrust, IssueComments, RepoLesson, RepoSource, Repository, Visibility};
+pub use runner::{EnvState, RecipeSource, RunOutcome, RunnerEnvironment, RunnerRun, repo_key, scope};
 pub use server_snapshot::ServerSnapshot;
 pub use sms::{SmsClass, SmsMessage, SmsOutcome};
 pub use task::{Priority, ReminderStatus, Task, TaskReminder, TaskSource, TaskStatus};
