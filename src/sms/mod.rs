@@ -109,6 +109,15 @@ async fn by_hash(hash: &str) -> laravel::Result<Option<SmsMessage>> {
 
 /// Stores an SMS and queues its routing. A message seen before is returned as it was.
 pub async fn store(incoming: Incoming) -> laravel::Result<Stored> {
+    let stored = save(incoming).await?;
+    if let Stored::Fresh(message) = &stored {
+        RouteSms { sms_id: message.id }.dispatch().await?;
+    }
+    Ok(stored)
+}
+
+/// Stores an SMS without routing it.
+pub async fn save(incoming: Incoming) -> laravel::Result<Stored> {
     let hash = incoming.dedup_hash();
     if let Some(found) = by_hash(&hash).await? {
         return Ok(Stored::Duplicate(found));
@@ -135,7 +144,6 @@ pub async fn store(incoming: Incoming) -> laravel::Result<Stored> {
             _ => return Err(error),
         },
     };
-    RouteSms { sms_id: message.id }.dispatch().await?;
     Ok(Stored::Fresh(message))
 }
 
