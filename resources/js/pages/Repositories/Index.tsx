@@ -37,6 +37,7 @@ import {
   type RepoFilter,
   type Repository,
 } from '@/domain/repositories';
+import { useLive } from '@/lib/live';
 
 interface Props {
   repositories: Repository[];
@@ -51,6 +52,7 @@ const keep = { preserveScroll: true, preserveState: true } as const;
 const filters: RepoFilter[] = ['all', 'ready', 'attention', 'off'];
 
 export default function RepositoriesIndex() {
+  useLive(['repositories']);
   const { repositories, lastSync, github, status, error } = usePage<Props>().props;
   const compact = useShell().densityComputed === 'compact';
   const [filter, setFilter] = useState<RepoFilter>('all');

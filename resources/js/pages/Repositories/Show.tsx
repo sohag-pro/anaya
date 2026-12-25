@@ -38,6 +38,7 @@ import {
   type Repository,
 } from '@/domain/repositories';
 import { formatRelative } from '@/lib/format';
+import { useLive } from '@/lib/live';
 
 interface Props {
   repository: Repository;
@@ -53,6 +54,7 @@ interface Props {
 const keep = { preserveScroll: true } as const;
 
 export default function RepositoryShow() {
+  useLive(['repositories']);
   const { repository: repo, lessons, roots, github, status, error, errors } = usePage<Props>().props;
   const [removing, setRemoving] = useState(false);
   const state = repoState(repo);
