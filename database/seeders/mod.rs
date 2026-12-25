@@ -1,4 +1,5 @@
 mod car;
+mod claude;
 mod deadlines;
 mod internet;
 mod mail;
@@ -11,6 +12,7 @@ mod services;
 mod sms;
 
 pub use car::car;
+pub use claude::claude;
 pub use deadlines::deadlines;
 pub use internet::internet;
 pub use mail::mail;
