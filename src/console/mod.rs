@@ -68,6 +68,18 @@ fn schedule(schedule: &mut Schedule) {
         .cron("0 * * * *")
         .without_overlapping();
     schedule.call(backup_health).name("backups-health").cron("40 * * * *");
+    schedule
+        .call(poll_car)
+        .name("car-tick")
+        .cron("*/3 * * * *")
+        .without_overlapping();
+    schedule.call(sync_car).name("car-sync").cron("30 2 * * *");
+    schedule
+        .call(roll_up_car)
+        .name("car-rollup")
+        .cron("45 2 * * *")
+        .without_overlapping();
+    schedule.call(watch_car).name("car-watch").cron("5 * * * *");
 }
 
 async fn send_task_reminders() -> laravel::Result<()> {
@@ -146,4 +158,29 @@ async fn hourly_backup() -> laravel::Result<()> {
     crate::backups::run::backup(crate::models::RunTrigger::Schedule, None)
         .await
         .map(|_| ())
+}
+
+async fn poll_car() -> laravel::Result<()> {
+    // A tracker failure only skips this poll; only database errors fail the run.
+    let _ = crate::car::tick().await?;
+    Ok(())
+}
+
+async fn sync_car() -> laravel::Result<()> {
+    let _ = crate::car::sync().await?;
+    Ok(())
+}
+
+async fn roll_up_car() -> laravel::Result<()> {
+    crate::car::trips::nightly().await.map(|_| ())
+}
+
+async fn watch_car() -> laravel::Result<()> {
+    // Papers and services alert in daytime only; the brief checks its own hour.
+    let zone = crate::settings::timezone().await?;
+    let hour = laravel::time::Timestamp::now().to_zoned_datetime(zone).hour();
+    if (8..22).contains(&hour) {
+        crate::car::alerts::watch().await?;
+    }
+    crate::car::alerts::brief().await.map(|_| ())
 }
