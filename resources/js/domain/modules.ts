@@ -78,6 +78,7 @@ export const modules: Module[] = [
     enabled: true,
   },
   { id: 'money', label: 'Money', icon: 'money', hue: 'mint', group: 'Life', route: '/money', badge: 'pending', enabled: true },
+  { id: 'sms', label: 'SMS', icon: 'message', hue: 'green', group: 'Life', route: '/sms', enabled: true },
   { id: 'mail', label: 'Mail', icon: 'mail', hue: 'blue', group: 'Life', route: '/mail', enabled: false },
   {
     id: 'power',
