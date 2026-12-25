@@ -98,6 +98,15 @@ export const modules: Module[] = [
   },
   { id: 'sms', label: 'SMS', icon: 'message', hue: 'green', group: 'Life', route: '/sms', enabled: true },
   {
+    id: 'whatsapp',
+    label: 'WhatsApp',
+    icon: 'message',
+    hue: 'teal',
+    group: 'Life',
+    route: '/whatsapp',
+    enabled: true,
+  },
+  {
     id: 'mail',
     label: 'Mail',
     icon: 'mail',
