@@ -126,4 +126,10 @@ pub static REGISTRY: &[Setting] = &[
         kind: Kind::Int { min: 0, max: 23 },
         default: "8",
     },
+    Setting {
+        key: "money.budget_alerts",
+        section: "money",
+        kind: Kind::Bool,
+        default: "true",
+    },
 ];

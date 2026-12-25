@@ -46,6 +46,7 @@ pub fn configure() -> ApplicationBuilder {
             ("CAR_TRACKER_PASSWORD", ""),
             ("OPENROUTER_API_KEY", ""),
             ("OPENROUTER_BASE_URL", "https://openrouter.example.test/api/v1"),
+            ("MONEY_FX_URL", "https://fx.example.test/latest/{base}"),
             ("ANTHROPIC_API_KEY", ""),
             ("LLM_MODELS", "first:free,second:free"),
             ("LLM_VISION_MODELS", "eyes:free"),
