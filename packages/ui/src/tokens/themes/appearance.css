@@ -10,3 +10,14 @@
 :root:has(meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
 }
+
+/* Map tiles come from the tile server in light colors only, so the dark appearance filters them (§5.3). */
+:root:has(meta[name="color-scheme"][content="dark"]) {
+  --map-tile-filter: var(--map-tile-filter-dark);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(meta[name="color-scheme"][content="light"])) {
+    --map-tile-filter: var(--map-tile-filter-dark);
+  }
+}

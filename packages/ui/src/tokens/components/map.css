@@ -1,0 +1,43 @@
+/* §5.11: a map of positions, such as cars on the Vehicles screen */
+:root {
+  /* Regular: a share of the viewport, never shorter than the minimum */
+  --map-block-size: 40vb;
+  --map-min-block-size: 260px;
+  --map-block-size-tall: 60vb;
+  --map-min-block-size-tall: 320px;
+  --map-radius: var(--radius-card);
+  /* Under the tiles while they load */
+  --map-background: var(--fill-tertiary);
+  /* The tiles as the tile server draws them. The dark appearance swaps in the dark value (themes/appearance.css). */
+  --map-tile-filter: none;
+  --map-tile-filter-dark: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.6);
+  /* A position with no heading is a dot this wide */
+  --map-dot-size: 14px;
+  /* A position with a heading is an arrow this wide */
+  --map-arrow-size: 26px;
+  /* Lifts the marker off the tiles */
+  --map-marker-ring-width: 2px;
+  --map-marker-ring-color: var(--material-regular-solid);
+  --map-marker-shadow: drop-shadow(0 1px 2px var(--shadow-color));
+  /* A live position breathes: a ring grows to this many times the dot and fades from this opacity */
+  --map-pulse-scale: 2.6;
+  --map-pulse-opacity: 0.5;
+  --map-pulse-duration: var(--duration-live);
+  /* Reduce motion sets this to 0 (themes/motion.css) */
+  --map-pulse-iterations: infinite;
+  /* The breadcrumb trail behind a moving position */
+  --map-trail: var(--chart-mark);
+  --map-trail-stroke: 3px;
+  --map-trail-dash: 1 7;
+  /* The empty and the tile error messages, the marker tooltips and the zoom buttons */
+  --map-overlay-background: var(--material-regular-solid);
+  --map-overlay-color: var(--text-primary);
+  --map-overlay-secondary-color: var(--text-secondary);
+  --map-overlay-font: var(--type-footnote);
+  --map-overlay-padding: var(--gap-xs) var(--gap-sm);
+  --map-overlay-radius: var(--radius-row);
+  --map-overlay-shadow: var(--shadow-float);
+  --map-control-size: var(--control-height-lg);
+  /* The tile credit in the bottom corner */
+  --map-attribution-font: var(--type-caption-2);
+}
