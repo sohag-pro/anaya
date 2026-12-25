@@ -7,6 +7,7 @@ pub mod http;
 pub mod internet;
 pub mod listeners;
 pub mod models;
+pub mod power;
 pub mod push;
 pub mod routes;
 #[path = "../database/seeders/mod.rs"]
