@@ -5,7 +5,9 @@ use laravel::db::seeder;
 use laravel::model::create;
 use laravel::time::{Timestamp, ToSpan};
 
-use crate::models::{Delivery, MailAccount, MailEncryption, MailMessage, MailProvider, RuleKind, Verdict, VerdictSource};
+use crate::models::{
+    Delivery, MailAccount, MailEncryption, MailMessage, MailProvider, RuleKind, Verdict, VerdictSource,
+};
 
 struct Sample {
     minutes_ago: i64,
@@ -30,7 +32,9 @@ const SAMPLES: &[Sample] = &[
         verdict: Verdict::Now,
         source: VerdictSource::Model,
         confidence: Some(0.91),
-        summary: Some("Rafi needs your comments on the contract.\nBy tomorrow at 5 pm, before Legal's Friday deadline."),
+        summary: Some(
+            "Rafi needs your comments on the contract.\nBy tomorrow at 5 pm, before Legal's Friday deadline.",
+        ),
         rule: None,
         delivery: Delivery::Pending,
         bulk: false,
