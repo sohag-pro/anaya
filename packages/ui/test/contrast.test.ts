@@ -238,6 +238,24 @@ describe('contrast gate', () => {
     expect(failures).toEqual([]);
   });
 
+  // Chart lines and bars are graphics that carry the data, so they are UI parts and need 3:1. Like a day strip, a chart
+  // sits on a card, a sheet or a list row. The area under a line, the gridlines, the outage bands and an empty bar only
+  // support what the line and the labels already say, so they have no minimum.
+  test('chart lines and bars reach 3:1 on the materials a chart sits on', () => {
+    const failures: string[] = [];
+    const marks = ['--line-chart-line', '--line-chart-threshold', '--bar-chart-bar', '--bar-chart-critical', '--sparkline-line'];
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const [mode, flags] of Object.entries(modes)) {
+        applySettings({ ...base, appearance, ...flags });
+        const s = buildSurfaces(mode === 'default' ? readSaturation() : null);
+        const surfaces = [...s.regular, ...s.thick, ...s.inset];
+        for (const token of marks) check(failures, `${appearance} ${mode}`, token, read(token), surfaces, 3);
+        check(failures, `${appearance} ${mode}`, '--line-chart-threshold-label-color', read('--line-chart-threshold-label-color'), surfaces, 4.5);
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
   // Each button label over the hover wash. Buttons sit on the backdrop, on glass and on inset fills; the selected
   // row is a list state with its own hover fill, so it is no base here. The secondary and glass backgrounds are the
   // inset and clear surfaces. Tinted and secondary buttons sit on glass, never on the backdrop (rulings R18, R25).

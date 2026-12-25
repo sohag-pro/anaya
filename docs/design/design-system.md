@@ -361,6 +361,7 @@ Motion shows where something came from or went. It never decorates.
 - **Rings** (usage): 64px regular, 72px compact, stroke 7, round caps. Track `--fill-secondary`, value in a hue or tone, number in the center. Each ring is a `meter` with an accessible value.
 - **Tracks and bars**: progress tracks 6px tall; segmented budget bars 8px tall with 2px gaps between segments; day strips 28px tall with 2px gaps between days.
 - **Chart palette**: `--chart-1` to `--chart-8` = blue, teal, purple, orange, green, pink, indigo, yellow. One place to reorder. Money categories use the first four.
+- **Single-series charts**: `--chart-mark` is the line and bar color of a chart with one series. It is the first chart color, a step brighter in dark so lines and bars reach 3:1 on glass. Line charts are 160px tall with a 2px line; bar charts 96px tall with 2px gaps; sparklines 48 by 14px.
 - Charts use only chart, tone and text tokens.
 
 ### 5.12 Voice and naming
@@ -737,6 +738,9 @@ The target catalog for version 1 of `@anaya/ui`. A component is built when a scr
 | `ProgressRing` | Usage ring (R1 Claude usage) |
 | `Meter` | Segmented bar (R1 budget by category) |
 | `DayStrip` | One thin bar per day for a service's daily status, oldest on the left and today on the right, with optional captions under the ends. Bars use the tone marks, and a day with no data yet uses a quiet fill. Screen readers get a labelled list with one item per day that reads the day's label, which is also its tooltip. The bars take no focus because they are not controls. It sits on a card, a sheet or a list row, which is where its bars reach 3:1. |
+| `LineChart` | A time series: a line with a soft area, a dot on the latest reading, gridlines, dashed warning thresholds and shaded critical ranges such as outages. A gap in the readings breaks the line. Pointer, touch and arrow keys move a crosshair and a readout of time, value and range. Screen readers get one slider that reads each point, plus a short summary of the lowest, highest and latest readings, the thresholds and the ranges. |
+| `BarChart` | Vertical bars as tall as their share of the largest value, such as energy by hour, with captions under the ends and the middle. A bar with no data is a quiet stub; a bar that needs attention is in the critical mark. Like `DayStrip` it is a labelled list, one tab stop that arrow keys walk, and the bar under the pointer or the focus shows its label. |
+| `Sparkline` | A tiny trend line for a tile detail or a list row, in a tone or the chart mark. One image named by its label. |
 | `StatusLabel` | Dot plus text, such as "Building" with a live dot (R1) |
 | `Spinner` | Indeterminate activity |
 | `Skeleton` | Loading placeholder shaped like the content |

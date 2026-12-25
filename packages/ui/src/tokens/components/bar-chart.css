@@ -1,0 +1,22 @@
+/* §5.11: vertical bars, such as energy by hour */
+:root {
+  --bar-chart-block-size: 96px;
+  --bar-chart-gap: var(--gap-2xs);
+  --bar-chart-radius: var(--radius-indicator);
+  --bar-chart-bar: var(--chart-mark);
+  --bar-chart-critical: var(--tone-critical-mark);
+  /* A bar with no data: short and quiet, so the eye reads it as empty */
+  --bar-chart-none: var(--fill-secondary);
+  --bar-chart-none-size: 4px;
+  /* The smallest bar with a value still shows this tall */
+  --bar-chart-min-size: 2px;
+  /* The bars that are not under the pointer or the focus fade back this far */
+  --bar-chart-rest-opacity: 0.55;
+  --bar-chart-fade: var(--duration-fast);
+  --bar-chart-caption-gap: var(--gap-xs);
+  --bar-chart-readout-font: var(--type-footnote);
+  --bar-chart-readout-color: var(--text-primary);
+  --bar-chart-caption-font: var(--type-footnote);
+  --bar-chart-caption-tracking: var(--type-footnote-tracking);
+  --bar-chart-caption-color: var(--text-secondary);
+}
