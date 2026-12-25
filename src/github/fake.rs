@@ -30,6 +30,7 @@ struct State {
     diffs: Vec<(String, u64, String)>,
     files: Vec<(String, u64, Vec<PullFile>)>,
     refuse_reviews: Option<GhError>,
+    refuse_pulls: Vec<(String, GhError)>,
     written: Vec<Written>,
     calls: Vec<String>,
 }
@@ -126,6 +127,7 @@ impl FakeGh {
                 diffs: Vec::new(),
                 files: Vec::new(),
                 refuse_reviews: None,
+                refuse_pulls: Vec::new(),
                 written: Vec::new(),
                 calls: Vec::new(),
             }),
@@ -154,6 +156,26 @@ impl FakeGh {
 
     pub fn add_pull_request(&self, repo: &str, pull: PullRequest) {
         self.with(|state| state.pulls.push((repo.to_owned(), pull)));
+    }
+
+    /// Replaces a pull request already added, as a new push or a close would.
+    pub fn update_pull_request(&self, repo: &str, pull: PullRequest) {
+        self.with(|state| {
+            state
+                .pulls
+                .retain(|(found, known)| !(found == repo && known.number == pull.number));
+            state.pulls.push((repo.to_owned(), pull));
+        });
+    }
+
+    /// Makes the open pull request list of `repo` fail with this error, or work again with `None`.
+    pub fn refuse_pull_requests(&self, repo: &str, error: Option<GhError>) {
+        self.with(|state| {
+            state.refuse_pulls.retain(|(found, _)| found != repo);
+            if let Some(error) = error {
+                state.refuse_pulls.push((repo.to_owned(), error));
+            }
+        });
     }
 
     pub fn add_issue(&self, repo: &str, issue: Issue) {
@@ -280,14 +302,25 @@ impl Gh for FakeGh {
 
     async fn pull_requests(&self, repo: &str) -> GhResult<Vec<PullSummary>> {
         self.called("pull_requests");
+        if let Some(error) = self.with(|state| {
+            state
+                .refuse_pulls
+                .iter()
+                .find(|(found, _)| found == repo)
+                .map(|(_, error)| error.clone())
+        }) {
+            return Err(error);
+        }
         Ok(self.with(|state| {
             Self::in_repo(&state.pulls, repo)
                 .into_iter()
+                .filter(|pull| pull.state.is_empty() || pull.state.eq_ignore_ascii_case("open"))
                 .map(|pull| PullSummary {
                     number: pull.number,
                     title: pull.title,
                     author: pull.author,
                     head_ref: pull.head_ref,
+                    head_sha: pull.head_sha,
                     base_ref: pull.base_ref,
                     draft: pull.draft,
                     url: pull.url,

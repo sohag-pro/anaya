@@ -135,6 +135,8 @@ pub struct PullSummary {
     pub title: String,
     pub author: Option<String>,
     pub head_ref: String,
+    /// The head commit, so a new push reads as a new head. Empty when `gh` didn't say.
+    pub head_sha: String,
     pub base_ref: String,
     pub draft: bool,
     pub url: String,
@@ -562,6 +564,7 @@ pub fn parse_pull_requests(text: &str) -> GhResult<Vec<PullSummary>> {
             title: raw.title,
             author: raw.author.map(|author| author.login),
             head_ref: raw.head_ref_name,
+            head_sha: raw.head_ref_oid,
             base_ref: raw.base_ref_name,
             draft: raw.is_draft,
             url: raw.url,

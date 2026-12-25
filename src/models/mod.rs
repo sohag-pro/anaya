@@ -19,6 +19,7 @@ mod trusted_device;
 mod uptime;
 mod user;
 mod vehicle;
+mod watcher;
 mod whatsapp;
 
 pub use assistant::{AssistantBrief, AssistantMessage, AssistantRole, AssistantSession, AssistantStatus};
@@ -51,4 +52,5 @@ pub use trusted_device::TrustedDevice;
 pub use uptime::{AlertKind, MonitorState, UptimeEvent, UptimeMonitor, UptimeSync};
 pub use user::{User, UserFactory};
 pub use vehicle::{Vehicle, VehicleAlert, VehicleDocument, VehicleEvent, VehiclePosition, VehicleService, VehicleTrip};
+pub use watcher::WatcherRun;
 pub use whatsapp::{WaButton, WaDirection, WaMedia, WaStatus, WhatsAppMessage};

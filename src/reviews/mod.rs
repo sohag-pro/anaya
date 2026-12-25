@@ -85,6 +85,18 @@ pub async fn start(
     approved: bool,
     source: ReviewSource,
 ) -> laravel::Result<Result<Started, String>> {
+    start_at(url, user_id, approved, source, None).await
+}
+
+/// Starts a review the way [`start`] does, noting the head commit it was started for, so a later
+/// look at the same pull request can tell a new push from one already reviewed.
+pub async fn start_at(
+    url: &str,
+    user_id: Option<u64>,
+    approved: bool,
+    source: ReviewSource,
+    head_sha: Option<&str>,
+) -> laravel::Result<Result<Started, String>> {
     let Some((repo, number)) = crate::github::parse_url(url, "pull") else {
         return Ok(Err(
             "Paste the pull request's link, such as https://github.com/example-org/example-app/pull/12.".into(),
@@ -125,6 +137,7 @@ pub async fn start(
         title: format!("Pull request #{number}"),
         status: ReviewStatus::Queued,
         source: source,
+        head_sha: head_sha.filter(|sha| !sha.is_empty()).map(str::to_owned),
         approved_at: approved.then_some(now),
         timeline: vec![Stage {
             status: ReviewStatus::Queued,
@@ -175,6 +188,19 @@ pub async fn abort(id: u64) -> laravel::Result<bool> {
     })
     .await?;
     Ok(true)
+}
+
+/// Throws away a review still waiting at the gate because a newer push replaced it. False when it
+/// moved on first.
+pub async fn supersede(id: u64) -> laravel::Result<bool> {
+    Ok(claim(
+        id,
+        &[ReviewStatus::AwaitingApproval],
+        ReviewStatus::Discarded,
+        Some("A newer push replaced it.".into()),
+    )
+    .await?
+    .is_some())
 }
 
 pub async fn discard(id: u64) -> laravel::Result<bool> {

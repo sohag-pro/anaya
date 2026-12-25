@@ -11,7 +11,7 @@ use laravel::process::{Process, ProcessResult, ProcessTimedOut};
 use super::*;
 use crate::config::github::Github;
 
-const PULL_FIELDS: &str = "number,title,author,headRefName,baseRefName,isDraft,url,createdAt,updatedAt";
+const PULL_FIELDS: &str = "number,title,author,headRefName,headRefOid,baseRefName,isDraft,url,createdAt,updatedAt";
 const PULL_DETAIL_FIELDS: &str = "number,title,body,author,headRefName,headRefOid,baseRefName,state,isDraft,url,additions,deletions,changedFiles,createdAt,updatedAt,mergedAt";
 const ISSUE_FIELDS: &str = "number,title,state,author,labels,url,createdAt,updatedAt";
 const RUN_FIELDS: &str = "databaseId,name,displayTitle,status,conclusion,headBranch,headSha,event,url,createdAt";

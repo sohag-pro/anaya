@@ -81,13 +81,14 @@ fn paginated_repos_read_every_page() {
 #[test]
 fn pull_requests_read_from_gh_json() {
     let text = r#"[{"number":42,"title":"Add the export","author":{"login":"sam-example"},
-        "headRefName":"feature/export","baseRefName":"main","isDraft":true,
+        "headRefName":"feature/export","headRefOid":"abc123","baseRefName":"main","isDraft":true,
         "url":"https://github.com/example-org/example-app/pull/42",
         "createdAt":"2026-12-20T08:30:00Z","updatedAt":"2026-12-21T09:00:00Z"}]"#;
     let pulls = parse_pull_requests(text).unwrap();
     assert_eq!(pulls[0].number, 42);
     assert_eq!(pulls[0].author.as_deref(), Some("sam-example"));
     assert!(pulls[0].draft);
+    assert_eq!(pulls[0].head_sha, "abc123");
 }
 
 #[test]

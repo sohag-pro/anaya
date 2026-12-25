@@ -13,7 +13,7 @@ use crate::models::{
     AssistantMessage, AssistantSession, BackupRun, ContactEvent, DeadlineEvent, Expense, GridOutage, GridState,
     MailMessage, NetworkDevice, Note, NotePacket, Person, PromptVersion, RepoLesson, Repository, Review, ReviewFinding,
     ReviewRun, SecurityAlert, ServerSnapshot, SmsMessage, Specialist, Task, UptimeMonitor, VehicleDocument,
-    VehicleService, WanOutage, WanSpeedTest, WhatsAppMessage,
+    VehicleService, WanOutage, WanSpeedTest, WatcherRun, WhatsAppMessage,
 };
 
 /// Every topic a page may listen on. Channel authorisation refuses anything else.
@@ -149,4 +149,5 @@ signals! {
     prompt_version: PromptVersion => ["reviews"],
     assistant_session: AssistantSession => ["assistant"],
     assistant_message: AssistantMessage => ["assistant"],
+    watcher_run: WatcherRun => ["reviews"],
 }

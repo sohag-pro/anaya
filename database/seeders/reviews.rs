@@ -1,13 +1,13 @@
 //! Sample Reviews data for development and screenshots: `anaya db:seed reviews`.
-//! Fictional pull requests in several states, with runs and findings. Nothing here reaches GitHub
-//! or Claude.
+//! Fictional pull requests in several states, with runs and findings, and a few looks by the
+//! watcher, which picked up the review waiting at the gate. Nothing here reaches GitHub or Claude.
 
 use laravel::db::seeder;
 use laravel::model::create;
 use laravel::time::{Timestamp, ToSpan};
 
 use crate::models::{
-    AgentKind, Review, ReviewFinding, ReviewRun, ReviewRunStatus, ReviewSource, ReviewStatus, Stage, Triage,
+    AgentKind, Review, ReviewFinding, ReviewRun, ReviewRunStatus, ReviewSource, ReviewStatus, Stage, Triage, WatcherRun,
 };
 use crate::reviews::findings::{self, Confidence, Severity};
 
@@ -207,7 +207,11 @@ pub async fn reviews() -> laravel::Result<()> {
             deletions: sample.deletions,
             changed_files: sample.files,
             status: sample.status,
-            source: ReviewSource::Manual,
+            source: if sample.status == ReviewStatus::AwaitingApproval {
+                ReviewSource::Auto
+            } else {
+                ReviewSource::Manual
+            },
             triage: triage,
             summary: sample.summary,
             error: sample.error,
@@ -271,6 +275,45 @@ pub async fn reviews() -> laravel::Result<()> {
             })
             .await?;
         }
+    }
+    watcher_runs(now).await
+}
+
+/// Minutes ago, repositories read, pull requests seen, started, skipped as seen, drafts, errors
+/// and a note.
+type SampleRun = (i64, i32, i32, i32, i32, i32, i32, Option<&'static str>);
+
+const RUNS: &[SampleRun] = &[
+    (2, 3, 6, 0, 5, 1, 0, None),
+    (7, 3, 6, 1, 4, 1, 0, None),
+    (
+        12,
+        2,
+        4,
+        0,
+        4,
+        0,
+        1,
+        Some("example-org/example-docs: HTTP 404: Not Found"),
+    ),
+    (17, 3, 5, 0, 4, 1, 0, None),
+];
+
+async fn watcher_runs(now: Timestamp) -> laravel::Result<()> {
+    for (minutes, repos, seen, started, skipped, drafts, errors, note) in RUNS {
+        let at = now - minutes.minutes();
+        create!(WatcherRun {
+            started_at: at,
+            finished_at: Some(at + 3.seconds()),
+            repos_scanned: *repos,
+            prs_seen: *seen,
+            started: *started,
+            skipped_seen: *skipped,
+            skipped_draft: *drafts,
+            errors: *errors,
+            note: *note,
+        })
+        .await?;
     }
     Ok(())
 }

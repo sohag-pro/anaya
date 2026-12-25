@@ -166,6 +166,7 @@ pub fn routes(route: &mut Router) {
             route.post("/reviews/{id}/findings/{finding}/flip", reviews::flip);
             route.post("/reviews/{id}/{action}", reviews::act);
             route.get("/settings/reviews", reviews::settings);
+            route.post("/settings/reviews/check", reviews::check);
             route.get("/settings/github", github::settings);
             route.post("/settings/github/check", github::check);
             route.get("/power", power::show);

@@ -6,6 +6,7 @@ mod reset_two_factor;
 mod server;
 mod uptime;
 mod user_create;
+mod watcher;
 
 use laravel::schedule::{self, Schedule};
 use laravel::time::ToSpan;
@@ -155,6 +156,12 @@ fn schedule(schedule: &mut Schedule) {
         .without_overlapping();
     // Hourly; the brief checks the owner's local weekday and hour itself.
     schedule.call(assistant_brief).name("assistant-brief").cron("0 * * * *");
+    // Watcher: a no-op while it is off in Settings. Queued so a hung gh never holds up the
+    // scheduler.
+    schedule
+        .call(crate::watcher::scheduled)
+        .name("watcher-tick")
+        .every_five_minutes();
 }
 
 async fn assistant_sweep() -> laravel::Result<()> {
