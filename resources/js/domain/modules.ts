@@ -111,7 +111,16 @@ export const modules: Module[] = [
     badge: 'down',
     enabled: true,
   },
-  { id: 'backups', label: 'Backups', icon: 'backups', hue: 'green', group: 'Home', route: '/backups', enabled: false },
+  {
+    id: 'backups',
+    label: 'Backups',
+    icon: 'backups',
+    hue: 'green',
+    group: 'Home',
+    route: '/backups',
+    badge: 'failing',
+    enabled: true,
+  },
   { id: 'settings', label: 'Settings', icon: 'settings', hue: 'gray', route: '/settings', enabled: true },
 ];
 
