@@ -33,6 +33,13 @@ struct State {
     refuse_pulls: Vec<(String, GhError)>,
     written: Vec<Written>,
     calls: Vec<String>,
+    issue_details: Vec<(String, IssueDetail)>,
+    assigned: Vec<AssignedIssue>,
+    branches: Vec<(String, String)>,
+    opened: Vec<(String, NewPull, PullRef)>,
+    refuse_merges: Option<GhError>,
+    feedback: Vec<(String, u64, Vec<PullFeedback>)>,
+    resolved: Vec<String>,
 }
 
 pub struct FakeGh {
@@ -130,6 +137,13 @@ impl FakeGh {
                 refuse_pulls: Vec::new(),
                 written: Vec::new(),
                 calls: Vec::new(),
+                issue_details: Vec::new(),
+                assigned: Vec::new(),
+                branches: Vec::new(),
+                opened: Vec::new(),
+                refuse_merges: None,
+                feedback: Vec::new(),
+                resolved: Vec::new(),
             }),
         }
     }
@@ -221,6 +235,51 @@ impl FakeGh {
     /// Makes every review post fail with this error, or work again with `None`.
     pub fn refuse_reviews(&self, error: Option<GhError>) {
         self.with(|state| state.refuse_reviews = error);
+    }
+
+    /// What reading one issue answers. Comments posted on it through the fake are added too.
+    pub fn set_issue(&self, repo: &str, issue: IssueDetail) {
+        self.with(|state| {
+            state
+                .issue_details
+                .retain(|(found, known)| !(found == repo && known.number == issue.number));
+            state.issue_details.push((repo.to_owned(), issue));
+        });
+    }
+
+    /// The issues assigned to the account.
+    pub fn set_assigned(&self, issues: Vec<AssignedIssue>) {
+        self.with(|state| state.assigned = issues);
+    }
+
+    /// Makes every merge fail with this error, or work again with `None`.
+    pub fn refuse_merges(&self, error: Option<GhError>) {
+        self.with(|state| state.refuse_merges = error);
+    }
+
+    /// The feedback a pull request answers with.
+    pub fn set_feedback(&self, repo: &str, number: u64, items: Vec<PullFeedback>) {
+        self.with(|state| {
+            state
+                .feedback
+                .retain(|(found, at, _)| !(found == repo && *at == number));
+            state.feedback.push((repo.to_owned(), number, items));
+        });
+    }
+
+    /// Branches made, as (repo, branch).
+    pub fn branches(&self) -> Vec<(String, String)> {
+        self.with(|state| state.branches.clone())
+    }
+
+    /// Pull requests opened, in order.
+    pub fn opened(&self) -> Vec<(String, NewPull, PullRef)> {
+        self.with(|state| state.opened.clone())
+    }
+
+    /// Review threads resolved.
+    pub fn resolved(&self) -> Vec<String> {
+        self.with(|state| state.resolved.clone())
     }
 
     /// Everything written so far, oldest first.
@@ -424,5 +483,107 @@ impl Gh for FakeGh {
                 .find(|(found, alert)| found == repo && alert.number == number)
                 .map(|(_, alert)| alert.clone())
         }))
+    }
+
+    async fn issue(&self, repo: &str, number: u64) -> GhResult<IssueDetail> {
+        self.called("issue");
+        self.with(|state| {
+            let mut issue = state
+                .issue_details
+                .iter()
+                .find(|(found, issue)| found == repo && issue.number == number)
+                .map(|(_, issue)| issue.clone())
+                .ok_or_else(|| GhError::Failed(format!("no issue {number} in {repo}")))?;
+            issue.comments.extend(
+                state
+                    .written
+                    .iter()
+                    .filter(|written| {
+                        written.call == "comment_on_issue" && written.repo == repo && written.number == Some(number)
+                    })
+                    .map(|written| IssueComment {
+                        author: Some("octo-example".into()),
+                        body: written.body.clone(),
+                    }),
+            );
+            if state
+                .written
+                .iter()
+                .any(|written| written.call == "close_issue" && written.repo == repo && written.number == Some(number))
+            {
+                issue.state = "CLOSED".into();
+            }
+            Ok(issue)
+        })
+    }
+
+    async fn assigned_issues(&self) -> GhResult<Vec<AssignedIssue>> {
+        self.called("assigned_issues");
+        Ok(self.with(|state| state.assigned.clone()))
+    }
+
+    async fn close_issue(&self, repo: &str, number: u64) -> GhResult<()> {
+        self.write("close_issue", repo, Some(number), String::new());
+        Ok(())
+    }
+
+    async fn create_branch(&self, repo: &str, branch: &str, from: &str) -> GhResult<()> {
+        self.write("create_branch", repo, None, format!("{branch} from {from}"));
+        self.with(|state| {
+            if !state
+                .branches
+                .iter()
+                .any(|(found, known)| found == repo && known == branch)
+            {
+                state.branches.push((repo.to_owned(), branch.to_owned()));
+            }
+        });
+        Ok(())
+    }
+
+    async fn open_pull_request(&self, repo: &str, pull: &NewPull) -> GhResult<PullRef> {
+        self.write("open_pull_request", repo, None, signed(&pull.body));
+        Ok(self.with(|state| {
+            if let Some((_, _, found)) = state
+                .opened
+                .iter()
+                .find(|(found, known, _)| found == repo && known.head == pull.head)
+            {
+                return found.clone();
+            }
+            let number = 100 + state.opened.len() as u64;
+            let found = PullRef {
+                number,
+                url: format!("https://github.com/{repo}/pull/{number}"),
+            };
+            state.opened.push((repo.to_owned(), pull.clone(), found.clone()));
+            found
+        }))
+    }
+
+    async fn merge_pull_request(&self, repo: &str, number: u64, head_sha: &str) -> GhResult<String> {
+        self.called("merge_pull_request");
+        if let Some(error) = self.with(|state| state.refuse_merges.clone()) {
+            return Err(error);
+        }
+        let id = self.write("merge_pull_request", repo, Some(number), head_sha.to_owned());
+        Ok(format!("{:0>40}", format!("merge{id}")))
+    }
+
+    async fn pull_feedback(&self, repo: &str, number: u64) -> GhResult<Vec<PullFeedback>> {
+        self.called("pull_feedback");
+        Ok(self.with(|state| {
+            state
+                .feedback
+                .iter()
+                .find(|(found, at, _)| found == repo && *at == number)
+                .map(|(_, _, items)| items.clone())
+                .unwrap_or_default()
+        }))
+    }
+
+    async fn resolve_thread(&self, thread_id: &str) -> GhResult<()> {
+        self.with(|state| state.resolved.push(thread_id.to_owned()));
+        Ok(())
     }
 }

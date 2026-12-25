@@ -14,6 +14,10 @@ use crate::config::github::Github;
 const PULL_FIELDS: &str = "number,title,author,headRefName,headRefOid,baseRefName,isDraft,url,createdAt,updatedAt";
 const PULL_DETAIL_FIELDS: &str = "number,title,body,author,headRefName,headRefOid,baseRefName,state,isDraft,url,additions,deletions,changedFiles,createdAt,updatedAt,mergedAt";
 const ISSUE_FIELDS: &str = "number,title,state,author,labels,url,createdAt,updatedAt";
+const ISSUE_DETAIL_FIELDS: &str = "number,title,body,state,labels,url,comments,updatedAt";
+const SEARCH_FIELDS: &str = "number,title,state,author,labels,url,createdAt,updatedAt,repository";
+const THREADS_QUERY: &str = "query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { reviewThreads(first: 100) { nodes { id isResolved comments(first: 1) { nodes { databaseId author { login } body path line url } } } } } } }";
+const RESOLVE_MUTATION: &str = "mutation($id: ID!) { resolveReviewThread(input: { threadId: $id }) { thread { id } } }";
 const RUN_FIELDS: &str = "databaseId,name,displayTitle,status,conclusion,headBranch,headSha,event,url,createdAt";
 
 #[singleton(as = dyn Gh)]
@@ -354,5 +358,258 @@ impl Gh for Cli {
     async fn dependabot_alert(&self, repo: &str, number: u64) -> GhResult<Option<DependabotAlert>> {
         let path = format!("repos/{}/dependabot/alerts/{number}", checked(repo)?);
         dependabot::parse_alert(&self.api_raw(&path).await?)
+    }
+
+    async fn issue(&self, repo: &str, number: u64) -> GhResult<IssueDetail> {
+        let number = number.to_string();
+        let output = self
+            .run(
+                &[
+                    "issue",
+                    "view",
+                    &number,
+                    "-R",
+                    checked(repo)?,
+                    "--json",
+                    ISSUE_DETAIL_FIELDS,
+                ],
+                None,
+                None,
+            )
+            .await?;
+        parse_issue_detail(&output)
+    }
+
+    async fn assigned_issues(&self) -> GhResult<Vec<AssignedIssue>> {
+        let output = self
+            .run(
+                &[
+                    "search",
+                    "issues",
+                    "--assignee",
+                    "@me",
+                    "--state",
+                    "open",
+                    "--limit",
+                    "100",
+                    "--json",
+                    SEARCH_FIELDS,
+                ],
+                None,
+                None,
+            )
+            .await?;
+        parse_assigned_issues(&output)
+    }
+
+    async fn close_issue(&self, repo: &str, number: u64) -> GhResult<()> {
+        let number = number.to_string();
+        self.run(&["issue", "close", &number, "-R", checked(repo)?], None, None)
+            .await?;
+        Ok(())
+    }
+
+    async fn create_branch(&self, repo: &str, branch: &str, from: &str) -> GhResult<()> {
+        let repo = checked(repo)?;
+        let (branch, from) = (checked_ref(branch)?, checked_ref(from)?);
+        let head = self
+            .run(
+                &[
+                    "api",
+                    &format!("repos/{repo}/git/ref/heads/{from}"),
+                    "--jq",
+                    ".object.sha",
+                ],
+                None,
+                None,
+            )
+            .await?;
+        let sha = head.trim();
+        let created = self
+            .run(
+                &[
+                    "api",
+                    &format!("repos/{repo}/git/refs"),
+                    "--method",
+                    "POST",
+                    "-f",
+                    &format!("ref=refs/heads/{branch}"),
+                    "-f",
+                    &format!("sha={sha}"),
+                ],
+                None,
+                None,
+            )
+            .await;
+        match created {
+            Err(GhError::Failed(message)) if message.contains("Reference already exists") => Ok(()),
+            other => other.map(|_| ()),
+        }
+    }
+
+    async fn open_pull_request(&self, repo: &str, pull: &NewPull) -> GhResult<PullRef> {
+        let repo = checked(repo)?;
+        let (head, base) = (checked_ref(&pull.head)?, checked_ref(&pull.base)?);
+        let mut args = vec![
+            "pr",
+            "create",
+            "-R",
+            repo,
+            "--head",
+            head,
+            "--base",
+            base,
+            "--title",
+            pull.title.as_str(),
+            "--body-file",
+            "-",
+        ];
+        if pull.draft {
+            args.push("--draft");
+        }
+        match self.run(&args, Some(&signed(&pull.body)), None).await {
+            Ok(output) => pull_ref(&last_line(&output)),
+            Err(GhError::Failed(message)) if message.contains("already exists") => {
+                let output = self
+                    .run(
+                        &["pr", "view", head, "-R", repo, "--json", "url", "--jq", ".url"],
+                        None,
+                        None,
+                    )
+                    .await?;
+                pull_ref(&last_line(&output))
+            }
+            Err(error) => Err(error),
+        }
+    }
+
+    async fn merge_pull_request(&self, repo: &str, number: u64, head_sha: &str) -> GhResult<String> {
+        let repo = checked(repo)?;
+        if head_sha.is_empty() || !head_sha.chars().all(|c| c.is_ascii_hexdigit()) {
+            return Err(GhError::Failed("The head commit isn't a commit id.".into()));
+        }
+        let number = number.to_string();
+        self.run(
+            &[
+                "pr",
+                "merge",
+                &number,
+                "-R",
+                repo,
+                "--merge",
+                "--match-head-commit",
+                head_sha,
+            ],
+            None,
+            Some(Duration::from_secs(120)),
+        )
+        .await?;
+        let output = self
+            .run(
+                &[
+                    "pr",
+                    "view",
+                    &number,
+                    "-R",
+                    repo,
+                    "--json",
+                    "mergeCommit",
+                    "--jq",
+                    ".mergeCommit.oid",
+                ],
+                None,
+                None,
+            )
+            .await?;
+        Ok(output.trim().to_owned())
+    }
+
+    async fn pull_feedback(&self, repo: &str, number: u64) -> GhResult<Vec<PullFeedback>> {
+        let repo = checked(repo)?;
+        let (owner, name) = repo.split_once('/').unwrap_or_default();
+        let reviews = self
+            .run(
+                &[
+                    "api",
+                    "--paginate",
+                    &format!("repos/{repo}/pulls/{number}/reviews?per_page=100"),
+                ],
+                None,
+                None,
+            )
+            .await?;
+        let comments = self
+            .run(
+                &[
+                    "api",
+                    "--paginate",
+                    &format!("repos/{repo}/issues/{number}/comments?per_page=100"),
+                ],
+                None,
+                None,
+            )
+            .await?;
+        let threads = self
+            .run(
+                &[
+                    "api",
+                    "graphql",
+                    "-f",
+                    &format!("query={THREADS_QUERY}"),
+                    "-f",
+                    &format!("owner={owner}"),
+                    "-f",
+                    &format!("name={name}"),
+                    "-F",
+                    &format!("number={number}"),
+                ],
+                None,
+                None,
+            )
+            .await?;
+        let mut all = parse_review_feedback(&reviews)?;
+        all.extend(parse_thread_feedback(&threads)?);
+        all.extend(parse_comment_feedback(&comments)?);
+        Ok(all)
+    }
+
+    async fn resolve_thread(&self, thread_id: &str) -> GhResult<()> {
+        if thread_id.is_empty()
+            || !thread_id
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '='))
+        {
+            return Err(GhError::Failed("That isn't a review thread id.".into()));
+        }
+        self.run(
+            &[
+                "api",
+                "graphql",
+                "-f",
+                &format!("query={RESOLVE_MUTATION}"),
+                "-f",
+                &format!("id={thread_id}"),
+            ],
+            None,
+            None,
+        )
+        .await?;
+        Ok(())
+    }
+}
+
+/// A branch name safe to put in a path or an argument.
+fn checked_ref(name: &str) -> GhResult<&str> {
+    let ok = !name.is_empty()
+        && name.len() <= 200
+        && !name.starts_with(['-', '/', '.'])
+        && !name.contains("..")
+        && name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '/' | '-'));
+    if ok {
+        Ok(name)
+    } else {
+        Err(GhError::Failed(format!("{name} isn't a branch name Anaya uses.")))
     }
 }
