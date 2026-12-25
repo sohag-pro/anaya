@@ -12,13 +12,13 @@ use crate::config::live::Live;
 use crate::models::{
     BackupRun, ContactEvent, DeadlineEvent, Expense, GridOutage, GridState, MailMessage, NetworkDevice, Note,
     NotePacket, Person, ServerSnapshot, SmsMessage, Task, UptimeMonitor, VehicleDocument, VehicleService, WanOutage,
-    WanSpeedTest,
+    WanSpeedTest, WhatsAppMessage,
 };
 
 /// Every topic a page may listen on. Channel authorisation refuses anything else.
 pub const TOPICS: &[&str] = &[
     "badges", "tasks", "calendar", "notes", "people", "money", "sms", "mail", "power", "internet", "car", "server",
-    "services", "backups", "ops", "tick",
+    "services", "backups", "ops", "whatsapp", "tick",
 ];
 
 /// The job name the ops log skips, or every flush would log a row.
@@ -118,4 +118,5 @@ signals! {
     server_snapshot: ServerSnapshot => ["server"],
     uptime_monitor: UptimeMonitor => ["services"],
     backup_run: BackupRun => ["backups"],
+    whatsapp_message: WhatsAppMessage => ["whatsapp"],
 }

@@ -145,6 +145,19 @@ pub static REGISTRY: &[Setting] = &[
         kind: Kind::Bool,
         default: "true",
     },
+    // WhatsApp: alerts and cards on the owner's phone, and reminders before the window closes.
+    Setting {
+        key: "whatsapp.enabled",
+        section: "whatsapp",
+        kind: Kind::Bool,
+        default: "true",
+    },
+    Setting {
+        key: "whatsapp.window_reminders",
+        section: "whatsapp",
+        kind: Kind::Bool,
+        default: "true",
+    },
     // Mail: alerts for urgent mail, digests at these hours, and quiet hours that hold alerts.
     Setting {
         key: "mail.alerts",
