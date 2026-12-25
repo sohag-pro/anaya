@@ -395,7 +395,8 @@ pub async fn save(mut draft: Draft) -> laravel::Result<Saved> {
     let mut tags = draft.tags.clone();
     tags.extend(suggested_tags);
     let tags = clean_tags(&tags);
-    if draft.payment_source_id.is_none() && draft.origin != "sms" {
+    // Bank SMS and alert mail come from a card or account, never from cash.
+    if draft.payment_source_id.is_none() && !matches!(draft.origin, "sms" | "email") {
         draft.payment_source_id = Some(cash_source().await?.id);
     }
     let (amount_bdt, rate, fx_source) = convert(draft.amount_minor, &draft.currency, draft.amount_bdt_minor).await;

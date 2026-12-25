@@ -10,6 +10,7 @@ pub mod http;
 pub mod internet;
 pub mod listeners;
 pub mod llm;
+pub mod mail;
 pub mod models;
 pub mod money;
 pub mod notes;
