@@ -73,7 +73,7 @@ pub async fn check(url: &Url) -> Result<(), &'static str> {
     let port = url.port_or_known_default().unwrap_or(443);
     let addresses = tokio::net::lookup_host((host.as_str(), port))
         .await
-        .map_err(|_| "Couldn't find that calendar server. Check the address.")?;
+        .map_err(|_| "Couldn't find that server. Check the address.")?;
     let mut any = false;
     for address in addresses {
         any = true;
@@ -84,7 +84,7 @@ pub async fn check(url: &Url) -> Result<(), &'static str> {
     if any {
         Ok(())
     } else {
-        Err("Couldn't find that calendar server. Check the address.")
+        Err("Couldn't find that server. Check the address.")
     }
 }
 
