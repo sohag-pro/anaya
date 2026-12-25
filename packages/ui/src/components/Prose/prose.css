@@ -1,0 +1,15 @@
+.a-prose {
+  max-inline-size: var(--prose-measure);
+  margin: 0;
+  font: var(--prose-font);
+  letter-spacing: var(--prose-tracking);
+  color: var(--prose-color);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+
+  &[data-mono] {
+    font-family: var(--prose-mono-family);
+    letter-spacing: var(--prose-mono-tracking);
+  }
+}

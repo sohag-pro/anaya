@@ -729,6 +729,7 @@ The target catalog for version 1 of `@anaya/ui`. A component is built when a scr
 | `StepTrack` | Ordered stages with the current one marked (Plan → Build → Test → Review → Deliver) |
 | `CodeBlock`, `DiffView` | Code and diffs (Reviews) |
 | `Markdown` | Rendered notes and assistant replies |
+| `Prose` | Long plain text, such as a note's body: it keeps line breaks, wraps long words, stays selectable and stops at a readable line length. `mono` sets it in the monospace font. Nothing in it is parsed as markup |
 
 ### 7.7 Feedback and status
 

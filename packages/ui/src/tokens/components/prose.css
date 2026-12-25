@@ -1,0 +1,10 @@
+:root {
+  /* Long plain text, such as a note's body */
+  --prose-font: var(--type-body);
+  --prose-tracking: var(--type-body-tracking);
+  --prose-color: var(--text-primary);
+  --prose-mono-family: var(--font-mono);
+  --prose-mono-tracking: 0;
+  /* A readable line length */
+  --prose-measure: 70ch;
+}

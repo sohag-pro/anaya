@@ -132,3 +132,5 @@ export { SegmentedControl } from './components/SegmentedControl/SegmentedControl
 export type { SegmentedControlItem, SegmentedControlProps } from './components/SegmentedControl/SegmentedControl';
 export { Select } from './components/Select/Select';
 export type { SelectItem, SelectProps } from './components/Select/Select';
+export { Prose } from './components/Prose/Prose';
+export type { ProseProps } from './components/Prose/Prose';
