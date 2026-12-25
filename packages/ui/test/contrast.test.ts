@@ -434,6 +434,34 @@ describe('gate pins', () => {
     }
   });
 
+  // A month grid sits on a card or a sheet. A day's number sits on that material or under the hover fill; today rings
+  // its number in the accent ink, a UI part, and the selected day is the accent solid. The tone dots carry state, so
+  // they are UI parts too. Days of the months around are disabled and take no focus, so their muted number has no minimum.
+  test('month grid days, rings and marks pass on the card and the sheet, in every accent', () => {
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const [mode, flags] of Object.entries(modes)) {
+        const failures: string[] = [];
+        for (const accent of accents) {
+          applySettings({ ...base, appearance, accent, ...flags });
+          const s = buildSurfaces(mode === 'default' ? readSaturation() : null);
+          const materials = [...s.regular, ...s.thick];
+          const days = [...materials, ...tinted(read('--month-grid-cell-bg-hover'), materials, 'hover')];
+          const prefix = `${appearance} ${mode} accent ${accent}`;
+          check(failures, prefix, '--month-grid-heading-color', read('--month-grid-heading-color'), materials, 4.5);
+          check(failures, prefix, '--month-grid-weekday-color', read('--month-grid-weekday-color'), materials, 4.5);
+          check(failures, prefix, '--month-grid-day-color', read('--month-grid-day-color'), days, 4.5);
+          check(failures, prefix, '--month-grid-today-color', read('--month-grid-today-color'), days, 4.5);
+          check(failures, prefix, '--month-grid-today-ring-color', read('--month-grid-today-ring-color'), days, 3);
+          check(failures, prefix, '--month-grid-selected-color', read('--month-grid-selected-color'), [{ name: 'selected-bg', color: readOpaque('--month-grid-selected-bg') }], 4.5);
+          for (const tone of ['neutral', 'info', 'success', 'warning', 'critical'] as const) {
+            check(failures, prefix, `--month-grid-mark-${tone}`, read(`--month-grid-mark-${tone}`), days, 3);
+          }
+        }
+        expect(failures).toEqual([]);
+      }
+    }
+  });
+
   // A select's list is a menu: rows on thick glass, with the hover fill under the focused row.
   test('select list rows pass on thick glass and under the hover fill, in every accent', () => {
     for (const appearance of ['light', 'dark'] as const) {

@@ -686,6 +686,7 @@ The target catalog for version 1 of `@anaya/ui`. A component is built when a scr
 | `SearchField` | Search capsule (R1 toolbar); `variant` glass or inline |
 | `Select`, `ComboBox` | Choose from a list |
 | `DateTimeField`, `DateRangePicker` | Dates and times, in the user's time zone. `DateTimeField` takes `granularity` day or minute |
+| `MonthGrid` | The month calendar of the Calendar screen: the month name with a Today button and previous and next arrows, the weekday names, then the weeks. It is React Aria's `Calendar`, so the arrow keys walk the days, Page Up and Page Down the months, and screen readers read each full date. A day shows up to three dots in the tone marks for what it holds, and their label ("2 deadlines, 1 task") is the day's description. Today has an accent ring, the selected day an accent fill, and days of the months around are muted and take no focus; weekends look like other days. Days are at least 44px tall on a phone. It sits on a card or a sheet, which is where its ring and dots reach 3:1 |
 | `Checkbox`, `RadioGroup`, `Switch`, `Slider` | Standard choices |
 | `SegmentedControl` | Two to five mutually exclusive views |
 | `Form`, `FormSection`, `FormRow` | Grouped inset forms in the style of System Settings |
