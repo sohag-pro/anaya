@@ -25,6 +25,8 @@ struct State {
     issues: Vec<(String, Issue)>,
     runs: Vec<(String, WorkflowRun)>,
     alerts: Vec<(String, CodeScanningAlert)>,
+    dependabot: Vec<(String, GhResult<DependabotAlerts>)>,
+    dependabot_single: Vec<(String, DependabotAlert)>,
     written: Vec<Written>,
     calls: Vec<String>,
 }
@@ -66,6 +68,36 @@ pub fn repo(full_name: &str, visibility: &str) -> Repo {
     }
 }
 
+/// An open runtime Dependabot alert on `package` in `package-lock.json`, with a fix released.
+pub fn dependabot_alert(number: u64, cve: &str, package: &str, severity: &str) -> DependabotAlert {
+    DependabotAlert {
+        number,
+        state: "open".into(),
+        canonical_id: cve.to_owned(),
+        cve_id: cve.starts_with("CVE-").then(|| cve.to_owned()),
+        ghsa_id: None,
+        summary: format!("{package} vulnerability"),
+        description: String::new(),
+        severity: severity.to_owned(),
+        cvss: None,
+        cvss_vector: None,
+        epss: None,
+        epss_percentile: None,
+        ecosystem: "npm".into(),
+        package: package.to_owned(),
+        manifest_path: "package-lock.json".into(),
+        scope: "runtime".into(),
+        vulnerable_range: Some("< 2.0.0".into()),
+        fixed_version: Some("2.0.0".into()),
+        url: Some(format!(
+            "https://github.com/example-org/example-app/security/dependabot/{number}"
+        )),
+        references: Vec::new(),
+        dismissed_reason: None,
+        published_at: None,
+    }
+}
+
 impl FakeGh {
     /// Signed in as `octo-example` with every required scope, and no repositories.
     pub fn new() -> Self {
@@ -86,6 +118,8 @@ impl FakeGh {
                 issues: Vec::new(),
                 runs: Vec::new(),
                 alerts: Vec::new(),
+                dependabot: Vec::new(),
+                dependabot_single: Vec::new(),
                 written: Vec::new(),
                 calls: Vec::new(),
             }),
@@ -126,6 +160,24 @@ impl FakeGh {
 
     pub fn add_alert(&self, repo: &str, alert: CodeScanningAlert) {
         self.with(|state| state.alerts.push((repo.to_owned(), alert)));
+    }
+
+    /// What the open Dependabot list answers for `repo`. Unset repositories answer an empty list.
+    pub fn set_dependabot(&self, repo: &str, answer: GhResult<DependabotAlerts>) {
+        self.with(|state| {
+            state.dependabot.retain(|(found, _)| found != repo);
+            state.dependabot.push((repo.to_owned(), answer));
+        });
+    }
+
+    /// What a single-alert read answers once the alert left the open list. Unset alerts are gone.
+    pub fn set_dependabot_alert(&self, repo: &str, alert: DependabotAlert) {
+        self.with(|state| {
+            state
+                .dependabot_single
+                .retain(|(found, known)| !(found == repo && known.number == alert.number));
+            state.dependabot_single.push((repo.to_owned(), alert));
+        });
     }
 
     /// Everything written so far, oldest first.
@@ -275,5 +327,28 @@ impl Gh for FakeGh {
     async fn code_scanning_alerts(&self, repo: &str) -> GhResult<Vec<CodeScanningAlert>> {
         self.called("code_scanning_alerts");
         Ok(self.with(|state| Self::in_repo(&state.alerts, repo)))
+    }
+
+    async fn dependabot_alerts(&self, repo: &str) -> GhResult<DependabotAlerts> {
+        self.called("dependabot_alerts");
+        self.with(|state| {
+            state
+                .dependabot
+                .iter()
+                .find(|(found, _)| found == repo)
+                .map(|(_, answer)| answer.clone())
+                .unwrap_or_else(|| Ok(DependabotAlerts::open(Vec::new())))
+        })
+    }
+
+    async fn dependabot_alert(&self, repo: &str, number: u64) -> GhResult<Option<DependabotAlert>> {
+        self.called("dependabot_alert");
+        Ok(self.with(|state| {
+            state
+                .dependabot_single
+                .iter()
+                .find(|(found, alert)| found == repo && alert.number == number)
+                .map(|(_, alert)| alert.clone())
+        }))
     }
 }

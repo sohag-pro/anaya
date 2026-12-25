@@ -6,7 +6,10 @@
 //! waits on `gh`: pages read [`status`] and ask for a fresh probe with [`refresh_if_stale`].
 
 pub mod cli;
+pub mod dependabot;
 pub mod fake;
+
+pub use dependabot::{Coverage, DependabotAlert, DependabotAlerts};
 
 use std::fmt;
 
@@ -298,6 +301,10 @@ pub trait Gh: Send + Sync {
     async fn comment_on_issue(&self, repo: &str, number: u64, body: &str) -> GhResult<String>;
     async fn workflow_runs(&self, repo: &str) -> GhResult<Vec<WorkflowRun>>;
     async fn code_scanning_alerts(&self, repo: &str) -> GhResult<Vec<CodeScanningAlert>>;
+    /// Every open Dependabot alert, or the coverage that explains why none can be read.
+    async fn dependabot_alerts(&self, repo: &str) -> GhResult<DependabotAlerts>;
+    /// One Dependabot alert by number. `None` when GitHub no longer has it.
+    async fn dependabot_alert(&self, repo: &str, number: u64) -> GhResult<Option<DependabotAlert>>;
 }
 
 /// The body with Anaya's marker at the end, once.
