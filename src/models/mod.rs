@@ -1,5 +1,6 @@
 mod backup;
 mod deadline;
+mod expense;
 mod grid;
 mod network;
 mod note;
@@ -15,6 +16,7 @@ mod vehicle;
 
 pub use backup::{BackupDrive, BackupRun, RunKind, RunStatus, RunTrigger};
 pub use deadline::{DeadlineEvent, DeadlineFeed, DeadlineReminder, Override, SyncStatus};
+pub use expense::{BudgetAlert, Expense, ExpenseCategory, MerchantRule, PaymentSource};
 pub use grid::{GridOutage, GridReading, GridRollup, GridState, GridVoltageEvent, VoltageKind};
 pub use network::{AlertDelivery, DeviceStatus, NetworkDevice, WanCheck, WanOutage, WanSpeedTest};
 pub use note::{Note, NotePacket};
