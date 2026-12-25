@@ -361,6 +361,7 @@ Motion shows where something came from or went. It never decorates.
 - **Rings** (usage): 64px regular, 72px compact, stroke 7, round caps. Track `--fill-secondary`, value in a hue or tone, number in the center. Each ring is a `meter` with an accessible value.
 - **Tracks and bars**: progress tracks 6px tall; segmented budget bars 8px tall with 2px gaps between segments; day strips 28px tall with 2px gaps between days.
 - **Chart palette**: `--chart-1` to `--chart-8` = blue, teal, purple, orange, green, pink, indigo, yellow. One place to reorder. Money categories use the first four.
+- **Single-series charts**: `--chart-mark` is the line and bar color of a chart with one series. It is the first chart color, a step brighter in dark so lines and bars reach 3:1 on glass. Line charts are 160px tall with a 2px line; bar charts 96px tall with 2px gaps; sparklines 48 by 14px.
 - Charts use only chart, tone and text tokens.
 
 ### 5.12 Voice and naming

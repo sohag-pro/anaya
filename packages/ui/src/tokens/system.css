@@ -95,6 +95,8 @@
   --chart-6: var(--hue-pink);
   --chart-7: var(--hue-indigo);
   --chart-8: var(--hue-yellow);
+  /* A chart with one series: the first chart color, a step brighter in dark so its line and bars reach 3:1 on glass */
+  --chart-mark: light-dark(var(--ref-blue-light), var(--ref-blue-mark-dark));
 
   /* Text (§5.5) */
   --text-primary: light-dark(var(--ref-black), var(--ref-white));

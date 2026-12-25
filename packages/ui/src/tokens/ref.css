@@ -10,6 +10,8 @@
   --ref-blue-ink-light: #0056BA;
   --ref-blue-ink-dark: #A4CCFF;
   --ref-blue-solid: #006FF3;
+  /* The dark blue a step brighter, so a chart line reaches 3:1 on dark inset glass */
+  --ref-blue-mark-dark: #2A8EFF;
   --ref-green-light: #34C759;
   --ref-green-dark: #30D158;
   --ref-green-ink-light: #006925;
