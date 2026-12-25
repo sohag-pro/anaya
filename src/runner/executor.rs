@@ -8,6 +8,7 @@ use laravel::db::Json;
 use laravel::model::{create, update};
 use laravel::time::ToSpan;
 
+use super::engine::ExecResult;
 use super::ssh::clip;
 use super::{APP_SERVICE, RunnerError, engine, ensure_enabled, slot_dir, valid_slot};
 use crate::models::{EnvState, RunOutcome, RunnerEnvironment, RunnerRun};
@@ -78,6 +79,15 @@ impl Command {
 /// Runs `command` in `env` and records it. A failing command is `Ok` with its outcome; an `Err`
 /// means the runner refused or failed, and the run is recorded as an error when it started.
 pub async fn run(env: &RunnerEnvironment, command: &Command) -> laravel::Result<Result<RunnerRun, RunnerError>> {
+    Ok(run_output(env, command).await?.map(|(run, _)| run))
+}
+
+/// Like [`run`], and also hands back the command's whole output, for a caller that reads it
+/// (such as an engineer session's event stream). Only a tail is ever stored.
+pub async fn run_output(
+    env: &RunnerEnvironment,
+    command: &Command,
+) -> laravel::Result<Result<(RunnerRun, ExecResult), RunnerError>> {
     if let Err(error) = ensure_enabled() {
         return Ok(Err(error));
     }
@@ -102,7 +112,7 @@ pub async fn run(env: &RunnerEnvironment, command: &Command) -> laravel::Result<
     }
 }
 
-async fn run_locked(id: u64, command: &Command) -> laravel::Result<Result<RunnerRun, RunnerError>> {
+async fn run_locked(id: u64, command: &Command) -> laravel::Result<Result<(RunnerRun, ExecResult), RunnerError>> {
     let Some(env) = RunnerEnvironment::find(id).await? else {
         return Ok(Err(RunnerError::Fault("The environment is gone.".into())));
     };
@@ -170,10 +180,10 @@ async fn run_locked(id: u64, command: &Command) -> laravel::Result<Result<Runner
         finished_at: Some(laravel::now()),
     })
     .await?;
-    Ok(Ok(run))
+    Ok(Ok((run, result)))
 }
 
-async fn finish_error(mut run: RunnerRun, error: RunnerError) -> laravel::Result<Result<RunnerRun, RunnerError>> {
+async fn finish_error<T>(mut run: RunnerRun, error: RunnerError) -> laravel::Result<Result<T, RunnerError>> {
     update!(run {
         outcome: RunOutcome::Error,
         error: Some(error.to_string()),

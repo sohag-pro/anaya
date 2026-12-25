@@ -56,7 +56,7 @@ pub mod validator;
 
 pub use engine::{Engine, EngineError, EngineResult, ExecResult};
 pub use environments::{acquire, arm, destroy, environment_for, release, restart, stop};
-pub use executor::{Command, run};
+pub use executor::{Command, run, run_output};
 
 use crate::config::runner::Runner;
 use crate::models::{EnvState, RunnerEnvironment};
@@ -65,6 +65,10 @@ use crate::models::{EnvState, RunnerEnvironment};
 pub const RECIPE_ROOT: &str = "/srv/runner/env";
 /// Where workspaces live on the runner: `{scope}/{repo key}/{slot}`.
 pub const WORK_ROOT: &str = "/srv/runner/work";
+/// Where the engineer agent kit lives on the runner, one folder per pinned CLI version.
+pub const AGENT_ROOT: &str = "/srv/runner/agent";
+/// Where a session copies the kit into an environment's `app` container, fresh each time.
+pub const AGENT_IN_CONTAINER: &str = "/anaya-agent";
 /// The service every command runs in.
 pub const APP_SERVICE: &str = "app";
 /// The slot a repository's own checkout is synced into.
@@ -119,6 +123,11 @@ pub fn ensure_enabled() -> Result<(), RunnerError> {
 /// The engine the app is bound to: Podman over SSH, or a fake in tests.
 pub async fn engine() -> laravel::Result<laravel::container::Inject<dyn Engine>> {
     laravel::resolve::<dyn Engine>().await
+}
+
+/// The runner folder of the agent kit for one CLI version.
+pub fn agent_dir(version: &str) -> String {
+    format!("{AGENT_ROOT}/claude-{version}")
 }
 
 pub fn recipe_dir(project: &str) -> String {
