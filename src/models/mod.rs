@@ -1,4 +1,5 @@
 mod deadline;
+mod grid;
 mod network;
 mod passkey;
 mod push_subscription;
@@ -9,6 +10,7 @@ mod uptime;
 mod user;
 
 pub use deadline::{DeadlineEvent, DeadlineFeed, DeadlineReminder, Override, SyncStatus};
+pub use grid::{GridOutage, GridReading, GridRollup, GridState, GridVoltageEvent, VoltageKind};
 pub use network::{AlertDelivery, DeviceStatus, NetworkDevice, WanCheck, WanOutage, WanSpeedTest};
 pub use passkey::Passkey;
 pub use push_subscription::PushSubscription;
