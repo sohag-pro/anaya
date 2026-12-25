@@ -78,6 +78,12 @@ pub struct Task {
     pub completed_at: Option<Timestamp>,
     pub overdue_nags: i32,
     pub last_overdue_nag_at: Option<Timestamp>,
+    /// The model's question, while the task needs clarification.
+    pub question: Option<String>,
+    /// The text tasks were found in, kept so a clarification can read it again.
+    pub source_text: Option<String>,
+    pub clarify_rounds: i16,
+    pub confidence: Option<f64>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
