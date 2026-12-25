@@ -1,4 +1,5 @@
 mod assistant;
+mod campaigns;
 mod car;
 mod claude;
 mod deadlines;
@@ -18,6 +19,7 @@ mod sms;
 mod whatsapp;
 
 pub use assistant::assistant;
+pub use campaigns::campaigns;
 pub use car::car;
 pub use claude::claude;
 pub use deadlines::deadlines;
