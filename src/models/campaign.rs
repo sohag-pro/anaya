@@ -608,7 +608,7 @@ pub enum Disposition {
     Skip,
 }
 
-#[model]
+#[model(table = "campaign_feedback")]
 pub struct CampaignFeedback {
     pub id: u64,
     pub campaign_id: u64,
