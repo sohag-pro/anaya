@@ -81,6 +81,13 @@ export const settingsSections: SettingsSection[] = [
     route: '/settings/github',
   },
   {
+    title: 'Reviews',
+    subtitle: 'The approval gate for pull request reviews',
+    icon: 'reviews',
+    hue: 'orange',
+    route: '/settings/reviews',
+  },
+  {
     title: 'Activity',
     subtitle: 'Background work and failures',
     icon: 'services',
