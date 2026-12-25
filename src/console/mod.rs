@@ -123,6 +123,22 @@ fn schedule(schedule: &mut Schedule) {
         .call(crate::claude::limits::prune)
         .name("claude-prune")
         .cron("47 3 * * *");
+    schedule
+        .call(assistant_sweep)
+        .name("assistant-sweep")
+        .cron("*/5 * * * *")
+        .without_overlapping();
+    // Hourly; the brief checks the owner's local weekday and hour itself.
+    schedule.call(assistant_brief).name("assistant-brief").cron("0 * * * *");
+}
+
+async fn assistant_sweep() -> laravel::Result<()> {
+    crate::assistant::sweep().await?;
+    crate::assistant::coach::watch().await.map(|_| ())
+}
+
+async fn assistant_brief() -> laravel::Result<()> {
+    crate::assistant::brief::tick().await.map(|_| ())
 }
 
 async fn probe_claude_limits() -> laravel::Result<()> {
