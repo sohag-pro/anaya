@@ -35,6 +35,7 @@ pub fn configure() -> ApplicationBuilder {
             ("MIKROTIK_HOST", ""),
             ("MIKROTIK_USER", ""),
             ("MIKROTIK_PASSWORD", ""),
+            ("GRID_INGEST_TOKEN", ""),
         ])
         .refresh_database()
 }
