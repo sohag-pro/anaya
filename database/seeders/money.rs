@@ -33,10 +33,23 @@ const SPENDS: &[(i64, &str, i64, &str, bool)] = &[
 pub async fn money() -> laravel::Result<()> {
     expenses::seed().await?;
     let categories = ExpenseCategory::query().get().await?;
-    let find = |name: &str| categories.iter().find(|category| category.name == name).map(|category| category.id);
-    for (name, budget) in [("Food & Dining", 8_000), ("Groceries", 9_000), ("Transport", 10_000), ("Health", 3_000)] {
+    let find = |name: &str| {
+        categories
+            .iter()
+            .find(|category| category.name == name)
+            .map(|category| category.id)
+    };
+    for (name, budget) in [
+        ("Food & Dining", 8_000),
+        ("Groceries", 9_000),
+        ("Transport", 10_000),
+        ("Health", 3_000),
+    ] {
         if let Some(mut category) = categories.iter().find(|category| category.name == name).cloned() {
-            update!(category { monthly_budget_minor: Some(budget * 100) }).await?;
+            update!(category {
+                monthly_budget_minor: Some(budget * 100)
+            })
+            .await?;
         }
     }
     let zone = crate::settings::timezone().await?;
@@ -49,7 +62,10 @@ pub async fn money() -> laravel::Result<()> {
         if !logged {
             draft.status = "pending";
             draft.origin = "sms";
-            draft.source_text = Some(format!("BDT {taka}.00 purchased at {} (SAMPLE)", merchant.to_uppercase()));
+            draft.source_text = Some(format!(
+                "BDT {taka}.00 purchased at {} (SAMPLE)",
+                merchant.to_uppercase()
+            ));
         }
         expenses::save(draft).await?;
     }
