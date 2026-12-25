@@ -1,0 +1,7 @@
+# Local runtime artifacts — never commit secrets or spool.
+.venv/
+spool.jsonl
+grid-sentinel.env
+device.json
+*.pyc
+__pycache__/

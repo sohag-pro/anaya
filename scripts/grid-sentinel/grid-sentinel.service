@@ -1,0 +1,25 @@
+# Grid sentinel: polls the mains smart plug and pushes readings to Anaya.
+#
+#   cp grid-sentinel.service /etc/systemd/system/grid-sentinel.service
+#   systemctl daemon-reload && systemctl enable --now grid-sentinel
+#
+# Adjust User and the paths to the host. See README.md.
+
+[Unit]
+Description=Anaya grid sentinel (Tuya plug poller)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=anaya
+WorkingDirectory=/opt/grid-sentinel
+EnvironmentFile=/opt/grid-sentinel/grid-sentinel.env
+ExecStart=/opt/grid-sentinel/.venv/bin/python /opt/grid-sentinel/grid_sentinel.py
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
