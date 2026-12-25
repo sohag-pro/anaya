@@ -22,6 +22,7 @@ impl inertia::Middleware for HandleInertiaRequests {
                 "people": crate::people::badge().await?,
                 "notes": crate::notes::badge().await?,
                 "money": crate::expenses::badge().await?,
+                "mail": crate::mail::badge().await?,
             }),
             None => json!({}),
         };

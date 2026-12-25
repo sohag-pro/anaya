@@ -8,6 +8,7 @@ mod uptime;
 mod user_create;
 
 use laravel::schedule::{self, Schedule};
+use laravel::time::ToSpan;
 
 use crate::deadlines;
 use crate::tasks::reminders;
@@ -87,6 +88,30 @@ fn schedule(schedule: &mut Schedule) {
         .without_overlapping();
     schedule.call(purge_people).name("people-purge").cron("22 3 * * *");
     schedule.call(purge_notes).name("notes-purge").cron("17 3 * * *");
+    schedule
+        .call(poll_mail)
+        .name("mail-poll")
+        .every_thirty_seconds()
+        .without_overlapping_for(5.minutes());
+    schedule
+        .call(send_mail_digest)
+        .name("mail-digest")
+        .hourly()
+        .without_overlapping();
+    schedule.call(prune_mail).name("mail-prune").cron("27 3 * * *");
+}
+
+async fn poll_mail() -> laravel::Result<()> {
+    // An IMAP failure is saved on its account; only database errors fail the run.
+    crate::mail::poll().await.map(|_| ())
+}
+
+async fn send_mail_digest() -> laravel::Result<()> {
+    crate::mail::digest::run(false).await.map(|_| ())
+}
+
+async fn prune_mail() -> laravel::Result<()> {
+    crate::mail::prune().await.map(|_| ())
 }
 
 async fn send_task_reminders() -> laravel::Result<()> {
