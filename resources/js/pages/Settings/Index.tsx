@@ -40,6 +40,13 @@ const sections: SettingsSection[] = [
     route: '/settings/deadlines',
   },
   {
+    title: 'Money',
+    subtitle: 'Categories, budgets and merchants',
+    icon: 'money',
+    hue: 'mint',
+    route: '/settings/money',
+  },
+  {
     title: 'People',
     subtitle: 'Groups and kinds of relationship',
     icon: 'people',
