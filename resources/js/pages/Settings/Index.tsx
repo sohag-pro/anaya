@@ -54,6 +54,13 @@ const sections: SettingsSection[] = [
     route: '/settings/people',
   },
   {
+    title: 'Activity',
+    subtitle: 'Background work and failures',
+    icon: 'services',
+    hue: 'gray',
+    route: '/settings/activity',
+  },
+  {
     title: 'Security',
     subtitle: 'Sign-in methods and browsers',
     icon: 'security',
