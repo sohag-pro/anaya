@@ -472,6 +472,50 @@ async fn a_lane_question_holds_the_task_until_the_owner_answers(app: Application
 }
 
 #[laravel::test]
+async fn a_waiting_lane_gives_the_task_back_without_spending_a_run(app: Application) -> laravel::Result<()> {
+    let user = enrolled_operator().await?;
+    let f = fakes(&app);
+    repository().await?;
+    issue(&f.gh, 12);
+    f.cli.then(answer(json!({ "plan": plan_json() })));
+    f.cli.then(lead_approves());
+    let campaign = actions::launch(actions::Launch {
+        url: ISSUE,
+        base_branch: None,
+        user_id: Some(user.id),
+        source: CampaignSource::Owner,
+        engage: true,
+    })
+    .await?
+    .unwrap();
+
+    f.lane.then(LaneOutcome::Wait {
+        why: "The mission's build environment is being made.".into(),
+    });
+    app.post(format!("/missions/{}/proceed", campaign.id))
+        .acting_as(&user)
+        .with_session(passed_session())
+        .await
+        .assert_redirect();
+    let first = CampaignTask::query()
+        .filter(CampaignTask::campaign_id.eq(campaign.id))
+        .filter(CampaignTask::number.eq(1))
+        .first()
+        .await?
+        .unwrap();
+    assert_eq!(first.status, CampaignTaskStatus::Queued);
+    assert_eq!(first.attempts, 0, "a wait spends no run");
+    assert_eq!(f.lane.jobs().len(), 1);
+
+    // The minute tick hands it out again; the fake lane now finishes it.
+    tick::minute().await?;
+    let jobs = f.lane.jobs();
+    assert!(jobs.len() >= 2);
+    assert_eq!((jobs[1].number, jobs[1].attempt), (1, 1));
+    Ok(())
+}
+
+#[laravel::test]
 async fn the_settings_page_reads_the_campaign_section(app: Application) -> laravel::Result<()> {
     let user = enrolled_operator().await?;
     app.get("/settings/missions")
