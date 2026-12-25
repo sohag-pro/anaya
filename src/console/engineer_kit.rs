@@ -12,7 +12,10 @@ pub async fn engineer_kit(
     console: &mut Console,
 ) -> laravel::Result<u8> {
     let config = lane::config();
-    let version = config.cli_version().unwrap_or("(ENGINEER_CLI_VERSION is not set)").to_owned();
+    let version = config
+        .cli_version()
+        .unwrap_or("(ENGINEER_CLI_VERSION is not set)")
+        .to_owned();
     if dry_run {
         for (number, step) in kit::steps(&version).iter().enumerate() {
             console.line(format!("{}. {step}", number + 1));
@@ -31,7 +34,10 @@ pub async fn engineer_kit(
             console.info(format!("The engineer kit is ready ({}).", &stamp[..12]));
             let missing = lane::missing();
             if !missing.is_empty() {
-                console.line(format!("Engineer lanes stay off until these are set: {}.", missing.join(", ")));
+                console.line(format!(
+                    "Engineer lanes stay off until these are set: {}.",
+                    missing.join(", ")
+                ));
             }
             Ok(0)
         }
