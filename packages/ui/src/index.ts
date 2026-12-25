@@ -132,6 +132,8 @@ export { SegmentedControl } from './components/SegmentedControl/SegmentedControl
 export type { SegmentedControlItem, SegmentedControlProps } from './components/SegmentedControl/SegmentedControl';
 export { Select } from './components/Select/Select';
 export type { SelectItem, SelectProps } from './components/Select/Select';
+export { FilePicker } from './components/FilePicker/FilePicker';
+export type { FilePickerProps } from './components/FilePicker/FilePicker';
 export { MediaCard } from './components/MediaCard/MediaCard';
 export type { MediaCardProps } from './components/MediaCard/MediaCard';
 export { MediaFrame, mediaFrameKinds } from './components/MediaFrame/MediaFrame';
