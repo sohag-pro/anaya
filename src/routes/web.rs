@@ -3,8 +3,8 @@ use laravel::http::middleware::LimitUploads;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    auth, backups, car, deadlines, home, internet, money, more, notes, people, power, privacy, push, server, services,
-    settings, tasks,
+    auth, backups, calendar, car, deadlines, home, internet, money, more, notes, people, power, privacy, push, server,
+    services, settings, tasks,
 };
 use crate::http::middleware::ensure_two_factor;
 
@@ -46,6 +46,7 @@ pub fn routes(route: &mut Router) {
             route.get("/backups/drive/connect", backups::connect);
             route.get("/backups/drive/callback", backups::callback);
             route.post("/backups/drive/unlink", backups::unlink);
+            route.get("/calendar", calendar::index);
             route.get("/car", car::index);
             route.post("/car/sync", car::sync);
             route.get("/car/{id}", car::show);
