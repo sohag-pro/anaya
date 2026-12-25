@@ -48,3 +48,16 @@ pub struct BackupRun {
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
+
+#[model(table = "backup_drive")]
+pub struct BackupDrive {
+    pub id: u64,
+    #[serde(skip)]
+    pub refresh_token: String,
+    pub folder_id: Option<String>,
+    pub offline_reason: Option<String>,
+    pub guide_sha: Option<String>,
+    pub linked_at: Timestamp,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}
