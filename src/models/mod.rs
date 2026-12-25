@@ -9,6 +9,7 @@ mod task;
 mod trusted_device;
 mod uptime;
 mod user;
+mod vehicle;
 
 pub use backup::{BackupDrive, BackupRun, RunKind, RunStatus, RunTrigger};
 pub use deadline::{DeadlineEvent, DeadlineFeed, DeadlineReminder, Override, SyncStatus};
@@ -21,3 +22,4 @@ pub use task::{Priority, ReminderStatus, Task, TaskReminder, TaskSource, TaskSta
 pub use trusted_device::TrustedDevice;
 pub use uptime::{AlertKind, MonitorState, UptimeEvent, UptimeMonitor, UptimeSync};
 pub use user::{User, UserFactory};
+pub use vehicle::{Vehicle, VehicleAlert, VehicleDocument, VehicleEvent, VehiclePosition, VehicleService, VehicleTrip};
