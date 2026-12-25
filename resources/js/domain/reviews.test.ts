@@ -11,6 +11,7 @@ import {
   formatTokens,
   isPullUrl,
   resultLine,
+  reviewLine,
   runLine,
   statusTone,
   totals,
@@ -19,7 +20,10 @@ import {
   type Run,
 } from './reviews.ts';
 
-const review = (status: Parameters<typeof statusTone>[0], extra: Partial<{ repo: string; number: number; title: string; author: string | null }> = {}) => ({
+const review = (
+  status: Parameters<typeof statusTone>[0],
+  extra: Partial<{ repo: string; number: number; title: string; author: string | null }> = {},
+) => ({
   status,
   repo: 'example-org/example-app',
   number: 12,
@@ -68,7 +72,10 @@ test('the search matches the repository, title and author, and #12 finds pull re
   assert.equal(filterReviews(list, 'all', 'footer').length, 1);
   assert.equal(filterReviews(list, 'all', 'KIM').length, 1);
   assert.equal(filterReviews(list, 'all', 'example-app').length, 2);
-  assert.deepEqual(filterReviews(list, 'all', '#12').map((r) => r.number), [12]);
+  assert.deepEqual(
+    filterReviews(list, 'all', '#12').map((r) => r.number),
+    [12],
+  );
   assert.equal(filterReviews(list, 'needs_you', '').length, 1);
 });
 
@@ -88,11 +95,25 @@ test('a finding reads its file and lines, who found it and whether it blocks', (
   assert.equal(where({ file: 'src/a.rs', lineStart: 4, lineEnd: 4 }), 'src/a.rs:4');
   assert.equal(where({ file: 'src/a.rs', lineStart: 4, lineEnd: 9 }), 'src/a.rs:4-9');
   assert.equal(
-    findingLine({ file: 'src/a.rs', lineStart: 4, lineEnd: null, specialists: ['Security', 'Testing'], nogo: true, included: true }),
+    findingLine({
+      file: 'src/a.rs',
+      lineStart: 4,
+      lineEnd: null,
+      specialists: ['Security', 'Testing'],
+      nogo: true,
+      included: true,
+    }),
     'src/a.rs:4 · Security, Testing · Asks for a change',
   );
   assert.equal(
-    findingLine({ file: 'src/a.rs', lineStart: null, lineEnd: null, specialists: ['Testing'], nogo: false, included: false }),
+    findingLine({
+      file: 'src/a.rs',
+      lineStart: null,
+      lineEnd: null,
+      specialists: ['Testing'],
+      nogo: false,
+      included: false,
+    }),
     'src/a.rs · Testing · In the minor report',
   );
 });
@@ -100,7 +121,17 @@ test('a finding reads its file and lines, who found it and whether it blocks', (
 test('a run reads its model, shards, findings, tokens and cost', () => {
   assert.equal(runLine(run({})), 'claude-opus-5-6 · 2 findings · 1.2k in, 300 out · $0.12');
   assert.equal(
-    runLine(run({ shardCount: 3, shardsDone: 1, shardsFailed: 1, status: 'running', inputTokens: 0, outputTokens: 0, costUsd: 0 })),
+    runLine(
+      run({
+        shardCount: 3,
+        shardsDone: 1,
+        shardsFailed: 1,
+        status: 'running',
+        inputTokens: 0,
+        outputTokens: 0,
+        costUsd: 0,
+      }),
+    ),
     'claude-opus-5-6 · 2 of 3 shards',
   );
   assert.equal(formatTokens(2_500_000), '2.5M');
@@ -166,4 +197,19 @@ test('an agent reads its state and model, noting an override', () => {
   assert.deepEqual(agentState(agent), { label: 'On', tone: 'success' });
   assert.deepEqual(agentState({ enabled: true, alwaysRun: true }), { label: 'Always runs', tone: 'success' });
   assert.deepEqual(agentState({ enabled: false, alwaysRun: false }), { label: 'Off', tone: 'neutral' });
+});
+
+test('a row says when the watcher picked the review up', () => {
+  const row = {
+    repo: 'example-org/example-app',
+    number: 12,
+    author: 'octo-example',
+    changedFiles: 1,
+    additions: 2,
+    deletions: 0,
+    createdAt: '2026-12-25T08:00:00Z',
+  };
+  const now = new Date('2026-12-25T09:00:00Z');
+  assert.ok(!reviewLine({ ...row, source: 'manual' }, now).includes('watcher'));
+  assert.ok(reviewLine({ ...row, source: 'auto' }, now).endsWith(' · Picked up by the watcher'));
 });

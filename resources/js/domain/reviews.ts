@@ -199,7 +199,9 @@ export const severityTone: Record<Severity, Tone> = {
 };
 
 /** Findings by severity, worst first, leaving out severities with none. */
-export function bySeverity<T extends Pick<Finding, 'severity'>>(findings: T[]): { severity: Severity; findings: T[] }[] {
+export function bySeverity<T extends Pick<Finding, 'severity'>>(
+  findings: T[],
+): { severity: Severity; findings: T[] }[] {
   return severities
     .map((severity) => ({ severity, findings: findings.filter((finding) => finding.severity === severity) }))
     .filter((group) => group.findings.length > 0);
@@ -215,7 +217,9 @@ export function where(finding: Pick<Finding, 'file' | 'lineStart' | 'lineEnd'>):
 }
 
 /** The finding's line under its title: where, who found it, and whether it asks for a change. */
-export function findingLine(finding: Pick<Finding, 'file' | 'lineStart' | 'lineEnd' | 'specialists' | 'nogo' | 'included'>): string {
+export function findingLine(
+  finding: Pick<Finding, 'file' | 'lineStart' | 'lineEnd' | 'specialists' | 'nogo' | 'included'>,
+): string {
   const parts = [where(finding), finding.specialists.join(', ')];
   if (finding.nogo) parts.push('Asks for a change');
   else if (!finding.included) parts.push('In the minor report');
@@ -284,7 +288,8 @@ export function totals(runs: Pick<Run, 'inputTokens' | 'outputTokens' | 'costUsd
 /** What the owner may do with a review in its status. */
 export function actions(review: Pick<Review, 'status'>, runs: Pick<Run, 'status' | 'kind'>[]) {
   const failedRuns = runs.some(
-    (run) => run.kind === 'specialist' && (run.status === 'failed' || run.status === 'partial' || run.status === 'aborted'),
+    (run) =>
+      run.kind === 'specialist' && (run.status === 'failed' || run.status === 'partial' || run.status === 'aborted'),
   );
   const finished = review.status === 'failed' || review.status === 'aborted' || review.status === 'ready';
   return {
@@ -297,14 +302,21 @@ export function actions(review: Pick<Review, 'status'>, runs: Pick<Run, 'status'
   };
 }
 
-/** The row's line: pull request, author, size and when. */
-export function reviewLine(review: Pick<Review, 'repo' | 'number' | 'author' | 'changedFiles' | 'additions' | 'deletions' | 'createdAt'>, now?: Date): string {
+/** The row's line: pull request, author, size, when, and whether the watcher picked it up. */
+export function reviewLine(
+  review: Pick<Review, 'repo' | 'number' | 'author' | 'changedFiles' | 'additions' | 'deletions' | 'createdAt'> &
+    Partial<Pick<Review, 'source'>>,
+  now?: Date,
+): string {
   const parts = [`${review.repo}#${review.number}`];
   if (review.author) parts.push(review.author);
   if (review.changedFiles) {
-    parts.push(`${review.changedFiles === 1 ? '1 file' : `${review.changedFiles} files`}, +${review.additions} -${review.deletions}`);
+    parts.push(
+      `${review.changedFiles === 1 ? '1 file' : `${review.changedFiles} files`}, +${review.additions} -${review.deletions}`,
+    );
   }
   parts.push(formatRelative(review.createdAt, now));
+  if (review.source === 'auto') parts.push('Picked up by the watcher');
   return parts.join(' · ');
 }
 
@@ -393,7 +405,10 @@ export const eventLabel: Record<PromptEvent['event'], string> = {
 };
 
 export function versionLine(version: PromptVersion, now?: Date): string {
-  const parts = [version.source === 'shipped' ? 'Shipped with Anaya' : 'Written here', formatRelative(version.createdAt, now)];
+  const parts = [
+    version.source === 'shipped' ? 'Shipped with Anaya' : 'Written here',
+    formatRelative(version.createdAt, now),
+  ];
   if (version.notes) parts.push(version.notes);
   return parts.join(' · ');
 }
