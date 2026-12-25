@@ -1,0 +1,28 @@
+# .anaya: the build environment
+
+This folder is the container recipe Anaya uses to build, install and test this
+repository in isolation. Anaya {{origin}} it from the repository's stack.
+
+- `Dockerfile`: the `app` image ({{toolchain}}).
+- `compose.yml`: `app` plus its services: {{services}}.
+
+Service wiring (`DB_HOST`, `REDIS_HOST` and so on) lives in `compose.yml` and applies
+only inside the containers; your own `.env` is never read or copied. Values in it are
+test-only defaults, never real secrets.
+
+## How Anaya uses it
+
+Anaya syncs the repository to an isolated runner and brings the environment up with
+`podman-compose -f .anaya/compose.yml up -d --build`, then runs installs and tests
+inside the `app` container. The files are plain Compose, so Docker works too:
+
+```sh
+docker compose -f .anaya/compose.yml up -d --build
+docker compose -f .anaya/compose.yml run --rm -v "$PWD":/work app bash
+docker compose -f .anaya/compose.yml down -v
+```
+
+## Editing
+
+Edit these files freely. Anaya prefers a committed `.anaya/` and starts every future
+environment from it instead of generating a new one.
