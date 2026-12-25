@@ -195,3 +195,52 @@ async fn rollups_fold_finished_minutes_once(app: Application) -> laravel::Result
     assert!(rows.iter().any(|row| row.had_outage));
     Ok(())
 }
+
+#[laravel::test(app = app_with_token)]
+async fn the_power_screen_shows_state_uptime_and_the_log(app: Application) -> laravel::Result<()> {
+    let user = enrolled_operator().await?;
+    send(
+        &app,
+        vec![
+            reading(400, true, 230.0),
+            reading(380, false, 0.0),
+            reading(300, false, 0.0),
+        ],
+    )
+    .await;
+    app.get("/power")
+        .acting_as(&user)
+        .with_session(passed_session())
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Power/Index")
+        .equals("configured", true)
+        .equals("power.state.kind", "outage")
+        .has_count("power.uptime", 4)
+        .has_count("power.outages", 1)
+        .equals("badges.power", 1);
+    Ok(())
+}
+
+#[laravel::test(app = app_with_token)]
+async fn uptime_counts_from_the_oldest_rollup_once_raw_readings_are_pruned(app: Application) -> laravel::Result<()> {
+    send(
+        &app,
+        vec![
+            reading(7200, true, 230.0),
+            reading(7100, false, 0.0),
+            reading(6500, false, 0.0),
+        ],
+    )
+    .await;
+    send(&app, vec![reading(6400, true, 230.0)]).await;
+    power::rollup("smart-plug-ac").await?;
+    // Raw readings past retention are gone; only a fresh one is left.
+    GridReading::query().delete().await?;
+    send(&app, vec![reading(10, true, 230.0)]).await;
+    let day = app::power::stats::uptime("smart-plug-ac", 86_400, base()).await?;
+    assert_eq!(day.outages, 1);
+    assert!(day.tracked_seconds.unwrap_or(0) >= 7000);
+    Ok(())
+}

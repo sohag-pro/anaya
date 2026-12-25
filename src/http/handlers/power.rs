@@ -1,6 +1,8 @@
 //! Power: the sidecar's ingest endpoint and the Power screen.
 
+use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
+use laravel::time::Timestamp;
 use serde_json::json;
 
 use crate::power::{self, Batch};
@@ -59,6 +61,19 @@ pub async fn ingest(request: Request) -> laravel::Result<Response> {
         .unwrap_or_else(|| config.device.clone());
     let accepted = power::ingest(&config, &device, readings).await?;
     Ok(Json(json!({ "accepted": accepted })).into_response())
+}
+
+/// `GET /power`.
+pub async fn show() -> laravel::Result<Page> {
+    let config = power::config();
+    let data = power::stats::page(&config, Timestamp::now()).await?;
+    Ok(inertia::render(
+        "Power/Index",
+        props! {
+            configured => config.configured(),
+            power => data,
+        },
+    ))
 }
 
 #[cfg(test)]

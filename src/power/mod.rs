@@ -393,6 +393,15 @@ pub async fn prune() -> laravel::Result<()> {
     Ok(())
 }
 
+/// The sidebar count: one while the grid is out.
+pub async fn badge() -> laravel::Result<u64> {
+    let config = config();
+    if !config.configured() {
+        return Ok(0);
+    }
+    Ok(u64::from(open_outage(&config.device).await?.is_some()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

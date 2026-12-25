@@ -16,6 +16,7 @@ impl inertia::Middleware for HandleInertiaRequests {
                 "services": crate::uptime::attention().await?,
                 "server": crate::server::badge().await?,
                 "internet": crate::internet::badge().await?,
+                "power": crate::power::badge().await?,
             }),
             None => json!({}),
         };
