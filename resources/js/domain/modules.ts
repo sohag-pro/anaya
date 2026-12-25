@@ -36,7 +36,7 @@ export const modules: Module[] = [
     hue: 'orange',
     group: 'Engineering',
     route: '/reviews',
-    enabled: false,
+    enabled: true,
   },
   {
     id: 'security',
