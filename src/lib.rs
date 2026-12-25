@@ -10,6 +10,7 @@ pub mod internet;
 pub mod listeners;
 pub mod models;
 pub mod people;
+pub mod pii;
 pub mod power;
 pub mod push;
 pub mod routes;
