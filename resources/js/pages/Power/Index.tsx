@@ -1,15 +1,19 @@
 import { useState } from 'react';
 import { Head, usePage } from '@inertiajs/react';
 import {
+  BarChart,
   Banner,
   Button,
+  Card,
   Dot,
   Grid,
+  LineChart,
   List,
   ListRow,
   Page,
   PageHeader,
   Section,
+  Sparkline,
   Stack,
   StatusLabel,
   Symbol,
@@ -71,6 +75,7 @@ export default function PowerIndex() {
       />
       <Stack gap="section">
         <Now power={power} now={now} />
+        <Trends power={power} />
         <UptimeWindows power={power} />
         <Energy power={power} />
         <Voltage power={power} now={now} />
@@ -121,15 +126,79 @@ function Now({ power, now }: { power: PowerData; now: Date }) {
             symbol={<Symbol icon="power" hue="green" />}
             label="Load"
             value={live ? formatWatts(readouts.power.now) : 'No reading'}
-            detail={readouts.power.hi !== null ? `24 h peak ${formatWatts(readouts.power.hi)}` : undefined}
+            detail={
+              readouts.power.hi !== null ? (
+                <>
+                  <Sparkline label="Load over the last 24 hours" points={values(readouts.power.series)} />{' '}
+                  {`Peak ${formatWatts(readouts.power.hi)}`}
+                </>
+              ) : undefined
+            }
           />
           <Tile
             symbol={<Symbol icon="transfer" hue="blue" />}
             label="Current"
             value={live ? formatAmps(readouts.current.now) : 'No reading'}
-            detail={range(readouts.current.lo, readouts.current.hi, formatAmps)}
+            detail={
+              readouts.current.series.length ? (
+                <>
+                  <Sparkline label="Current over the last 24 hours" points={values(readouts.current.series)} />{' '}
+                  {range(readouts.current.lo, readouts.current.hi, formatAmps)}
+                </>
+              ) : undefined
+            }
           />
         </Grid>
+      </Stack>
+    </Section>
+  );
+}
+
+const values = (series: { v: number | null }[]) => series.map((point) => point.v);
+
+const clock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+const hourLabel = new Intl.DateTimeFormat(undefined, { hour: 'numeric' });
+
+function Trends({ power }: { power: PowerData }) {
+  const { readouts, band, ranges, hours } = power;
+  const points = readouts.voltage.series.map((point) => ({ t: Date.parse(point.t), v: point.v }));
+  const outages = ranges.map((range) => ({ from: Date.parse(range.from), to: Date.parse(range.to), label: 'Outage' }));
+  const bars = hours.map((hour) => ({
+    key: hour.at,
+    value: hour.avgW === null ? null : hour.wh,
+    tone: hour.outage ? ('critical' as const) : undefined,
+    label: `${hourLabel.format(new Date(hour.at))}: ${
+      hour.avgW === null ? 'no reading' : `${hour.wh.toFixed(0)} Wh, ${formatWatts(hour.avgW)} average`
+    }${hour.outage ? ', outage' : ''}`,
+  }));
+  if (points.length === 0) return null;
+  return (
+    <Section title="Last 24 hours">
+      <Stack gap="sm">
+        <Card>
+          <LineChart
+            label="Mains voltage, last 24 hours"
+            points={points}
+            unit="V"
+            thresholds={[
+              { value: band.high, label: `High ${band.high} V` },
+              { value: band.low, label: `Low ${band.low} V` },
+            ]}
+            ranges={outages}
+            formatTime={(t) => clock.format(new Date(t))}
+            formatValue={(v) => String(Math.round(v))}
+            startLabel="24 hours ago"
+            endLabel="Now"
+          />
+        </Card>
+        <Card>
+          <BarChart
+            label="Energy by hour, last 24 hours"
+            bars={bars}
+            startLabel={hours[0] ? hourLabel.format(new Date(hours[0].at)) : undefined}
+            endLabel="Now"
+          />
+        </Card>
       </Stack>
     </Section>
   );
