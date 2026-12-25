@@ -14,4 +14,5 @@ pub mod push;
 pub mod server;
 pub mod services;
 pub mod settings;
+pub mod sms;
 pub mod tasks;

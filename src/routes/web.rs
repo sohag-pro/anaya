@@ -4,7 +4,7 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     auth, backups, car, deadlines, home, internet, money, more, notes, people, power, privacy, push, server, services,
-    settings, tasks,
+    settings, sms, tasks,
 };
 use crate::http::middleware::ensure_two_factor;
 
@@ -120,6 +120,8 @@ pub fn routes(route: &mut Router) {
             route.get("/server", server::show);
             route.post("/server/refresh", server::refresh);
             route.get("/services", services::index);
+            route.get("/sms", sms::index);
+            route.get("/settings/sms", sms::settings);
             route.get("/settings", settings::index::show);
             route.get("/settings/appearance", settings::appearance::show);
             route.get("/settings/general", settings::general::show);
