@@ -30,6 +30,12 @@ pub enum Purpose {
     NoteDocument,
     /// Tasks: tasks, due dates and priorities found in free text.
     TaskExtract,
+    /// Mail: whether a mail needs the owner now, can wait for the digest, or can be ignored.
+    MailGate,
+    /// Mail: a two-line summary of a mail.
+    MailSummary,
+    /// Mail: the spend in a bank or card alert mail that no SMS template read.
+    MailExpense,
 }
 
 impl Purpose {
@@ -42,10 +48,13 @@ impl Purpose {
             Self::PacketCatalog => "packet_catalog",
             Self::NoteDocument => "note_document",
             Self::TaskExtract => "task_extract",
+            Self::MailGate => "mail_gate",
+            Self::MailSummary => "mail_summary",
+            Self::MailExpense => "mail_expense",
         }
     }
 
-    /// Whether Claude may answer when every free model fails.
+    /// Whether Claude may answer when every free model fails. Mail purposes stay on free models.
     pub fn claude_fallback(self) -> bool {
         matches!(
             self,

@@ -5,6 +5,7 @@ pub mod car;
 pub mod deadlines;
 pub mod home;
 pub mod internet;
+pub mod mail;
 pub mod money;
 pub mod more;
 pub mod notes;

@@ -2,6 +2,7 @@ mod backup;
 mod deadline;
 mod expense;
 mod grid;
+mod mail;
 mod network;
 mod note;
 mod passkey;
@@ -19,6 +20,10 @@ pub use backup::{BackupDrive, BackupRun, RunKind, RunStatus, RunTrigger};
 pub use deadline::{DeadlineEvent, DeadlineFeed, DeadlineReminder, Override, SyncStatus};
 pub use expense::{BudgetAlert, Expense, ExpenseCategory, MerchantRule, PaymentSource};
 pub use grid::{GridOutage, GridReading, GridRollup, GridState, GridVoltageEvent, VoltageKind};
+pub use mail::{
+    Delivery, MailAccount, MailAction, MailEncryption, MailMessage, MailProvider, MailRule, RuleKind, Verdict,
+    VerdictSource,
+};
 pub use network::{AlertDelivery, DeviceStatus, NetworkDevice, WanCheck, WanOutage, WanSpeedTest};
 pub use note::{Note, NotePacket};
 pub use passkey::Passkey;

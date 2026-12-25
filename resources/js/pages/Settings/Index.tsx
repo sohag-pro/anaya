@@ -47,6 +47,13 @@ const sections: SettingsSection[] = [
     route: '/settings/money',
   },
   {
+    title: 'Mail',
+    subtitle: 'Alerts, digest hours and quiet hours',
+    icon: 'mail',
+    hue: 'blue',
+    route: '/settings/mail',
+  },
+  {
     title: 'People',
     subtitle: 'Groups and kinds of relationship',
     icon: 'people',
