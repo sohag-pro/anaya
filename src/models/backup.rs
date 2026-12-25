@@ -41,8 +41,6 @@ pub struct BackupRun {
     pub drive: Option<bool>,
     pub log: Option<String>,
     pub error: Option<String>,
-    #[serde(skip)]
-    pub request: Option<String>,
     pub started_at: Option<Timestamp>,
     pub finished_at: Option<Timestamp>,
     pub created_at: Timestamp,

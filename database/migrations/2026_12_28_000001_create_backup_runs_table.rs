@@ -15,8 +15,6 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
             table.boolean("drive").nullable();
             table.text("log").nullable();
             table.text("error").nullable();
-            // A queued restore's request, encrypted, until pickup. The passphrase never outlives it.
-            table.text("request").nullable();
             table.timestamp("started_at").nullable();
             table.timestamp("finished_at").nullable();
             table.timestamps();

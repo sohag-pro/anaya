@@ -1,7 +1,7 @@
 use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia, model};
 
-use crate::http::middleware::HandleInertiaRequests;
+use crate::http::middleware::{HandleInertiaRequests, restore_gate};
 use crate::models::User;
 use crate::routes;
 
@@ -23,6 +23,7 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_middleware(|middleware, _| {
             middleware.web(|web| {
+                web.prepend(restore_gate);
                 web.append(inertia::middleware(HandleInertiaRequests));
             });
         })
