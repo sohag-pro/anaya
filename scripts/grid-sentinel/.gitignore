@@ -1,4 +1,4 @@
-# Local runtime artifacts — never commit secrets or spool.
+# Local runtime files. Never commit secrets or the spool.
 .venv/
 spool.jsonl
 grid-sentinel.env
