@@ -105,7 +105,16 @@ export default function ReviewPrompts() {
             </List>
           </Section>
         )}
-        {agent ? <AgentDetail key={agent.key} agent={agent} versions={versions} events={events} models={models} errors={errors} /> : null}
+        {agent ? (
+          <AgentDetail
+            key={agent.key}
+            agent={agent}
+            versions={versions}
+            events={events}
+            models={models}
+            errors={errors}
+          />
+        ) : null}
       </Stack>
     </Page>
   );
@@ -123,7 +132,8 @@ function AgentDetail({ agent, versions, events, models, errors }: DetailProps) {
   const [writing, setWriting] = useState(false);
   const [reading, setReading] = useState<PromptVersion | null>(null);
   const active = versions.find((version) => version.active) ?? null;
-  const save = (data: Record<string, string | boolean | null>) => router.put(`/reviews/prompts/${agent.key}`, data, keep);
+  const save = (data: Record<string, string | boolean | null>) =>
+    router.put(`/reviews/prompts/${agent.key}`, data, keep);
   const activate = (version: PromptVersion) =>
     router.post(`/reviews/prompts/${agent.key}/versions/${version.id}/activate`, {}, keep);
   const modelItems = [
@@ -163,7 +173,7 @@ function AgentDetail({ agent, versions, events, models, errors }: DetailProps) {
           {active ? (
             <>
               <Text variant="footnote" color="secondary">{`Version ${active.version} · ${versionLine(active)}`}</Text>
-              <Prose mono>{active.body}</Prose>
+              <Prose>{active.body}</Prose>
             </>
           ) : (
             <Text color="secondary">No version is active, so this agent can't run.</Text>
@@ -219,13 +229,17 @@ function AgentDetail({ agent, versions, events, models, errors }: DetailProps) {
         isOpen={writing}
         onClose={() => setWriting(false)}
       />
-      <Sheet isOpen={reading !== null} onOpenChange={(open) => !open && setReading(null)} title={reading ? `Version ${reading.version}` : 'Version'}>
+      <Sheet
+        isOpen={reading !== null}
+        onOpenChange={(open) => !open && setReading(null)}
+        title={reading ? `Version ${reading.version}` : 'Version'}
+      >
         {reading ? (
           <Stack gap="lg">
             <Text variant="footnote" color="secondary">
               {versionLine(reading)}
             </Text>
-            <Prose mono>{reading.body}</Prose>
+            <Prose>{reading.body}</Prose>
             {!reading.active ? (
               <Row gap="sm">
                 <Button
@@ -246,7 +260,17 @@ function AgentDetail({ agent, versions, events, models, errors }: DetailProps) {
   );
 }
 
-function VersionSheet({ agent, start, isOpen, onClose }: { agent: Agent; start: string; isOpen: boolean; onClose(): void }) {
+function VersionSheet({
+  agent,
+  start,
+  isOpen,
+  onClose,
+}: {
+  agent: Agent;
+  start: string;
+  isOpen: boolean;
+  onClose(): void;
+}) {
   const form = useForm<{ body: string; notes: string; activate: boolean }>({ body: start, notes: '', activate: true });
   const submit = (event: FormEvent) => {
     event.preventDefault();
