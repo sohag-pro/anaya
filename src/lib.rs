@@ -23,6 +23,7 @@ pub mod routes;
 pub mod seeders;
 pub mod server;
 pub mod settings;
+pub mod sms;
 pub mod tasks;
 pub mod testing;
 pub mod two_factor;

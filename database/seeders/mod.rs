@@ -7,6 +7,7 @@ mod people;
 mod power;
 mod server;
 mod services;
+mod sms;
 
 pub use car::car;
 pub use deadlines::deadlines;
@@ -17,6 +18,7 @@ pub use people::people;
 pub use power::power;
 pub use server::server;
 pub use services::services;
+pub use sms::sms;
 
 use laravel::db::seeder;
 use laravel::model::create;

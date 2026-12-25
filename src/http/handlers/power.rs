@@ -15,7 +15,7 @@ fn reply(status: StatusCode, message: &str) -> Response {
 }
 
 /// Compares two secrets without leaking how many leading bytes match.
-fn same_secret(given: &str, expected: &str) -> bool {
+pub(crate) fn same_secret(given: &str, expected: &str) -> bool {
     let (a, b) = (given.as_bytes(), expected.as_bytes());
     let mut diff = a.len() ^ b.len();
     for (index, byte) in b.iter().enumerate() {

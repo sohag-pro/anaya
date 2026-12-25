@@ -54,6 +54,13 @@ const sections: SettingsSection[] = [
     route: '/settings/people',
   },
   {
+    title: 'SMS',
+    subtitle: 'Code alerts and how long messages are kept',
+    icon: 'message',
+    hue: 'green',
+    route: '/settings/sms',
+  },
+  {
     title: 'Activity',
     subtitle: 'Background work and failures',
     icon: 'services',

@@ -34,6 +34,7 @@ export const iconNames = [
   'link',
   'mail',
   'memory',
+  'message',
   'minus',
   'missions',
   'money',
