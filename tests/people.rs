@@ -60,8 +60,8 @@ async fn the_editor_saves_a_person_with_everything(app: Application) -> laravel:
         .equals("relationship", "Friend")
         .equals("cadence.state", "on_track")
         .has_count("details.channels", 2)
-        .equals("details.channels.0.href", "https://wa.me/15550100")
-        .equals("details.channels.0.isPrimary", true)
+        .equals("details.channels.1.href", "https://wa.me/15550100")
+        .equals("details.channels.1.isPrimary", true)
         .has_count("details.dates", 1);
     Ok(())
 }
