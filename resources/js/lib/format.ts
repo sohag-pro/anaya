@@ -104,3 +104,27 @@ export function formatDue(iso: string, timeZone: string, now: Date = new Date())
   const time = new Intl.DateTimeFormat(undefined, { timeZone, hour: 'numeric', minute: '2-digit' }).format(date);
   return `${formatDay(iso, timeZone, now)}, ${time}`;
 }
+
+const exponents: Record<string, number> = { JPY: 0, KRW: 0, KWD: 3, BHD: 3, OMR: 3 };
+
+/** Minor units to major units: 125050 BDT is 1250.5. */
+export function toMajor(minor: number, currency = 'BDT'): number {
+  return minor / 10 ** (exponents[currency] ?? 2);
+}
+
+/** "৳1,250.50", "$9.99". Whole amounts drop the decimals. */
+export function formatMoney(minor: number, currency = 'BDT'): string {
+  const major = toMajor(minor, currency);
+  const whole = Number.isInteger(major);
+  const digits = whole ? 0 : (exponents[currency] ?? 2);
+  if (currency === 'BDT') {
+    const number = new Intl.NumberFormat('en-IN', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    return `${major < 0 ? '-' : ''}৳${number.format(Math.abs(major))}`;
+  }
+  return new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(major);
+}

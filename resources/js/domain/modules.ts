@@ -77,7 +77,7 @@ export const modules: Module[] = [
     badge: 'overdue',
     enabled: true,
   },
-  { id: 'money', label: 'Money', icon: 'money', hue: 'mint', group: 'Life', route: '/money', enabled: false },
+  { id: 'money', label: 'Money', icon: 'money', hue: 'mint', group: 'Life', route: '/money', badge: 'pending', enabled: true },
   { id: 'mail', label: 'Mail', icon: 'mail', hue: 'blue', group: 'Life', route: '/mail', enabled: false },
   {
     id: 'power',
