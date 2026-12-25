@@ -10,6 +10,7 @@ export const iconNames = [
   'check',
   'check-circle',
   'chevron-down',
+  'chevron-left',
   'chevron-right',
   'circle',
   'clock',
