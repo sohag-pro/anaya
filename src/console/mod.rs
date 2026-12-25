@@ -113,6 +113,26 @@ fn schedule(schedule: &mut Schedule) {
         .name("claude-limits")
         .every_minute()
         .without_overlapping_for(5.minutes());
+    // Security: the scan runs on the cadence from Settings, a full scan nightly, the CISA
+    // catalog daily and the digest at 09:00 and 17:00 in the owner's timezone.
+    schedule
+        .call(crate::security::tick)
+        .name("security-scan")
+        .every_five_minutes();
+    schedule
+        .call(scan_all_security)
+        .name("security-scan-all")
+        .cron("5 3 * * *");
+    schedule
+        .call(refresh_kev)
+        .name("security-kev")
+        .cron("15 3 * * *")
+        .without_overlapping();
+    schedule
+        .call(send_security_digest)
+        .name("security-digest")
+        .hourly()
+        .without_overlapping();
     schedule
         .call(crate::claude::limits::prune)
         .name("claude-prune")
@@ -122,6 +142,30 @@ fn schedule(schedule: &mut Schedule) {
 async fn probe_claude_limits() -> laravel::Result<()> {
     // A failed probe is saved in the snapshot for the Claude screen; only database errors fail the run.
     crate::claude::limits::probe().await.map(|_| ())
+}
+
+async fn scan_all_security() -> laravel::Result<()> {
+    if !crate::security::enabled().await? {
+        return Ok(());
+    }
+    // Queued so a hung gh never holds up the scheduler.
+    crate::security::ScanSecurity {
+        scope: crate::security::Scope::All,
+    }
+    .dispatch()
+    .await
+    .map(|_| ())
+}
+
+async fn refresh_kev() -> laravel::Result<()> {
+    if !crate::security::enabled().await? {
+        return Ok(());
+    }
+    crate::security::kev::refresh().await.map(|_| ())
+}
+
+async fn send_security_digest() -> laravel::Result<()> {
+    crate::security::notify::digest(false).await.map(|_| ())
 }
 
 async fn poll_mail() -> laravel::Result<()> {
