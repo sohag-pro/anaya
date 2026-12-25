@@ -12,6 +12,7 @@ pub mod fake;
 pub use dependabot::{Coverage, DependabotAlert, DependabotAlerts};
 
 use std::fmt;
+use std::path::Path;
 
 use async_trait::async_trait;
 use laravel::cache;
@@ -322,6 +323,24 @@ pub trait Gh: Send + Sync {
     /// Reviews, unresolved review threads and comments on a pull request.
     async fn pull_feedback(&self, repo: &str, number: u64) -> GhResult<Vec<PullFeedback>>;
     async fn resolve_thread(&self, thread_id: &str) -> GhResult<()>;
+    /// Fetches `branch` from GitHub into the local checkout, under `refs/anaya/lanes/`, and
+    /// returns its head. Git runs on Anaya's host with gh's credentials; hooks never run.
+    async fn fetch_branch(&self, repo: &str, checkout: &Path, branch: &str) -> GhResult<String>;
+    /// Pushes `sha` from the local checkout to `branch` on GitHub, replacing what is there.
+    /// Only a mission task's own branch, never a default or feature branch, is pushed this way.
+    async fn push_branch(&self, repo: &str, checkout: &Path, sha: &str, branch: &str) -> GhResult<()>;
+}
+
+/// The local ref a fetched lane branch lands on.
+pub fn lane_ref(branch: &str) -> String {
+    format!("refs/anaya/lanes/{branch}")
+}
+
+/// Whether a branch is one Anaya may force-push: a mission task's branch, `...-t{number}`.
+pub fn is_task_branch(branch: &str) -> bool {
+    branch.rsplit_once("-t").is_some_and(|(stem, number)| {
+        !stem.is_empty() && !number.is_empty() && number.chars().all(|c| c.is_ascii_digit())
+    })
 }
 
 /// The body with Anaya's marker at the end, once.

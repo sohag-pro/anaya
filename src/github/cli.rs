@@ -2,6 +2,7 @@
 //! they never show in `ps` and can't be read as flags.
 
 use std::io;
+use std::path::Path;
 use std::time::Duration;
 
 use async_trait::async_trait;
@@ -595,6 +596,97 @@ impl Gh for Cli {
         )
         .await?;
         Ok(())
+    }
+
+    async fn fetch_branch(&self, repo: &str, checkout: &Path, branch: &str) -> GhResult<String> {
+        let repo = checked(repo)?;
+        let branch = checked_ref(branch)?;
+        let local = lane_ref(branch);
+        self.git(
+            checkout,
+            &[
+                "fetch",
+                "--no-tags",
+                "--force",
+                &format!("https://github.com/{repo}.git"),
+                &format!("+refs/heads/{branch}:{local}"),
+            ],
+        )
+        .await?;
+        let sha = self
+            .git(checkout, &["rev-parse", "--verify", &format!("{local}^{{commit}}")])
+            .await?;
+        let sha = sha.trim().to_owned();
+        if sha.len() != 40 || !sha.chars().all(|c| c.is_ascii_hexdigit()) {
+            return Err(GhError::Unreadable(format!("git gave no commit for {branch}")));
+        }
+        Ok(sha)
+    }
+
+    async fn push_branch(&self, repo: &str, checkout: &Path, sha: &str, branch: &str) -> GhResult<()> {
+        let repo = checked(repo)?;
+        let branch = checked_ref(branch)?;
+        if !is_task_branch(branch) {
+            return Err(GhError::Failed(format!("{branch} isn't a mission task's branch.")));
+        }
+        if sha.len() != 40 || !sha.chars().all(|c| c.is_ascii_hexdigit()) {
+            return Err(GhError::Failed("That isn't a commit.".into()));
+        }
+        self.git(
+            checkout,
+            &[
+                "push",
+                "--force",
+                "--no-verify",
+                &format!("https://github.com/{repo}.git"),
+                &format!("{sha}:refs/heads/{branch}"),
+            ],
+        )
+        .await?;
+        Ok(())
+    }
+}
+
+impl Cli {
+    /// Runs git in a local checkout with gh as its only credential helper. The token reaches git
+    /// through the environment, never an argument; hooks and prompts are off, so a hook path a
+    /// repository sets in its own config can't run on Anaya's host.
+    async fn git(&self, checkout: &Path, args: &[&str]) -> GhResult<String> {
+        let helper = format!(
+            "credential.helper=!'{}' auth git-credential",
+            self.program.replace('\'', r"'\''")
+        );
+        let mut argv: Vec<String> = vec![
+            "git".into(),
+            "-C".into(),
+            checkout.to_string_lossy().into_owned(),
+            "-c".into(),
+            "credential.helper=".into(),
+            "-c".into(),
+            helper,
+            "-c".into(),
+            "core.hooksPath=/dev/null".into(),
+            "-c".into(),
+            "protocol.file.allow=never".into(),
+        ];
+        argv.extend(args.iter().map(|arg| (*arg).to_owned()));
+        let mut process = Process::new(argv)
+            .timeout(Duration::from_secs(600))
+            .env("GIT_TERMINAL_PROMPT", "0");
+        if let Some(token) = &self.token {
+            process = process.env("GH_TOKEN", token);
+        }
+        match process.run().await {
+            Ok(result) if result.successful() => Ok(result.output().into_owned()),
+            Ok(result) => {
+                let said = result.error_output();
+                let said = said.trim();
+                let said: String = said.chars().take(300).collect();
+                Err(GhError::Failed(format!("git {} failed: {said}", args[0])))
+            }
+            Err(error) if error.downcast_ref::<ProcessTimedOut>().is_some() => Err(GhError::TimedOut),
+            Err(error) => Err(GhError::Failed(format!("git couldn't run: {error}"))),
+        }
     }
 }
 

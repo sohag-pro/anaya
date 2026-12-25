@@ -40,6 +40,10 @@ struct State {
     refuse_merges: Option<GhError>,
     feedback: Vec<(String, u64, Vec<PullFeedback>)>,
     resolved: Vec<String>,
+    fetches: Vec<(String, String)>,
+    fetched: Vec<(String, GhResult<String>)>,
+    pushes: Vec<(String, String, String)>,
+    refuse_pushes: Option<GhError>,
 }
 
 pub struct FakeGh {
@@ -144,8 +148,31 @@ impl FakeGh {
                 refuse_merges: None,
                 feedback: Vec::new(),
                 resolved: Vec::new(),
+                fetches: Vec::new(),
+                fetched: Vec::new(),
+                pushes: Vec::new(),
+                refuse_pushes: None,
             }),
         }
+    }
+
+    /// What fetching `branch` answers: its head, or an error.
+    pub fn set_fetched(&self, branch: &str, answer: GhResult<String>) {
+        self.with(|state| state.fetched.push((branch.to_owned(), answer)));
+    }
+
+    /// Every branch fetched: repository and branch.
+    pub fn fetches(&self) -> Vec<(String, String)> {
+        self.with(|state| state.fetches.clone())
+    }
+
+    /// Every push: repository, branch and commit.
+    pub fn pushes(&self) -> Vec<(String, String, String)> {
+        self.with(|state| state.pushes.clone())
+    }
+
+    pub fn refuse_pushes(&self, error: Option<GhError>) {
+        self.with(|state| state.refuse_pushes = error);
     }
 
     fn with<T>(&self, change: impl FnOnce(&mut State) -> T) -> T {
@@ -585,5 +612,31 @@ impl Gh for FakeGh {
     async fn resolve_thread(&self, thread_id: &str) -> GhResult<()> {
         self.with(|state| state.resolved.push(thread_id.to_owned()));
         Ok(())
+    }
+
+    async fn fetch_branch(&self, repo: &str, _checkout: &Path, branch: &str) -> GhResult<String> {
+        self.with(|state| {
+            state.fetches.push((repo.to_owned(), branch.to_owned()));
+            state
+                .fetched
+                .iter()
+                .rev()
+                .find(|(known, _)| known == branch)
+                .map(|(_, answer)| answer.clone())
+                .unwrap_or_else(|| Err(GhError::Failed(format!("couldn't find remote ref {branch}"))))
+        })
+    }
+
+    async fn push_branch(&self, repo: &str, _checkout: &Path, sha: &str, branch: &str) -> GhResult<()> {
+        if !is_task_branch(branch) {
+            return Err(GhError::Failed(format!("{branch} isn't a mission task's branch.")));
+        }
+        self.with(|state| {
+            if let Some(error) = state.refuse_pushes.clone() {
+                return Err(error);
+            }
+            state.pushes.push((repo.to_owned(), branch.to_owned(), sha.to_owned()));
+            Ok(())
+        })
     }
 }
