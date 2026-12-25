@@ -20,9 +20,8 @@ pub struct Incoming {
 }
 
 static WROTE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^on\b.{4,200}\bwrote:?$").expect("valid regex"));
-static ORIGINAL: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)^-{2,}\s*(original message|forwarded message)\s*-{2,}$").expect("valid regex")
-});
+static ORIGINAL: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)^-{2,}\s*(original message|forwarded message)\s*-{2,}$").expect("valid regex"));
 
 /// The part of a body the sender wrote, up to `max` characters. Reading stops at a signature
 /// delimiter, an "On … wrote:" line, an original or forwarded message marker, or a `From:` line
@@ -67,7 +66,8 @@ pub fn clean_body(text: &str, max: usize) -> String {
 pub fn is_bulk(list_unsubscribe: bool, list_id: bool, precedence: Option<&str>) -> bool {
     list_unsubscribe
         || list_id
-        || precedence.is_some_and(|value| matches!(value.trim().to_ascii_lowercase().as_str(), "bulk" | "list" | "junk"))
+        || precedence
+            .is_some_and(|value| matches!(value.trim().to_ascii_lowercase().as_str(), "bulk" | "list" | "junk"))
 }
 
 fn header_text(message: &mail_parser::Message, name: &str) -> Option<String> {
@@ -161,7 +161,10 @@ mod tests {
     #[test]
     fn quoted_replies_and_signatures_are_cut() {
         let body = "Hi,\r\n\r\n\r\nCan you send the report by Friday?\r\n> old quoted line\r\nThanks\r\n--\r\nSam\r\nSample Co";
-        assert_eq!(clean_body(body, 6000), "Hi,\n\nCan you send the report by Friday?\nThanks");
+        assert_eq!(
+            clean_body(body, 6000),
+            "Hi,\n\nCan you send the report by Friday?\nThanks"
+        );
 
         let reply = "Sounds good.\n\nOn Mon, 3 Nov 2026 at 10:00, Sam <sam@example.com> wrote:\n> earlier";
         assert_eq!(clean_body(reply, 6000), "Sounds good.");
@@ -216,7 +219,10 @@ mod tests {
 
     #[test]
     fn first_lines_keep_two_short_lines() {
-        assert_eq!(first_lines("Hello there\n\nPlease review\nThird", 220), "Hello there\nPlease review");
+        assert_eq!(
+            first_lines("Hello there\n\nPlease review\nThird", 220),
+            "Hello there\nPlease review"
+        );
         assert_eq!(first_lines(&"x".repeat(300), 10), "xxxxxxxxx…");
     }
 }

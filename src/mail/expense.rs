@@ -127,7 +127,11 @@ pub async fn hand_off(subject: &str, body: &str, today: Date) -> laravel::Result
         draft.merchant = parsed.merchant.clone();
         draft.fee_bdt_minor = parsed.fee_minor;
         draft.parser = Some(parsed.template.to_owned());
-        let kind = if parsed.issuer.eq_ignore_ascii_case("bkash") { "wallet" } else { "card" };
+        let kind = if parsed.issuer.eq_ignore_ascii_case("bkash") {
+            "wallet"
+        } else {
+            "card"
+        };
         let mask = parsed.card_mask.clone().unwrap_or_default();
         draft.payment_source_id = Some(expenses::source_for(&parsed.issuer, &mask, kind).await?.id);
         if parsed.trx_id.is_none() {
@@ -176,7 +180,10 @@ mod tests {
     fn a_model_amount_must_be_in_the_mail() {
         let mail = "Your card was charged USD 12.50 at Sample Store.";
         assert_eq!(
-            read_model_answer(r#"{"amount": "12.50", "currency": "usd", "merchant": "Sample Store"}"#, mail),
+            read_model_answer(
+                r#"{"amount": "12.50", "currency": "usd", "merchant": "Sample Store"}"#,
+                mail
+            ),
             Some(Spend {
                 amount_minor: 1_250,
                 currency: "USD".into(),
@@ -184,7 +191,10 @@ mod tests {
                 kind: "purchase",
             })
         );
-        assert_eq!(read_model_answer(r#"{"amount": "99.00", "currency": "USD"}"#, mail), None);
+        assert_eq!(
+            read_model_answer(r#"{"amount": "99.00", "currency": "USD"}"#, mail),
+            None
+        );
         assert_eq!(read_model_answer(r#"{"amount": null}"#, mail), None);
     }
 }

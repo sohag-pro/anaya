@@ -81,7 +81,9 @@ pub fn normalize_pattern(input: &str) -> Option<String> {
         && !domain.starts_with('.')
         && !domain.ends_with('.')
         && !domain.contains('@')
-        && domain.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-');
+        && domain
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-');
     domain_ok.then_some(pattern)
 }
 
@@ -96,7 +98,13 @@ pub enum RuleOutcome {
 
 /// Owner rules: a muted sender is ignored; a VIP sender, by rule or in People, is never ignored;
 /// bulk mail without an urgent word is ignored.
-pub fn by_rules(rules: &[(RuleKind, String)], from: Option<&str>, bulk: bool, text: &str, person_vip: bool) -> RuleOutcome {
+pub fn by_rules(
+    rules: &[(RuleKind, String)],
+    from: Option<&str>,
+    bulk: bool,
+    text: &str,
+    person_vip: bool,
+) -> RuleOutcome {
     let from = from.unwrap_or_default();
     let has = |kind: RuleKind| {
         rules
@@ -192,7 +200,10 @@ mod tests {
     #[test]
     fn rule_patterns_are_cleaned() {
         assert_eq!(normalize_pattern(" @Promo.Example "), Some("@promo.example".into()));
-        assert_eq!(normalize_pattern("mailto:Sam@Example.com"), Some("sam@example.com".into()));
+        assert_eq!(
+            normalize_pattern("mailto:Sam@Example.com"),
+            Some("sam@example.com".into())
+        );
         assert_eq!(normalize_pattern("example.com"), None);
         assert_eq!(normalize_pattern("a b@example.com"), None);
         assert_eq!(normalize_pattern("@localhost"), None);
@@ -209,7 +220,13 @@ mod tests {
             RuleOutcome::Ignore("Bulk mail")
         );
         assert_eq!(
-            by_rules(&rules(), Some("news@list.example"), true, "Payment failed for your plan", false),
+            by_rules(
+                &rules(),
+                Some("news@list.example"),
+                true,
+                "Payment failed for your plan",
+                false
+            ),
             RuleOutcome::Judge { vip: false },
             "an urgent word keeps bulk mail"
         );

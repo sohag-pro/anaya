@@ -8,9 +8,7 @@ use laravel::time::Timestamp;
 use super::gate;
 use super::imap::{Imap, Login};
 use super::process::sender;
-use crate::models::{
-    MailAccount, MailAction, MailMessage, Priority, RuleKind, Task, TaskSource, TaskStatus,
-};
+use crate::models::{MailAccount, MailAction, MailMessage, Priority, RuleKind, Task, TaskSource, TaskStatus};
 use crate::tasks;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -55,7 +53,10 @@ async fn log(mail: &mut MailMessage, action: Action) -> laravel::Result<()> {
         action: action.key().to_owned(),
         at: Timestamp::now(),
     });
-    update!(mail { actions: Some(Json(list)) }).await
+    update!(mail {
+        actions: Some(Json(list))
+    })
+    .await
 }
 
 fn title(mail: &MailMessage) -> String {
@@ -106,7 +107,10 @@ async fn propose(mail: &mut MailMessage) -> laravel::Result<Outcome> {
     })
     .await?;
     update!(mail { task_id: Some(task.id) }).await?;
-    Ok(Outcome::Done(format!("Proposed in Tasks: {}. Approve it there.", title(mail))))
+    Ok(Outcome::Done(format!(
+        "Proposed in Tasks: {}. Approve it there.",
+        title(mail)
+    )))
 }
 
 async fn account(mail: &MailMessage) -> laravel::Result<Option<MailAccount>> {

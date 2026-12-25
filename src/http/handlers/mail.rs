@@ -70,7 +70,9 @@ impl Lookups {
         if self.accounts.len() < 2 {
             return None;
         }
-        self.accounts.get(&mail.mail_account_id).map(|account| account.email.clone())
+        self.accounts
+            .get(&mail.mail_account_id)
+            .map(|account| account.email.clone())
     }
 }
 
@@ -246,9 +248,7 @@ fn host_ok(host: &str) -> bool {
     !host.is_empty()
         && host.len() <= 253
         && host.contains('.')
-        && host
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-')
+        && host.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-')
         && !host.starts_with(['.', '-'])
         && !host.ends_with(['.', '-'])
 }
@@ -259,7 +259,12 @@ pub async fn store_account(imap: Inject<dyn Imap>, form: ValidRequest<AccountFor
     let email = form.email.trim().to_lowercase();
     if gate::normalize_pattern(&email).is_none_or(|address| address.starts_with('@')) {
         errors.add("email", "Enter an email address, such as you@example.com.");
-    } else if MailAccount::query().filter(MailAccount::email.eq(email.as_str())).count().await? > 0 {
+    } else if MailAccount::query()
+        .filter(MailAccount::email.eq(email.as_str()))
+        .count()
+        .await?
+        > 0
+    {
         errors.add("email", "That inbox is already linked.");
     }
     let password: String = form.password.split_whitespace().collect();
@@ -344,14 +349,21 @@ pub struct EnabledForm {
 pub async fn toggle_account(Params(id): Params<u64>, form: ValidRequest<EnabledForm>) -> laravel::Result<Redirect> {
     let mut found = account(id).await?;
     update!(found { enabled: form.enabled }).await?;
-    let message = if form.enabled { "Checking this inbox again." } else { "Paused. Mail stays in the inbox." };
+    let message = if form.enabled {
+        "Checking this inbox again."
+    } else {
+        "Paused. Mail stays in the inbox."
+    };
     Ok(Redirect::back().with("status", message))
 }
 
 /// `DELETE /mail/accounts/{id}`: the account and the mail read from it.
 pub async fn destroy_account(Params(id): Params<u64>) -> laravel::Result<Redirect> {
     let found = account(id).await?;
-    MailAccount::query().filter(MailAccount::id.eq(found.id)).delete().await?;
+    MailAccount::query()
+        .filter(MailAccount::id.eq(found.id))
+        .delete()
+        .await?;
     Ok(Redirect::back().with("status", format!("Removed {}.", found.email)))
 }
 
@@ -377,7 +389,10 @@ pub async fn store_rule(form: ValidRequest<RuleForm>) -> laravel::Result<Redirec
     };
     let pattern = gate::normalize_pattern(&form.pattern);
     if pattern.is_none() {
-        errors.add("pattern", "Enter an address, such as sam@example.com, or a domain, such as @example.com.");
+        errors.add(
+            "pattern",
+            "Enter an address, such as sam@example.com, or a domain, such as @example.com.",
+        );
     }
     let (Some(kind), Some(pattern)) = (kind, pattern) else {
         return Err(errors.into());

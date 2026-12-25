@@ -3,8 +3,8 @@ use laravel::http::middleware::LimitUploads;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    auth, backups, car, deadlines, home, internet, mail, money, more, notes, people, power, privacy, push, server, services,
-    settings, tasks,
+    auth, backups, car, deadlines, home, internet, mail, money, more, notes, people, power, privacy, push, server,
+    services, settings, tasks,
 };
 use crate::http::middleware::ensure_two_factor;
 

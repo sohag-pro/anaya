@@ -20,7 +20,8 @@ pub use deadline::{DeadlineEvent, DeadlineFeed, DeadlineReminder, Override, Sync
 pub use expense::{BudgetAlert, Expense, ExpenseCategory, MerchantRule, PaymentSource};
 pub use grid::{GridOutage, GridReading, GridRollup, GridState, GridVoltageEvent, VoltageKind};
 pub use mail::{
-    Delivery, MailAccount, MailAction, MailEncryption, MailMessage, MailProvider, MailRule, RuleKind, Verdict, VerdictSource,
+    Delivery, MailAccount, MailAction, MailEncryption, MailMessage, MailProvider, MailRule, RuleKind, Verdict,
+    VerdictSource,
 };
 pub use network::{AlertDelivery, DeviceStatus, NetworkDevice, WanCheck, WanOutage, WanSpeedTest};
 pub use note::{Note, NotePacket};

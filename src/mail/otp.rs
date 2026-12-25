@@ -119,7 +119,10 @@ mod tests {
     fn codes_are_found_in_common_shapes() {
         let read = |subject: &str, body: &str| extract(subject, body, Some("Example"), None).map(|otp| otp.code);
         assert_eq!(
-            read("Your verification code", "Your code is 482913. It expires in 10 minutes."),
+            read(
+                "Your verification code",
+                "Your code is 482913. It expires in 10 minutes."
+            ),
             Some("482913".into())
         );
         assert_eq!(read("Sign in", "Use OTP: 7731 to sign in."), Some("7731".into()));

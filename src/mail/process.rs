@@ -105,7 +105,10 @@ async fn account_tag(mail: &MailMessage) -> laravel::Result<Option<String>> {
 }
 
 /// The gate's verdict for a mail, and who gave it.
-async fn judge(mail: &MailMessage, person: Option<&Person>) -> laravel::Result<(Verdict, VerdictSource, Option<f64>, Option<String>)> {
+async fn judge(
+    mail: &MailMessage,
+    person: Option<&Person>,
+) -> laravel::Result<(Verdict, VerdictSource, Option<f64>, Option<String>)> {
     let subject = subject(mail);
     let body = body(mail);
     let text = format!("{subject}\n{body}");
@@ -131,7 +134,12 @@ async fn judge(mail: &MailMessage, person: Option<&Person>) -> laravel::Result<(
     };
     Ok(match gate::ask_model(&from, &subject, &body).await {
         Some((verdict, confidence)) => (gate::floor(verdict, vip), VerdictSource::Model, Some(confidence), None),
-        None => (gate::floor(gate::fallback(&text), vip), VerdictSource::Fallback, None, None),
+        None => (
+            gate::floor(gate::fallback(&text), vip),
+            VerdictSource::Fallback,
+            None,
+            None,
+        ),
     })
 }
 
@@ -158,7 +166,11 @@ async fn summarise(mail: &MailMessage) -> String {
         }
     }
     let lines = clean::first_lines(&body, 220);
-    if lines.is_empty() { subject.chars().take(220).collect() } else { lines }
+    if lines.is_empty() {
+        subject.chars().take(220).collect()
+    } else {
+        lines
+    }
 }
 
 /// Runs one mail through the steps. A mail already delivered or skipped is left alone.
@@ -174,10 +186,7 @@ pub async fn process(mail_id: u64) -> laravel::Result<()> {
     let subject = subject(&mail);
     let body = body(&mail);
 
-    if super::config().expenses
-        && mail.verdict.is_none()
-        && expense::looks_like_spend(&format!("{subject}\n{body}"))
-    {
+    if super::config().expenses && mail.verdict.is_none() && expense::looks_like_spend(&format!("{subject}\n{body}")) {
         let zone = crate::settings::timezone().await?;
         if let Some(expense) = expense::hand_off(&subject, &body, crate::expenses::today(&zone)).await? {
             let sent = alerts && !quiet && send(&expense_alert(&expense)).await?;
@@ -215,7 +224,10 @@ pub async fn process(mail_id: u64) -> laravel::Result<()> {
         }
     };
     if verdict == Verdict::Ignore {
-        update!(mail { delivery: Delivery::Skipped }).await?;
+        update!(mail {
+            delivery: Delivery::Skipped
+        })
+        .await?;
         return Ok(());
     }
     if mail.summary.is_none() {

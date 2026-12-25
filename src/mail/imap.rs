@@ -295,7 +295,10 @@ async fn open(login: &Login) -> ImapResult<Session> {
         MailEncryption::Starttls => {
             let mut plain = async_imap::Client::new(Stream::Plain(tcp));
             plain.read_response().await.map_err(plain_error)?;
-            plain.run_command_and_check_ok("STARTTLS", None).await.map_err(plain_error)?;
+            plain
+                .run_command_and_check_ok("STARTTLS", None)
+                .await
+                .map_err(plain_error)?;
             let Stream::Plain(tcp) = plain.into_inner() else {
                 return Err("STARTTLS failed.".to_owned());
             };
@@ -601,6 +604,10 @@ mod tests {
     #[test]
     fn picks_are_new_sorted_and_capped() {
         assert_eq!(pick([105, 101, 99, 103, 100, 102], 100, 2), vec![101, 102]);
-        assert_eq!(pick([100], 100, 50), Vec::<u32>::new(), "`n:*` returns the last mail even when it is old");
+        assert_eq!(
+            pick([100], 100, 50),
+            Vec::<u32>::new(),
+            "`n:*` returns the last mail even when it is old"
+        );
     }
 }
