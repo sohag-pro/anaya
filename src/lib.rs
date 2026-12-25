@@ -24,6 +24,7 @@ pub mod power;
 pub mod push;
 pub mod repositories;
 pub mod routes;
+pub mod runner;
 #[path = "../database/seeders/mod.rs"]
 pub mod seeders;
 pub mod server;
