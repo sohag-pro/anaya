@@ -48,6 +48,15 @@ export const modules: Module[] = [
     enabled: false,
   },
   {
+    id: 'repositories',
+    label: 'Repositories',
+    icon: 'branch',
+    hue: 'indigo',
+    group: 'Engineering',
+    route: '/repositories',
+    enabled: true,
+  },
+  {
     id: 'tasks',
     label: 'Tasks',
     icon: 'tasks',
