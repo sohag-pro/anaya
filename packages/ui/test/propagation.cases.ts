@@ -1328,6 +1328,61 @@ const select: PropagationCase[] = [
   { token: '--select-item-check-color', sentinel: color, component: 'Select', select: '.a-select-item-check', read: style('color'), expected: color, setup: async () => void (await waitForSelectItem()) },
 ];
 
+/** Marks every card link as pressed, as React Aria does under the pointer, with the press transition off so the scale reads at once. */
+const pressCards = async () => {
+  const still = document.createElement('style');
+  still.dataset.test = '';
+  still.textContent = '.a-media-card-link { transition: none !important; }';
+  document.head.append(still);
+  for (const link of document.querySelectorAll('[data-gallery-render] .a-media-card-link')) link.setAttribute('data-pressed', 'true');
+};
+const mc = '.a-media-card';
+
+const mediaCard: PropagationCase[] = [
+  radius('--media-card-radius', 'MediaCard', `${mc}-link`),
+  radius('--media-card-radius', 'MediaCard', `${mc}-layer`),
+  { token: '--media-card-padding', sentinel: length, component: 'MediaCard', select: `${mc}-link`, read: style('padding-top'), expected: length },
+  { token: '--media-card-gap', sentinel: length, component: 'MediaCard', select: `${mc}-link`, read: style('row-gap'), expected: length },
+  { token: '--media-card-press-scale', sentinel: '0.5', component: 'MediaCard', select: `${mc}-link[data-pressed]`, read: style('transform'), expected: 'matrix(0.5, 0, 0, 0.5, 0, 0)', setup: pressCards },
+  { token: '--media-card-media-aspect', sentinel: '7 / 1', component: 'MediaCard', select: `${mc}-media`, read: style('aspect-ratio'), expected: '7 / 1' },
+  radius('--media-card-media-radius', 'MediaCard', `${mc}-media`),
+  { token: '--media-card-panel-bg', sentinel: color, component: 'MediaCard', select: `${mc}-media`, read: style('background-color'), expected: color },
+  { token: '--media-card-panel-padding', sentinel: length, component: 'MediaCard', select: `${mc}-media[data-fill="panel"]`, read: style('padding-top'), expected: length },
+  { token: '--media-card-excerpt-font', sentinel: font, component: 'MediaCard', select: `${mc}-excerpt`, read: style('font-size'), expected: '21px' },
+  { token: '--media-card-excerpt-tracking', sentinel: length, component: 'MediaCard', select: `${mc}-excerpt`, read: style('letter-spacing'), expected: length },
+  { token: '--media-card-excerpt-color', sentinel: color, component: 'MediaCard', select: `${mc}-excerpt`, read: style('color'), expected: color },
+  { token: '--media-card-excerpt-lines', sentinel: '7', component: 'MediaCard', select: `${mc}-excerpt`, read: style('-webkit-line-clamp'), expected: '7' },
+  { token: '--media-card-excerpt-mask', sentinel: gradient, component: 'MediaCard', select: `${mc}-excerpt`, read: style('mask-image'), expected: gradient },
+  { token: '--media-card-status-inset', sentinel: length, component: 'MediaCard', select: `${mc}-status`, read: style('top'), expected: length },
+  { token: '--media-card-status-max-inline-size', sentinel: length, component: 'MediaCard', select: `${mc}-status`, read: style('max-width'), expected: length },
+  { token: '--media-card-status-padding-block', sentinel: length, component: 'MediaCard', select: `${mc}-status`, read: style('padding-top'), expected: length },
+  { token: '--media-card-status-padding-inline', sentinel: length, component: 'MediaCard', select: `${mc}-status`, read: style('padding-left'), expected: length },
+  radius('--media-card-status-radius', 'MediaCard', `${mc}-status`),
+  { token: '--media-card-status-bg', sentinel: color, component: 'MediaCard', select: `${mc}-status`, read: style('background-color'), expected: color },
+  { token: '--media-card-status-color', sentinel: color, component: 'MediaCard', select: `${mc}-status`, read: style('color'), expected: color },
+  { token: '--media-card-status-font', sentinel: font, component: 'MediaCard', select: `${mc}-status`, read: style('font-size'), expected: '21px' },
+  { token: '--media-card-body-padding-inline', sentinel: length, component: 'MediaCard', select: `${mc}-body`, read: style('padding-left'), expected: length },
+  { token: '--media-card-body-padding-block', sentinel: length, component: 'MediaCard', select: `${mc}-body`, read: style('padding-top'), expected: length },
+  { token: '--media-card-body-gap', sentinel: length, component: 'MediaCard', select: `${mc}-body`, read: style('row-gap'), expected: length },
+  { token: '--media-card-title-font', sentinel: font, component: 'MediaCard', select: `${mc}-title`, read: style('font-size'), expected: '21px' },
+  { token: '--media-card-title-tracking', sentinel: length, component: 'MediaCard', select: `${mc}-title`, read: style('letter-spacing'), expected: length },
+  { token: '--media-card-title-color', sentinel: color, component: 'MediaCard', select: `${mc}-title`, read: style('color'), expected: color },
+  { token: '--media-card-title-lines', sentinel: '7', component: 'MediaCard', select: `${mc}-title`, read: style('-webkit-line-clamp'), expected: '7' },
+  { token: '--media-card-subtitle-font', sentinel: font, component: 'MediaCard', select: `${mc}-subtitle`, read: style('font-size'), expected: '21px' },
+  { token: '--media-card-subtitle-tracking', sentinel: length, component: 'MediaCard', select: `${mc}-subtitle`, read: style('letter-spacing'), expected: length },
+  { token: '--media-card-subtitle-color', sentinel: color, component: 'MediaCard', select: `${mc}-subtitle`, read: style('color'), expected: color },
+  { token: '--media-card-meta-font', sentinel: font, component: 'MediaCard', select: `${mc}-meta`, read: style('font-size'), expected: '21px' },
+  { token: '--media-card-meta-tracking', sentinel: length, component: 'MediaCard', select: `${mc}-meta`, read: style('letter-spacing'), expected: length },
+  { token: '--media-card-meta-color', sentinel: color, component: 'MediaCard', select: `${mc}-meta`, read: style('color'), expected: color },
+  { token: '--media-card-stack-offset', sentinel: length, component: 'MediaCard', select: `${mc}-layer[data-depth="1"]`, read: style('top'), expected: length },
+  { token: '--media-card-stack-room', sentinel: length, component: 'MediaCard', select: mc, read: style('padding-bottom'), expected: length },
+  { token: '--media-card-stack-inset', sentinel: length, component: 'MediaCard', select: `${mc}-layer[data-depth="1"]`, read: style('left'), expected: length },
+  { token: '--media-card-stack-inset-deep', sentinel: length, component: 'MediaCard', select: `${mc}-layer[data-depth="2"]`, read: style('left'), expected: length },
+  { token: '--media-card-stack-bg', sentinel: color, component: 'MediaCard', select: `${mc}-layer`, read: style('background-color'), expected: color },
+  { token: '--media-card-stack-border-width', sentinel: length, component: 'MediaCard', select: `${mc}-layer`, read: style('border-top-width'), expected: length },
+  { token: '--media-card-stack-border', sentinel: color, component: 'MediaCard', select: `${mc}-layer`, read: style('border-top-color'), expected: color },
+];
+
 const mediaFrame: PropagationCase[] = [
   radius('--media-frame-radius', 'MediaFrame', '.a-media-frame-media'),
   { token: '--media-frame-max-block-size', sentinel: length, component: 'MediaFrame', select: '.a-media-frame-media:not([data-kind="pdf"])', read: style('max-height'), expected: length },
@@ -1356,4 +1411,4 @@ const system: PropagationCase[] = [
   },
 ];
 
-export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...sparkline, ...map, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...mediaFrame, ...prose, ...system, ...dateTimeField];
+export const cases: PropagationCase[] = [...layout, ...icon, ...text, ...surface, ...button, ...card, ...link, ...appShell, ...sidebar, ...toolbar, ...searchField, ...tabBar, ...scrollEdge, ...pageHeader, ...sheet, ...menu, ...symbol, ...dot, dotForced, ...logo, ...qrCode, ...badge, badgeForced, ...separator, ...section, ...list, ...checkCircle, ...tile, ...timeline, ...carousel, ...progressBar, ...meter, ...dayStrip, dayStripForced, ...lineChart, ...barChart, ...sparkline, ...map, ...progressRing, ...statusLabel, ...textField, ...checkbox, ...form, ...banner, ...switchCases, ...textArea, ...numberField, ...segmentedControl, ...select, ...mediaCard, ...mediaFrame, ...prose, ...system, ...dateTimeField];
