@@ -90,7 +90,16 @@ export const modules: Module[] = [
     badge: 'new',
     enabled: true,
   },
-  { id: 'car', label: 'Car', icon: 'car', hue: 'orange', group: 'Home', route: '/car', enabled: false },
+  {
+    id: 'car',
+    label: 'Car',
+    icon: 'car',
+    hue: 'orange',
+    group: 'Home',
+    route: '/car',
+    badge: 'need you',
+    enabled: true,
+  },
   {
     id: 'server',
     label: 'Server',
