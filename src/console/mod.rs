@@ -87,6 +87,7 @@ fn schedule(schedule: &mut Schedule) {
         .without_overlapping();
     schedule.call(purge_people).name("people-purge").cron("22 3 * * *");
     schedule.call(purge_notes).name("notes-purge").cron("17 3 * * *");
+    schedule.call(purge_sms).name("sms-purge").cron("27 3 * * *");
 }
 
 async fn send_task_reminders() -> laravel::Result<()> {
@@ -202,4 +203,8 @@ async fn purge_notes() -> laravel::Result<()> {
 
 async fn purge_people() -> laravel::Result<()> {
     crate::people::purge_trash().await.map(|_| ())
+}
+
+async fn purge_sms() -> laravel::Result<()> {
+    crate::sms::purge().await.map(|_| ())
 }
