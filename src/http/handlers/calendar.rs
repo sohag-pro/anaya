@@ -22,14 +22,14 @@ pub struct CalendarQuery {
     day: Option<Date>,
 }
 
-fn start_of(day: Date, zone: &TimeZone) -> Timestamp {
+pub(crate) fn start_of(day: Date, zone: &TimeZone) -> Timestamp {
     day.at(0, 0, 0, 0)
         .to_zoned_datetime(zone.clone())
         .map(|zoned| zoned.timestamp())
         .unwrap_or_else(|_| Timestamp::now())
 }
 
-fn local_day(at: Timestamp, zone: &TimeZone) -> Date {
+pub(crate) fn local_day(at: Timestamp, zone: &TimeZone) -> Date {
     at.to_zoned_datetime(zone.clone()).date()
 }
 
@@ -74,7 +74,7 @@ fn task_json(task: &Task, at: Timestamp, zone: &TimeZone) -> Value {
     })
 }
 
-async fn items(user: &User, from: Timestamp, to: Timestamp, zone: &TimeZone) -> laravel::Result<Vec<Value>> {
+pub(crate) async fn items(user: &User, from: Timestamp, to: Timestamp, zone: &TimeZone) -> laravel::Result<Vec<Value>> {
     let feeds = DeadlineFeed::query()
         .filter(DeadlineFeed::user_id.eq(user.id))
         .filter(DeadlineFeed::active.eq(true))
