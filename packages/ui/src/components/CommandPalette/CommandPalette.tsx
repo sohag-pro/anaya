@@ -138,17 +138,17 @@ export function CommandPalette({
                 <MenuSection id={group.id} className="a-command-palette-section">
                   <Header className="a-command-palette-header">{group.label}</Header>
                   <Collection items={group.items}>
-                  {(item) => (
-                    <MenuItem id={item.id} textValue={item.label} className="a-command-palette-item">
-                      {item.icon && item.hue ? <Symbol icon={item.icon} hue={item.hue} size="sm" /> : null}
-                      {item.icon && !item.hue ? <Icon name={item.icon} /> : null}
-                      <span className="a-command-palette-item-text">
-                        <span className="a-command-palette-item-label">{item.label}</span>
-                        {item.detail ? <span className="a-command-palette-item-detail">{item.detail}</span> : null}
-                      </span>
-                      {item.shortcut ? <kbd className="a-command-palette-item-shortcut">{item.shortcut}</kbd> : null}
-                    </MenuItem>
-                  )}
+                    {(item) => (
+                      <MenuItem id={item.id} textValue={item.label} className="a-command-palette-item">
+                        {item.icon && item.hue ? <Symbol icon={item.icon} hue={item.hue} size="sm" /> : null}
+                        {item.icon && !item.hue ? <Icon name={item.icon} /> : null}
+                        <span className="a-command-palette-item-text">
+                          <span className="a-command-palette-item-label">{item.label}</span>
+                          {item.detail ? <span className="a-command-palette-item-detail">{item.detail}</span> : null}
+                        </span>
+                        {item.shortcut ? <kbd className="a-command-palette-item-shortcut">{item.shortcut}</kbd> : null}
+                      </MenuItem>
+                    )}
                   </Collection>
                 </MenuSection>
               )}
