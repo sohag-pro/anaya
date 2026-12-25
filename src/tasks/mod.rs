@@ -121,6 +121,10 @@ pub async fn apply(task: &mut Task, action: Action) -> laravel::Result<bool> {
         reset_overdue(task).await?;
     }
     reminders::schedule(task).await?;
+    if task.source_type == crate::models::TaskSource::Person {
+        // Boxed: closing a check-in task can close another through People.
+        Box::pin(crate::people::on_task_status(task)).await?;
+    }
     Ok(true)
 }
 

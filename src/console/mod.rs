@@ -80,6 +80,12 @@ fn schedule(schedule: &mut Schedule) {
         .cron("45 2 * * *")
         .without_overlapping();
     schedule.call(watch_car).name("car-watch").cron("5 * * * *");
+    schedule
+        .call(remind_people)
+        .name("people-reminders")
+        .cron("10 * * * *")
+        .without_overlapping();
+    schedule.call(purge_people).name("people-purge").cron("22 3 * * *");
 }
 
 async fn send_task_reminders() -> laravel::Result<()> {
@@ -183,4 +189,12 @@ async fn watch_car() -> laravel::Result<()> {
         crate::car::alerts::watch().await?;
     }
     crate::car::alerts::brief().await.map(|_| ())
+}
+
+async fn remind_people() -> laravel::Result<()> {
+    crate::people::reminders::tick().await.map(|_| ())
+}
+
+async fn purge_people() -> laravel::Result<()> {
+    crate::people::purge_trash().await.map(|_| ())
 }
