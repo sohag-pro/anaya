@@ -22,6 +22,7 @@
 @import "./tokens/components/page-header.css" layer(tokens);
 @import "./tokens/components/sheet.css" layer(tokens);
 @import "./tokens/components/menu.css" layer(tokens);
+@import "./tokens/components/command-palette.css" layer(tokens);
 @import "./tokens/components/symbol.css" layer(tokens);
 @import "./tokens/components/dot.css" layer(tokens);
 @import "./tokens/components/logo.css" layer(tokens);
@@ -82,6 +83,7 @@
 @import "./components/PageHeader/page-header.css" layer(components);
 @import "./components/Sheet/sheet.css" layer(components);
 @import "./components/Menu/menu.css" layer(components);
+@import "./components/CommandPalette/command-palette.css" layer(components);
 @import "./components/Symbol/symbol.css" layer(components);
 @import "./components/Dot/dot.css" layer(components);
 @import "./components/Logo/logo.css" layer(components);

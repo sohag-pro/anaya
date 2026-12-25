@@ -1,4 +1,4 @@
-/* Reduce motion (§5.9). Presses stop scaling and slow transitions run as fast as the quick ones. The live pulse flattens the same way. A switch's thumb jumps instead of sliding, and a map marker stops breathing. */
+/* Reduce motion (§5.9). Presses stop scaling and slow transitions run as fast as the quick ones. The live pulse flattens the same way. A switch's thumb jumps instead of sliding, a map marker stops breathing, and the command palette fades in without sliding. */
 :root[data-motion="reduced"] {
   --press-scale: 1;
   --duration-base: var(--duration-fast);
@@ -6,6 +6,7 @@
   --duration-live: var(--duration-fast);
   --switch-thumb-duration: 0s;
   --map-pulse-iterations: 0;
+  --command-palette-enter-offset: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -16,5 +17,6 @@
     --duration-live: var(--duration-fast);
     --switch-thumb-duration: 0s;
     --map-pulse-iterations: 0;
+  --command-palette-enter-offset: 0;
   }
 }

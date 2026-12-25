@@ -1,0 +1,180 @@
+@keyframes a-command-palette-enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--command-palette-enter-offset);
+  }
+}
+
+.a-command-palette-scrim {
+  /* Private slots: the base rule reads only these */
+  --_offset: var(--command-palette-offset-block-start);
+  --_inset: 0;
+
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  padding-block-start: var(--_offset);
+  padding-inline: var(--_inset);
+  background: var(--command-palette-scrim);
+  backdrop-filter: blur(var(--command-palette-scrim-blur));
+
+  @media (--compact) {
+    --_offset: var(--command-palette-inset-compact);
+    --_inset: var(--command-palette-inset-compact);
+  }
+}
+
+.a-command-palette {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: var(--command-palette-inline-size);
+  max-block-size: var(--command-palette-max-block-size);
+  padding: var(--command-palette-padding);
+  border-radius: var(--command-palette-radius);
+  outline: none;
+
+  &[data-entering] {
+    animation: a-command-palette-enter var(--command-palette-enter-duration) var(--command-palette-enter-easing);
+  }
+
+  @media (--compact) {
+    max-inline-size: 100%;
+  }
+}
+
+.a-command-palette-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--command-palette-gap);
+  min-block-size: 0;
+  max-block-size: inherit;
+  outline: none;
+}
+
+.a-command-palette-field {
+  --icon-context-size: var(--command-palette-field-icon-size);
+
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--command-palette-field-gap);
+  min-block-size: var(--command-palette-field-min-block-size);
+  padding-inline: var(--command-palette-field-padding-inline);
+  border-block-end: var(--command-palette-field-separator-width) solid var(--command-palette-field-separator);
+  color: var(--command-palette-field-color);
+
+  & > .a-icon {
+    flex: none;
+    color: var(--command-palette-field-placeholder-color);
+  }
+}
+
+.a-command-palette-input {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: var(--command-palette-field-font);
+  outline: none;
+
+  &::placeholder {
+    color: var(--command-palette-field-placeholder-color);
+    opacity: 1;
+  }
+
+  /* The field is the only control and always has focus, so the clear button is left to Escape. */
+  &::-webkit-search-cancel-button {
+    appearance: none;
+  }
+}
+
+/* The list is the only part that scrolls. */
+.a-command-palette-list {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-block: auto;
+  outline: none;
+}
+
+.a-command-palette-header {
+  padding-block: var(--command-palette-header-padding-block);
+  padding-inline: var(--command-palette-header-padding-inline);
+  color: var(--command-palette-header-color);
+  font: var(--command-palette-header-font);
+}
+
+.a-command-palette-item {
+  --icon-context-size: var(--command-palette-item-icon-size);
+
+  display: flex;
+  align-items: center;
+  gap: var(--command-palette-item-gap);
+  box-sizing: border-box;
+  min-block-size: var(--command-palette-item-min-block-size);
+  padding-inline: var(--command-palette-item-padding-inline);
+  border-radius: var(--command-palette-item-radius);
+  color: var(--command-palette-item-color);
+  cursor: default;
+  outline: none;
+  forced-color-adjust: none;
+
+  & > .a-icon {
+    flex: none;
+  }
+
+  &[data-hovered],
+  &[data-focused] {
+    background: var(--command-palette-item-bg-focus);
+  }
+
+  &[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: 0;
+  }
+}
+
+.a-command-palette-item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.a-command-palette-item-label,
+.a-command-palette-item-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.a-command-palette-item-detail {
+  color: var(--command-palette-item-detail-color);
+  font: var(--command-palette-item-detail-font);
+}
+
+.a-command-palette-item-shortcut {
+  flex: none;
+  color: var(--command-palette-item-shortcut-color);
+  font: inherit;
+}
+
+.a-command-palette-empty {
+  padding-block: var(--command-palette-empty-padding-block);
+  color: var(--command-palette-empty-color);
+  text-align: center;
+}
+
+/* Gallery only: a box that holds an open palette in place. The transform makes it the containing block of the fixed scrim. */
+.a-command-palette-preview {
+  position: relative;
+  transform: translateZ(0);
+  block-size: var(--command-palette-preview-block-size);
+  overflow: hidden;
+}
