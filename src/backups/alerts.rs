@@ -27,7 +27,9 @@ async fn send(marker: &str, title: &str, body: String) -> laravel::Result<bool> 
         return Ok(false);
     }
     let Some(user) = owner().await? else { return Ok(false) };
-    let note = Notification::new(title, body, "/backups").tag("backups", marker.rsplit(':').next().unwrap_or("alert"));
+    let note = Notification::new(title, body, "/backups")
+        .tag("backups", marker.rsplit(':').next().unwrap_or("alert"))
+        .urgent();
     Ok(push::notify(user.id, &note).await > 0)
 }
 

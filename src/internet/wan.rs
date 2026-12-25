@@ -200,7 +200,8 @@ async fn down(outage: &mut WanOutage) -> laravel::Result<()> {
         None => ". No other uplink is up.".to_owned(),
     });
     let notification = Notification::new(format!("{} is down", outage.link), body, "/internet")
-        .tag("internet-wan", format!("{}-down", outage.id));
+        .tag("internet-wan", format!("{}-down", outage.id))
+        .urgent();
     // Mark it either way: the push may fail because the internet is down, and the restore says so.
     let _ = notify(&notification).await?;
     update!(outage {

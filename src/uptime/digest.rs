@@ -118,7 +118,11 @@ pub fn notification(rows: &[Row], now: Timestamp, tz: &TimeZone) -> Option<Notif
     if rows.len() > LINES_MAX {
         lines.push(format!("and {} more", rows.len() - LINES_MAX));
     }
-    Some(Notification::new(title, lines.join("\n"), "/services".to_owned()).tag("services", "digest"))
+    Some(
+        Notification::new(title, lines.join("\n"), "/services".to_owned())
+            .tag("services", "digest")
+            .urgent(),
+    )
 }
 
 /// The flagged events not yet sent, with the rows they make.

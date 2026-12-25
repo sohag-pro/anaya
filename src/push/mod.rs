@@ -1,7 +1,7 @@
 //! Web push: the one sender every module uses to reach the owner's browsers.
 //!
 //! A send never fails the caller. Errors are logged, and a browser the push service says is gone
-//! (404 or 410) is forgotten.
+//! (404 or 410) is forgotten. Every notification is mirrored to WhatsApp too, when it is set up.
 
 use std::time::Duration;
 
@@ -15,6 +15,7 @@ use web_push_native::{Auth, WebPushBuilder};
 
 use crate::config::push::Push;
 use crate::models::PushSubscription;
+use crate::whatsapp::Outgoing;
 
 /// What the service worker shows. `tag` replaces an earlier notification with the same tag.
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -23,6 +24,23 @@ pub struct Notification {
     pub body: String,
     pub url: String,
     pub tag: String,
+    /// Whether the WhatsApp copy may use the template outside the 24 hour window.
+    #[serde(skip)]
+    pub urgent: bool,
+    #[serde(skip)]
+    pub whatsapp: Mirror,
+}
+
+/// What WhatsApp gets for a notification.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub enum Mirror {
+    /// The title, the body and a link, as text.
+    #[default]
+    Text,
+    /// A message of its own, such as a card with buttons.
+    Message(Box<Outgoing>),
+    /// Browsers only.
+    Off,
 }
 
 impl Notification {
@@ -32,7 +50,55 @@ impl Notification {
             body: body.into(),
             url: url.into(),
             tag: "anaya".into(),
+            urgent: false,
+            whatsapp: Mirror::Text,
         }
+    }
+
+    /// Reaches WhatsApp outside the 24 hour window too, as the critical template.
+    pub fn urgent(mut self) -> Self {
+        self.urgent = true;
+        self
+    }
+
+    /// Sends this message to WhatsApp in place of the text copy.
+    pub fn whatsapp(mut self, outgoing: Outgoing) -> Self {
+        self.whatsapp = Mirror::Message(Box::new(outgoing));
+        self
+    }
+
+    /// Keeps the notification off WhatsApp.
+    pub fn browsers_only(mut self) -> Self {
+        self.whatsapp = Mirror::Off;
+        self
+    }
+
+    /// The WhatsApp copy, or None for browsers only.
+    pub fn outgoing(&self, app_url: &str) -> Option<Outgoing> {
+        let module = self.tag.split('-').next().unwrap_or("anaya");
+        let outgoing = match &self.whatsapp {
+            Mirror::Off => return None,
+            Mirror::Message(outgoing) => (**outgoing).clone(),
+            Mirror::Text => {
+                let mut text = format!("*{}*", self.title.trim());
+                if !self.body.trim().is_empty() {
+                    text.push('\n');
+                    text.push_str(self.body.trim());
+                }
+                if !self.url.is_empty() {
+                    text.push_str("\n\n");
+                    text.push_str(app_url.trim_end_matches('/'));
+                    text.push_str(&self.url);
+                }
+                Outgoing::new(text)
+            }
+        };
+        let outgoing = if self.urgent { outgoing } else { outgoing.quiet() };
+        Some(if outgoing.alert.is_none() {
+            outgoing.alert(module)
+        } else {
+            outgoing
+        })
     }
 
     /// Tags read `{module}-{id}`, so each module replaces only its own notifications.
@@ -52,13 +118,31 @@ pub fn generate_keys() -> (String, String) {
     )
 }
 
-/// Sends to every browser the user subscribed. Returns how many accepted the message.
+/// Sends to every browser the user subscribed and mirrors the notification to WhatsApp. Returns
+/// how many took it: the browsers that accepted it, plus one when WhatsApp will reach the owner.
 pub async fn notify(user_id: u64, notification: &Notification) -> usize {
-    match send(user_id, notification).await {
+    let browsers = match send(user_id, notification).await {
         Ok(sent) => sent,
         Err(error) => {
             tracing::warn!(%error, "web push failed");
             0
+        }
+    };
+    browsers + usize::from(mirror(notification).await)
+}
+
+/// Queues the WhatsApp copy. True when it will reach the owner: inside the window, or urgent.
+async fn mirror(notification: &Notification) -> bool {
+    let Some(outgoing) = notification.outgoing(&laravel::config().app.url) else {
+        return false;
+    };
+    let urgent = outgoing.urgent;
+    match crate::whatsapp::send(outgoing).await {
+        Ok(Some(_)) => urgent || crate::whatsapp::window().await.is_ok_and(|window| window.open),
+        Ok(None) => false,
+        Err(error) => {
+            tracing::warn!(%error, "WhatsApp copy could not be queued");
+            false
         }
     }
 }

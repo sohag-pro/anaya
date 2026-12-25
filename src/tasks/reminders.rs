@@ -182,7 +182,10 @@ pub fn notification(task: &Task, now: Timestamp, tz: &TimeZone) -> Notification 
         body.push('\n');
         body.push_str(&cut(first.trim(), 120));
     }
-    Notification::new(title, body, format!("/tasks?task={}", task.id)).tag("tasks", task.id)
+    Notification::new(title, body, format!("/tasks?task={}", task.id))
+        .tag("tasks", task.id)
+        .urgent()
+        .whatsapp(crate::whatsapp::cards::task_reminder(task).alert("tasks"))
 }
 
 /// Rounds to the ladder's units: "5 minutes", "1 hour", "3 days", "1 week".

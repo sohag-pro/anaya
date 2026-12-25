@@ -574,3 +574,69 @@ async fn the_seeder_writes_a_fictional_conversation(_app: Application) -> larave
     );
     Ok(())
 }
+
+#[laravel::test(app = app_with_whatsapp)]
+async fn notifications_are_mirrored_to_whatsapp(app: Application) -> laravel::Result<()> {
+    use app::push::{self, Notification};
+    let fake = fake(&app);
+    let user = operator().await?;
+
+    // Outside the window a quiet notification is skipped and does not count as delivered.
+    let quiet = Notification::new("Budget at 80%", "Groceries", "/money").tag("money", 1);
+    assert_eq!(push::notify(user.id, &quiet).await, 0);
+    assert!(fake.sent().is_empty());
+
+    // An urgent one goes as the template.
+    let urgent = Notification::new("Power is out", "Since 09:10.", "/power")
+        .tag("power-outage", 4)
+        .urgent();
+    assert_eq!(push::notify(user.id, &urgent).await, 1);
+    let first = fake.sent()[0].clone();
+    let Outbound::Template { param, .. } = &first.message else {
+        panic!("outside the window only the template may go");
+    };
+    assert!(param.contains("Power is out"));
+    let row = outbound().await?.pop().unwrap();
+    assert_eq!(row.alert.as_deref(), Some("power"));
+
+    // Inside the window the text carries the title, the body and a link.
+    owner_writes(&app, "wamid.in.1", "hi").await;
+    assert_eq!(push::notify(user.id, &quiet).await, 1);
+    let text = fake.sent().last().unwrap().text();
+    assert!(text.starts_with("*Budget at 80%*\nGroceries\n\n"), "{text}");
+    assert!(text.ends_with("/money"), "{text}");
+
+    // Browser-only notifications stay off WhatsApp.
+    let before = fake.sent().len();
+    let test = Notification::new("Anaya", "Test", "/settings").browsers_only();
+    assert_eq!(push::notify(user.id, &test).await, 0);
+    assert_eq!(fake.sent().len(), before);
+    Ok(())
+}
+
+#[laravel::test(app = app_with_whatsapp)]
+async fn a_task_reminder_reaches_whatsapp_as_a_card(app: Application) -> laravel::Result<()> {
+    let fake = fake(&app);
+    let user = operator().await?;
+    let task = app::tasks::create(
+        user.id,
+        app::tasks::Draft {
+            title: "Call the plumber".into(),
+            notes: None,
+            due_at: None,
+            priority: Priority::P2,
+        },
+    )
+    .await?;
+    owner_writes(&app, "wamid.in.1", "hi").await;
+    let tz = laravel::time::tz::TimeZone::UTC;
+    let notification = app::tasks::reminders::notification(&task, Timestamp::now(), &tz);
+    assert_eq!(app::push::notify(user.id, &notification).await, 1);
+    let last = fake.sent().last().cloned().unwrap();
+    let Outbound::Buttons { body, buttons } = &last.message else {
+        panic!("a reminder goes as a card");
+    };
+    assert!(body.contains("Call the plumber"));
+    assert_eq!(buttons[1].id, format!("task:{}:snooze", task.id));
+    Ok(())
+}

@@ -129,7 +129,9 @@ async fn save_expense(parsed: &Parsed) -> laravel::Result<u64> {
 /// The push for a code: the code up front so it reads from the lock screen.
 pub fn code_notification(message: &SmsMessage, code: &str) -> Notification {
     let sender = message.sender.as_deref().unwrap_or("Unknown sender");
-    Notification::new(format!("Code {code}"), format!("{sender}, tap to view"), "/sms").tag("sms-otp", message.id)
+    Notification::new(format!("Code {code}"), format!("{sender}, tap to view"), "/sms")
+        .tag("sms-otp", message.id)
+        .urgent()
 }
 
 /// Delivers a code, one leg at a time. The push result is saved before any later leg, so a

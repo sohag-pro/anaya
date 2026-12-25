@@ -130,7 +130,9 @@ pub fn notification(lead: &str, due: Timestamp, events: &[DeadlineEvent], tz: &T
             format!("Due {}\n{}", when(due, tz), list(many.iter().map(line), many.len())),
         ),
     };
-    Notification::new(title, body, "/tasks?view=deadlines".to_owned()).tag("deadlines", due.as_second().unsigned_abs())
+    Notification::new(title, body, "/tasks?view=deadlines".to_owned())
+        .tag("deadlines", due.as_second().unsigned_abs())
+        .urgent()
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]

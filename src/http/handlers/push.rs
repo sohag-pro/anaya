@@ -143,7 +143,8 @@ pub async fn test(Authenticated(user): Authenticated<User>) -> laravel::Result<R
         "Notifications work on this browser.",
         "/settings/notifications",
     )
-    .tag("settings", "test");
+    .tag("settings", "test")
+    .browsers_only();
     let sent = push::notify(user.id, &notification).await;
     let status = match sent {
         0 => "No browser took the test. Check that notifications are on.".to_owned(),

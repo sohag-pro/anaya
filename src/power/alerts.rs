@@ -31,7 +31,12 @@ pub async fn outage(outage: &GridOutage) -> laravel::Result<bool> {
             human_duration(i64::from(stable))
         ));
     }
-    send(&Notification::new("Power is out", body, "/power").tag("power-outage", outage.id)).await
+    send(
+        &Notification::new("Power is out", body, "/power")
+            .tag("power-outage", outage.id)
+            .urgent(),
+    )
+    .await
 }
 
 pub async fn restored(outage: &mut GridOutage) -> laravel::Result<bool> {
