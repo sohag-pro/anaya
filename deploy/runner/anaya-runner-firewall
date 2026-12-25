@@ -1,0 +1,124 @@
+#!/bin/sh
+# Containers (podman bridges) may reach the internet and their own networks, nothing else:
+# no LAN, no Tailscale, no link-local/metadata, and no service on this runner except DNS.
+# Idempotent: rebuilds its own chains; safe to run at boot and before every environment start.
+#
+# Versioned in the Anaya repo (deploy/runner/anaya-runner-firewall). Install it once by hand as
+# root: `install -m 0755 anaya-runner-firewall /usr/local/sbin/`. Anaya runs it before every
+# environment start. Additions over the original:
+#   - ANAYA_LANES (mangle), jumped from the top of ANAYA_EGRESS: an agent lane container reaches
+#     only its OWN env network's subnet (which holds the bridge gateway → egress proxy on 3128).
+#     `anaya-runner-firewall lanes <ip>=<subnet> […]` (e.g. 10.89.3.7=10.89.3.0/24) rebuilds it
+#     atomically; `lanes` alone empties it. A plain run keeps the lane rules (never flushes ANAYA_LANES).
+#   - ANAYA_LOCAL lets containers reach the egress proxy (tcp 3128) and the credential proxy
+#     anaya-credproxy (tcp 3130, the lanes' only route to the Anthropic API) on this runner.
+set -e
+IPT=iptables
+
+# ── lanes <ip>=<subnet>… : rebuild ANAYA_LANES in one iptables-restore transaction ──
+# Dotted IPv4, each octet 0-255, no leading zeros.
+valid_ip() {
+  case "$1" in ''|*[!0-9.]*|.*|*.|*..*) return 1 ;; esac
+  old_ifs=$IFS; IFS=.; set -f; set -- $1; set +f; IFS=$old_ifs
+  [ $# -eq 4 ] || return 1
+  for o in "$@"; do
+    case "$o" in ''|????*|0[0-9]*) return 1 ;; esac
+    [ "$o" -le 255 ] || return 1
+  done
+  return 0
+}
+
+# a.b.c.d/n with n in 8..30.
+valid_cidr() {
+  case "$1" in */*) ;; *) return 1 ;; esac
+  valid_ip "${1%/*}" || return 1
+  n=${1##*/}
+  case "$n" in ''|*[!0-9]*|0*) return 1 ;; esac
+  [ "$n" -ge 8 ] && [ "$n" -le 30 ]
+}
+
+lanes_hooked() {
+  $IPT -t mangle -L ANAYA_EGRESS -n >/dev/null 2>&1 \
+    && $IPT -t mangle -C PREROUTING -i podman+ -j ANAYA_EGRESS 2>/dev/null \
+    && $IPT -t mangle -C ANAYA_EGRESS -j ANAYA_LANES 2>/dev/null
+}
+
+if [ "${1:-}" = "lanes" ]; then
+  shift
+  for pair in "$@"; do
+    case "$pair" in *=*) ;; *) echo "anaya-runner-firewall: expected <ip>=<subnet>: $pair" >&2; exit 2 ;; esac
+    valid_ip "${pair%%=*}" || { echo "anaya-runner-firewall: not a dotted IPv4 address: ${pair%%=*}" >&2; exit 2; }
+    valid_cidr "${pair#*=}" || { echo "anaya-runner-firewall: not an IPv4 subnet (/8-/30): ${pair#*=}" >&2; exit 2; }
+  done
+  # Fail closed: without the egress chain and its hooks the lane rules would never be consulted.
+  if ! lanes_hooked; then
+    sh "$0"
+    lanes_hooked || { echo "anaya-runner-firewall: ANAYA_EGRESS / ANAYA_LANES hooks missing after a full apply" >&2; exit 1; }
+  fi
+  {
+    echo "*mangle"
+    echo ":ANAYA_LANES - [0:0]"
+    echo "-F ANAYA_LANES"
+    for pair in "$@"; do
+      ip=${pair%%=*}
+      net=${pair#*=}
+      echo "-A ANAYA_LANES -s $ip/32 -d $net -j RETURN"
+      echo "-A ANAYA_LANES -s $ip/32 -j DROP"
+    done
+    echo "COMMIT"
+  } | ${IPT}-restore --noflush
+  echo "anaya-runner lanes applied ($# lane(s))"
+  exit 0
+fi
+if [ $# -gt 0 ]; then
+  echo "usage: anaya-runner-firewall [lanes <ip>=<subnet> […]]" >&2
+  exit 2
+fi
+
+
+for c in ANAYA_EGRESS ANAYA_INGRESS; do $IPT -t mangle -N $c 2>/dev/null || $IPT -t mangle -F $c; done
+$IPT -N ANAYA_LOCAL 2>/dev/null || $IPT -F ANAYA_LOCAL
+# lane rules survive a plain re-apply (created when missing, never flushed here)
+$IPT -t mangle -N ANAYA_LANES 2>/dev/null || true
+
+# egress from containers (decided before routing, so netavark chains cannot pre-empt it)
+$IPT -t mangle -A ANAYA_EGRESS -j ANAYA_LANES                       # agent lanes: own env subnet only
+$IPT -t mangle -A ANAYA_EGRESS -d 10.89.0.0/16 -j RETURN            # own container networks
+for net in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 169.254.0.0/16 127.0.0.0/8 224.0.0.0/4 0.0.0.0/8; do
+  $IPT -t mangle -A ANAYA_EGRESS -d $net -j DROP
+done
+$IPT -t mangle -C PREROUTING -i podman+ -j ANAYA_EGRESS 2>/dev/null || $IPT -t mangle -I PREROUTING 1 -i podman+ -j ANAYA_EGRESS
+
+# containers -> this runner: DNS (aardvark), the egress proxy and the credential proxy only
+$IPT -A ANAYA_LOCAL -p udp --dport 53 -j RETURN
+$IPT -A ANAYA_LOCAL -p tcp --dport 53 -j RETURN
+$IPT -A ANAYA_LOCAL -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+$IPT -A ANAYA_LOCAL -p tcp --dport 3128 -j RETURN
+$IPT -A ANAYA_LOCAL -p tcp --dport 3130 -j RETURN
+$IPT -A ANAYA_LOCAL -j DROP
+$IPT -C INPUT -i podman+ -j ANAYA_LOCAL 2>/dev/null || $IPT -I INPUT 1 -i podman+ -j ANAYA_LOCAL
+
+# the credential proxy (tcp 3130, host network) answers containers and the runner itself only: from any other
+# interface (LAN, Tailscale) the port is dropped. (iptables takes one -i per rule, hence the chain.)
+$IPT -N ANAYA_CREDPROXY_IN 2>/dev/null || $IPT -F ANAYA_CREDPROXY_IN
+$IPT -A ANAYA_CREDPROXY_IN -i lo -j RETURN
+$IPT -A ANAYA_CREDPROXY_IN -i podman+ -j RETURN
+$IPT -A ANAYA_CREDPROXY_IN -j DROP
+$IPT -C INPUT -p tcp --dport 3130 -j ANAYA_CREDPROXY_IN 2>/dev/null || $IPT -I INPUT 1 -p tcp --dport 3130 -j ANAYA_CREDPROXY_IN
+
+# no IPv6 out of containers at all
+ip6tables -t mangle -C PREROUTING -i podman+ -j DROP 2>/dev/null || ip6tables -t mangle -I PREROUTING 1 -i podman+ -j DROP
+ip6tables -C INPUT -i podman+ -j DROP 2>/dev/null || ip6tables -I INPUT 1 -i podman+ -j DROP
+# runner host egress: builds (buildah ADD, RUN) and anything else running ON the runner may not open new
+# connections into private ranges either (LAN, Tailscale, link-local): only DHCP with the router.
+$IPT -N ANAYA_HOST_OUT 2>/dev/null || $IPT -F ANAYA_HOST_OUT
+$IPT -A ANAYA_HOST_OUT -o lo -j RETURN
+$IPT -A ANAYA_HOST_OUT -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+$IPT -A ANAYA_HOST_OUT -d 10.89.0.0/16 -j RETURN
+$IPT -A ANAYA_HOST_OUT -p udp --dport 67:68 -j RETURN
+for net in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 169.254.0.0/16; do
+  $IPT -A ANAYA_HOST_OUT -d $net -j DROP
+done
+$IPT -C OUTPUT -j ANAYA_HOST_OUT 2>/dev/null || $IPT -I OUTPUT 1 -j ANAYA_HOST_OUT
+ip6tables -C OUTPUT -o eth0 -m conntrack --ctstate NEW -d fc00::/7 -j DROP 2>/dev/null || ip6tables -I OUTPUT 1 -o eth0 -m conntrack --ctstate NEW -d fc00::/7 -j DROP
+echo "anaya-runner firewall applied"
