@@ -19,7 +19,7 @@ export interface Module {
 export const modules: Module[] = [
   { id: 'overview', label: 'Overview', icon: 'overview', hue: 'blue', route: '/', enabled: true },
   { id: 'inbox', label: 'Inbox', icon: 'inbox', hue: 'blue', route: '/inbox', enabled: false },
-  { id: 'assistant', label: 'Assistant', icon: 'assistant', hue: 'purple', route: '/assistant', enabled: false },
+  { id: 'assistant', label: 'Assistant', icon: 'assistant', hue: 'purple', route: '/assistant', enabled: true },
   {
     id: 'missions',
     label: 'Missions',
