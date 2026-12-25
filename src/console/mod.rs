@@ -1,4 +1,5 @@
 mod backups;
+mod engineer_kit;
 mod internet;
 mod power;
 mod push_vapid;
