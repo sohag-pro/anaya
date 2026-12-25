@@ -1,0 +1,307 @@
+//! The real client: runs `gh` with an argv array, the token from config, and bodies on stdin so
+//! they never show in `ps` and can't be read as flags.
+
+use std::io;
+use std::time::Duration;
+
+use async_trait::async_trait;
+use laravel::container::singleton;
+use laravel::process::{Process, ProcessResult, ProcessTimedOut};
+
+use super::*;
+use crate::config::github::Github;
+
+const PULL_FIELDS: &str = "number,title,author,headRefName,baseRefName,isDraft,url,createdAt,updatedAt";
+const PULL_DETAIL_FIELDS: &str = "number,title,body,author,headRefName,headRefOid,baseRefName,state,isDraft,url,additions,deletions,changedFiles,createdAt,updatedAt,mergedAt";
+const ISSUE_FIELDS: &str = "number,title,state,author,labels,url,createdAt,updatedAt";
+const RUN_FIELDS: &str = "databaseId,name,displayTitle,status,conclusion,headBranch,headSha,event,url,createdAt";
+
+#[singleton(as = dyn Gh)]
+async fn gh() -> laravel::Result<Cli> {
+    let config = laravel::config();
+    let config = config.section::<Github>();
+    Ok(Cli {
+        program: config.cli_path.clone(),
+        token: config.token().map(str::to_owned),
+        timeout: Duration::from_secs(config.timeout.max(1)),
+    })
+}
+
+pub struct Cli {
+    program: String,
+    token: Option<String>,
+    timeout: Duration,
+}
+
+impl Cli {
+    pub fn new(program: impl Into<String>, token: Option<String>, timeout: Duration) -> Self {
+        Self {
+            program: program.into(),
+            token,
+            timeout,
+        }
+    }
+
+    async fn run(&self, args: &[&str], input: Option<&str>, timeout: Option<Duration>) -> GhResult<String> {
+        let mut argv = vec![self.program.clone()];
+        argv.extend(args.iter().map(|arg| (*arg).to_owned()));
+        let mut process = Process::new(argv).timeout(timeout.unwrap_or(self.timeout));
+        if let Some(token) = &self.token {
+            process = process.env("GH_TOKEN", token);
+        }
+        if let Some(input) = input {
+            process = process.input(input.to_owned());
+        }
+        match process.run().await {
+            Ok(result) if result.successful() => Ok(result.output().into_owned()),
+            Ok(result) => Err(refusal(&result)),
+            Err(error) if error.downcast_ref::<ProcessTimedOut>().is_some() => Err(GhError::TimedOut),
+            Err(error) => match error.downcast_ref::<io::Error>() {
+                Some(io) if io.kind() == io::ErrorKind::NotFound => Err(GhError::Missing),
+                _ => Err(GhError::Failed(error.to_string())),
+            },
+        }
+    }
+}
+
+/// What a failed call said, trimmed for a page.
+fn refusal(result: &ProcessResult) -> GhError {
+    let error = result.error_output();
+    let text = if error.trim().is_empty() {
+        result.output().into_owned()
+    } else {
+        error.into_owned()
+    };
+    let message: String = text.trim().chars().take(500).collect();
+    let lower = message.to_lowercase();
+    if lower.contains("gh auth login") || lower.contains("bad credentials") || lower.contains("http 401") {
+        GhError::Unauthenticated(message)
+    } else if message.is_empty() {
+        GhError::Failed("gh failed without saying why.".into())
+    } else {
+        GhError::Failed(message)
+    }
+}
+
+fn checked(repo: &str) -> GhResult<&str> {
+    if is_repo_name(repo) {
+        Ok(repo)
+    } else {
+        Err(GhError::Failed(format!("{repo} isn't an owner/name.")))
+    }
+}
+
+/// The comment URL `gh pr comment` and `gh issue comment` print.
+fn last_line(text: &str) -> String {
+    text.lines()
+        .map(str::trim)
+        .rfind(|line| !line.is_empty())
+        .unwrap_or_default()
+        .to_owned()
+}
+
+#[async_trait]
+impl Gh for Cli {
+    async fn version(&self) -> GhResult<String> {
+        parse_version(&self.run(&["--version"], None, Some(Duration::from_secs(10))).await?)
+    }
+
+    async fn auth(&self) -> GhResult<Auth> {
+        parse_auth(
+            &self
+                .run(&["api", "-i", "user"], None, Some(Duration::from_secs(20)))
+                .await?,
+        )
+    }
+
+    async fn rate_limit(&self) -> GhResult<RateLimit> {
+        parse_rate_limit(
+            &self
+                .run(&["api", "rate_limit"], None, Some(Duration::from_secs(20)))
+                .await?,
+        )
+    }
+
+    async fn repos(&self) -> GhResult<Vec<Repo>> {
+        let output = self
+            .run(
+                &[
+                    "api",
+                    "--paginate",
+                    "user/repos?per_page=100&affiliation=owner,collaborator,organization_member",
+                ],
+                None,
+                Some(Duration::from_secs(120)),
+            )
+            .await?;
+        parse_repos(&output)
+    }
+
+    async fn repo(&self, repo: &str) -> GhResult<Repo> {
+        let path = format!("repos/{}", checked(repo)?);
+        parse_repo(&self.run(&["api", &path], None, None).await?)
+    }
+
+    async fn pull_requests(&self, repo: &str) -> GhResult<Vec<PullSummary>> {
+        let output = self
+            .run(
+                &[
+                    "pr",
+                    "list",
+                    "-R",
+                    checked(repo)?,
+                    "--state",
+                    "open",
+                    "--limit",
+                    "100",
+                    "--json",
+                    PULL_FIELDS,
+                ],
+                None,
+                None,
+            )
+            .await?;
+        parse_pull_requests(&output)
+    }
+
+    async fn pull_request(&self, repo: &str, number: u64) -> GhResult<PullRequest> {
+        let number = number.to_string();
+        let output = self
+            .run(
+                &[
+                    "pr",
+                    "view",
+                    &number,
+                    "-R",
+                    checked(repo)?,
+                    "--json",
+                    PULL_DETAIL_FIELDS,
+                ],
+                None,
+                Some(Duration::from_secs(120)),
+            )
+            .await?;
+        parse_pull_request(&output)
+    }
+
+    async fn diff(&self, repo: &str, number: u64) -> GhResult<String> {
+        let number = number.to_string();
+        self.run(
+            &["pr", "diff", &number, "-R", checked(repo)?],
+            None,
+            Some(Duration::from_secs(120)),
+        )
+        .await
+    }
+
+    async fn pull_files(&self, repo: &str, number: u64) -> GhResult<Vec<PullFile>> {
+        let path = format!("repos/{}/pulls/{number}/files?per_page=100", checked(repo)?);
+        let output = self
+            .run(&["api", "--paginate", &path], None, Some(Duration::from_secs(45)))
+            .await?;
+        parse_pull_files(&output)
+    }
+
+    async fn comment(&self, repo: &str, number: u64, body: &str) -> GhResult<String> {
+        let number = number.to_string();
+        let output = self
+            .run(
+                &["pr", "comment", &number, "-R", checked(repo)?, "--body-file", "-"],
+                Some(&signed(body)),
+                None,
+            )
+            .await?;
+        Ok(last_line(&output))
+    }
+
+    async fn review(&self, repo: &str, number: u64, review: &NewReview) -> GhResult<u64> {
+        let path = format!("repos/{}/pulls/{number}/reviews", checked(repo)?);
+        let payload = review.payload().to_string();
+        let output = self
+            .run(
+                &["api", &path, "--method", "POST", "--input", "-"],
+                Some(&payload),
+                None,
+            )
+            .await?;
+        parse_id(&output)
+    }
+
+    async fn issues(&self, repo: &str) -> GhResult<Vec<Issue>> {
+        let output = self
+            .run(
+                &[
+                    "issue",
+                    "list",
+                    "-R",
+                    checked(repo)?,
+                    "--state",
+                    "open",
+                    "--limit",
+                    "100",
+                    "--json",
+                    ISSUE_FIELDS,
+                ],
+                None,
+                None,
+            )
+            .await?;
+        parse_issues(&output)
+    }
+
+    async fn create_issue(&self, repo: &str, issue: &NewIssue) -> GhResult<String> {
+        let mut args = vec![
+            "issue",
+            "create",
+            "-R",
+            checked(repo)?,
+            "--title",
+            issue.title.as_str(),
+            "--body-file",
+            "-",
+        ];
+        for label in &issue.labels {
+            args.extend(["--label", label.as_str()]);
+        }
+        let output = self.run(&args, Some(&signed(&issue.body)), None).await?;
+        Ok(last_line(&output))
+    }
+
+    async fn comment_on_issue(&self, repo: &str, number: u64, body: &str) -> GhResult<String> {
+        let number = number.to_string();
+        let output = self
+            .run(
+                &["issue", "comment", &number, "-R", checked(repo)?, "--body-file", "-"],
+                Some(&signed(body)),
+                None,
+            )
+            .await?;
+        Ok(last_line(&output))
+    }
+
+    async fn workflow_runs(&self, repo: &str) -> GhResult<Vec<WorkflowRun>> {
+        let output = self
+            .run(
+                &[
+                    "run",
+                    "list",
+                    "-R",
+                    checked(repo)?,
+                    "--limit",
+                    "20",
+                    "--json",
+                    RUN_FIELDS,
+                ],
+                None,
+                None,
+            )
+            .await?;
+        parse_workflow_runs(&output)
+    }
+
+    async fn code_scanning_alerts(&self, repo: &str) -> GhResult<Vec<CodeScanningAlert>> {
+        let path = format!("repos/{}/code-scanning/alerts?state=open&per_page=100", checked(repo)?);
+        let output = self.run(&["api", "--paginate", &path], None, None).await?;
+        parse_code_scanning_alerts(&output)
+    }
+}

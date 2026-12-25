@@ -3,6 +3,7 @@ pub mod backups;
 pub mod car;
 mod cors;
 mod database;
+pub mod github;
 pub mod internet;
 pub mod live;
 pub mod llm;

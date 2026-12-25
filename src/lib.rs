@@ -6,6 +6,7 @@ mod console;
 pub mod deadlines;
 pub mod events;
 pub mod expenses;
+pub mod github;
 pub mod http;
 pub mod internet;
 pub mod listeners;
@@ -20,6 +21,7 @@ pub mod people;
 pub mod pii;
 pub mod power;
 pub mod push;
+pub mod repositories;
 pub mod routes;
 #[path = "../database/seeders/mod.rs"]
 pub mod seeders;
