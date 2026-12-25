@@ -3,9 +3,9 @@ use laravel::http::middleware::LimitUploads;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    assistant, auth, backups, calendar, car, claude, deadlines, github, home, internet, mail, money, more, notes, ops,
-    people, power, privacy, prompts, push, repositories, reviews, runner, search, security, server, services, settings,
-    sms, tasks, whatsapp,
+    assistant, auth, backups, calendar, campaigns, car, claude, deadlines, github, home, inbox, internet, mail, money,
+    more, notes, ops, people, power, privacy, prompts, push, repositories, reviews, runner, search, security, server,
+    services, settings, sms, tasks, whatsapp,
 };
 use crate::http::middleware::ensure_two_factor;
 
@@ -153,6 +153,16 @@ pub fn routes(route: &mut Router) {
             route.post("/security/alerts/{id}/restore", security::restore);
             route.get("/settings/vulnerabilities", security::settings);
             route.post("/settings/vulnerabilities/scan", security::scan_all);
+            route.get("/campaigns", campaigns::index);
+            route.post("/campaigns", campaigns::store);
+            route.get("/campaigns/{id}", campaigns::show);
+            route.post("/campaigns/{id}/chat", campaigns::message);
+            route.get("/campaigns/{id}/tasks/{number}", campaigns::task);
+            route.post("/campaigns/{id}/{action}", campaigns::act);
+            route.post("/campaign-cards/{id}", campaigns::answer);
+            route.get("/settings/campaigns", campaigns::settings);
+            route.post("/settings/campaigns/watch", campaigns::watch);
+            route.get("/inbox", inbox::index);
             route.get("/reviews", reviews::index);
             route.post("/reviews", reviews::store);
             route.get("/reviews/prompts", prompts::index);
