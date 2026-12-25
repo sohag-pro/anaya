@@ -28,6 +28,7 @@ url = "2"
 web-push-native = "0.6"
 base64ct = { version = "1", features = ["alloc"] }
 deunicode = "1.6.2"
+scraper = "0.29.0"
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]
