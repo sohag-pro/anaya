@@ -713,6 +713,7 @@ The target catalog for version 1 of `@anaya/ui`. A component is built when a scr
 | `Card`, `CardHeader` | Regular-glass card with title, subtitle, "Show all" link and actions (R1) |
 | `Section` | Page section heading with count and content (R1 "Needs you 3") |
 | `Tile` | Status tile: symbol, label, value, detail (R1 Home tiles) |
+| `MediaCard` | A gallery card that is one link, for a `Grid` of notes, files and photos: an image cover-cropped to a fixed aspect ratio, or a quiet panel with a symbol or a faded excerpt, then a title clamped to two lines, a subtitle and a footnote meta line. A `StatusLabel` or `Badge` sits in the top corner on an opaque chip, and `stacked` draws two layers under the card so a group reads as a stack. Cards are solid, not glass, so a long grid stays inside the blur budget (§5.3). The link's name starts with the title |
 | `Carousel` | Horizontal snapping row on phone (R1 "Needs you" on phone) |
 | `Disclosure` | Expandable section |
 | `SplitView` | List and detail side by side (Inbox, Mail, Notes) |
