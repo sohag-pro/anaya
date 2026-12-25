@@ -8,6 +8,7 @@ import {
   durationText,
   groupContainers,
   hostState,
+  purposeLabel,
   reapLine,
   recipeLine,
   type ContainerRow,
@@ -103,4 +104,9 @@ test('the reap summary says what changed', () => {
   assert.equal(reapLine(summary), '1 stopped while idle, 2 images removed.');
   assert.equal(reapLine({ ...summary, idle_stopped: [], images_removed: [] }), 'Nothing to clean up.');
   assert.equal(reapLine({ ...summary, reachable: false }), 'The runner was offline, so nothing else ran.');
+});
+
+test('a mission run reads as the mission', () => {
+  assert.equal(purposeLabel('campaign:12'), 'Mission C-12');
+  assert.equal(purposeLabel('manual'), 'manual');
 });

@@ -7,6 +7,7 @@ import {
   durationText,
   outcomeLabel,
   outcomeTone,
+  purposeLabel,
   recipeLine,
   type EnvAction,
   type Environment,
@@ -79,7 +80,7 @@ export function environmentSubtitle(env: Environment): string {
 export function RunRow({ run, showRepository }: { run: Run; showRepository?: boolean }) {
   const subtitle = [
     showRepository && run.repository ? run.repository : null,
-    run.purpose,
+    purposeLabel(run.purpose),
     durationText(run.durationMs),
     formatRelative(run.startedAt),
   ]

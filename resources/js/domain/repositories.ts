@@ -1,4 +1,4 @@
-// Repositories: the shared list Reviews and Campaigns work on, and how gh reads in Settings.
+// Repositories: the shared list Reviews and Missions work on, and how gh reads in Settings.
 
 import type { Tone } from '@anaya/ui';
 import { formatRelative } from '../lib/format.ts';
@@ -212,4 +212,9 @@ export function scopeRows(
 export function listOf(items: string[]): string {
   if (items.length <= 1) return items.join('');
   return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+/** Where a lesson came from, in the owner's words. Missions store theirs as `campaign`. */
+export function lessonSource(source: string): string {
+  return source === 'campaign' ? 'From a mission' : source;
 }

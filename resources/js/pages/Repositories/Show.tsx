@@ -31,6 +31,7 @@ import {
   factsLine,
   githubProblem,
   issueCommentsLabel,
+  lessonSource,
   listOf,
   repoState,
   type GithubSummary,
@@ -113,13 +114,13 @@ export default function RepositoryShow() {
             title="Use"
             footer={
               repo.canPush
-                ? 'Reviews and Campaigns only work on repositories that are on. Auto review picks up new pull requests by itself.'
-                : 'Your GitHub account can only read this repository, so Reviews and Campaigns leave it alone.'
+                ? 'Reviews and Missions only work on repositories that are on. Auto review picks up new pull requests by itself.'
+                : 'Your GitHub account can only read this repository, so Reviews and Missions leave it alone.'
             }
           >
             <FormRow>
               <Switch isSelected={repo.enabled} onChange={(enabled) => save({ enabled })}>
-                Reviews and Campaigns may use it
+                Reviews and Missions may use it
               </Switch>
             </FormRow>
             <FormRow>
@@ -173,7 +174,7 @@ export default function RepositoryShow() {
                 <ListRow
                   key={lesson.id}
                   title={lesson.text}
-                  subtitle={[lesson.source, lesson.hits === 1 ? 'Seen once' : `Seen ${lesson.hits} times`, formatRelative(lesson.updatedAt)].join(' · ')}
+                  subtitle={[lessonSource(lesson.source), lesson.hits === 1 ? 'Seen once' : `Seen ${lesson.hits} times`, formatRelative(lesson.updatedAt)].join(' · ')}
                   trailing={
                     <Button
                       variant="plain"
@@ -186,7 +187,7 @@ export default function RepositoryShow() {
               ))}
             </List>
           ) : (
-            <Text color="secondary">No lessons yet. What a campaign learns here is kept and fed to the next one.</Text>
+            <Text color="secondary">No lessons yet. What a mission learns here is kept and fed to the next one.</Text>
           )}
         </Section>
       </Stack>

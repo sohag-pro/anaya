@@ -248,3 +248,9 @@ export function reapLine(summary: ReapSummary): string {
   ].filter(Boolean);
   return parts.length ? `${parts.join(', ')}.` : 'Nothing to clean up.';
 }
+
+/** Who asked for a run, in the owner's words: `campaign:12` reads as mission C-12. */
+export function purposeLabel(purpose: string): string {
+  const mission = /^campaign:(\d+)$/.exec(purpose);
+  return mission ? `Mission C-${mission[1]}` : purpose;
+}

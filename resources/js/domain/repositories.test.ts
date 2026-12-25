@@ -9,6 +9,7 @@ import {
   factsLine,
   filterRepos,
   githubProblem,
+  lessonSource,
   listOf,
   repoGroup,
   repoState,
@@ -115,4 +116,9 @@ test('automatic behaviour follows the visibility and fails closed', () => {
   assert.equal(autoTrust({ visibility: 'internal' }), 'auto');
   assert.equal(autoTrust({ visibility: 'public' }), 'approval');
   assert.equal(autoTrust({ visibility: null }), 'approval');
+});
+
+test('lessons from missions say so', () => {
+  assert.equal(lessonSource('campaign'), 'From a mission');
+  assert.equal(lessonSource('review'), 'review');
 });
