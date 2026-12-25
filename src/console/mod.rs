@@ -6,6 +6,7 @@ mod reset_two_factor;
 mod server;
 mod uptime;
 mod user_create;
+mod watcher;
 
 use laravel::schedule::{self, Schedule};
 use laravel::time::ToSpan;
@@ -148,6 +149,12 @@ fn schedule(schedule: &mut Schedule) {
         .name("reviews-resume")
         .every_five_minutes()
         .without_overlapping();
+    // Watcher: a no-op while it is off in Settings. Queued so a hung gh never holds up the
+    // scheduler.
+    schedule
+        .call(crate::watcher::scheduled)
+        .name("watcher-tick")
+        .every_five_minutes();
 }
 
 async fn probe_claude_limits() -> laravel::Result<()> {

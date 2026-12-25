@@ -35,6 +35,7 @@ pub mod tasks;
 pub mod testing;
 pub mod two_factor;
 pub mod uptime;
+pub mod watcher;
 pub mod whatsapp;
 
 pub use app::{configure, create};
