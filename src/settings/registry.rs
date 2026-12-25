@@ -202,4 +202,11 @@ pub static REGISTRY: &[Setting] = &[
         kind: Kind::Int { min: 50, max: 100 },
         default: "95",
     },
+    // Runner: alerts when the host is down, its disk fills or a build fails.
+    Setting {
+        key: "runner.alerts",
+        section: "runner",
+        kind: Kind::Bool,
+        default: "true",
+    },
 ];

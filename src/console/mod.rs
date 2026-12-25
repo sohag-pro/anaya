@@ -120,9 +120,22 @@ fn schedule(schedule: &mut Schedule) {
         .every_minute()
         .without_overlapping_for(5.minutes());
     schedule
+        .call(reap_runner)
+        .name("runner-reap")
+        .cron("*/10 * * * *")
+        .without_overlapping();
+    schedule
         .call(crate::claude::limits::prune)
         .name("claude-prune")
         .cron("47 3 * * *");
+}
+
+async fn reap_runner() -> laravel::Result<()> {
+    // Off, or with no host set, the runner is left alone.
+    if crate::runner::enabled() {
+        let _ = crate::runner::jobs::ReapRunner.dispatch().await?;
+    }
+    Ok(())
 }
 
 async fn probe_claude_limits() -> laravel::Result<()> {

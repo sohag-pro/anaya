@@ -11,7 +11,7 @@ use serde_json::json;
 use crate::config::live::Live;
 use crate::models::{
     BackupRun, ContactEvent, DeadlineEvent, Expense, GridOutage, GridState, MailMessage, NetworkDevice, Note,
-    NotePacket, Person, RepoLesson, Repository, ServerSnapshot, SmsMessage, Task, UptimeMonitor, VehicleDocument,
+    NotePacket, Person, RepoLesson, Repository, RunnerEnvironment, RunnerRun, ServerSnapshot, SmsMessage, Task, UptimeMonitor, VehicleDocument,
     VehicleService, WanOutage, WanSpeedTest, WhatsAppMessage,
 };
 
@@ -35,6 +35,7 @@ pub const TOPICS: &[&str] = &[
     "whatsapp",
     "tick",
     "repositories",
+    "runner",
 ];
 
 /// The job name the ops log skips, or every flush would log a row.
@@ -137,4 +138,6 @@ signals! {
     repository: Repository => ["repositories"],
     repo_lesson: RepoLesson => ["repositories"],
     whatsapp_message: WhatsAppMessage => ["whatsapp"],
+    runner_environment: RunnerEnvironment => ["runner", "repositories"],
+    runner_run: RunnerRun => ["runner", "repositories"],
 }
