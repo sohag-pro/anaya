@@ -202,4 +202,36 @@ pub static REGISTRY: &[Setting] = &[
         kind: Kind::Int { min: 50, max: 100 },
         default: "95",
     },
+    // Security: Dependabot scans, how often they run, and which alerts reach the owner.
+    Setting {
+        key: "vulnerabilities.enabled",
+        section: "vulnerabilities",
+        kind: Kind::Bool,
+        default: "true",
+    },
+    Setting {
+        key: "vulnerabilities.alerts",
+        section: "vulnerabilities",
+        kind: Kind::Bool,
+        default: "true",
+    },
+    Setting {
+        key: "vulnerabilities.scan_minutes",
+        section: "vulnerabilities",
+        kind: Kind::Choice(&["5", "15", "30", "60"]),
+        default: "\"15\"",
+    },
+    Setting {
+        key: "vulnerabilities.epss_threshold",
+        section: "vulnerabilities",
+        kind: Kind::Choice(&["0.05", "0.10", "0.20", "0.50"]),
+        default: "\"0.10\"",
+    },
+    // Severities that page, comma separated. Exploited CVEs always page.
+    Setting {
+        key: "vulnerabilities.severities",
+        section: "vulnerabilities",
+        kind: Kind::Text { max: 100 },
+        default: "\"critical, high, medium, unknown\"",
+    },
 ];

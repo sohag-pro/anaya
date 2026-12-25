@@ -71,6 +71,13 @@ pub struct Repository {
     pub source: RepoSource,
     pub pushed_at: Option<Timestamp>,
     pub synced_at: Option<Timestamp>,
+    /// Whether Security can read the Dependabot alerts, from the last scan.
+    pub security_coverage: Option<crate::github::Coverage>,
+    pub security_scanned_at: Option<Timestamp>,
+    /// Failed Security scans in a row.
+    #[default]
+    pub security_error_count: i32,
+    pub security_error: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

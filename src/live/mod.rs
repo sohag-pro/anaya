@@ -11,8 +11,8 @@ use serde_json::json;
 use crate::config::live::Live;
 use crate::models::{
     BackupRun, ContactEvent, DeadlineEvent, Expense, GridOutage, GridState, MailMessage, NetworkDevice, Note,
-    NotePacket, Person, RepoLesson, Repository, ServerSnapshot, SmsMessage, Task, UptimeMonitor, VehicleDocument,
-    VehicleService, WanOutage, WanSpeedTest, WhatsAppMessage,
+    NotePacket, Person, RepoLesson, Repository, SecurityAlert, ServerSnapshot, SmsMessage, Task, UptimeMonitor,
+    VehicleDocument, VehicleService, WanOutage, WanSpeedTest, WhatsAppMessage,
 };
 
 /// Every topic a page may listen on. Channel authorisation refuses anything else.
@@ -35,6 +35,7 @@ pub const TOPICS: &[&str] = &[
     "whatsapp",
     "tick",
     "repositories",
+    "security",
 ];
 
 /// The job name the ops log skips, or every flush would log a row.
@@ -134,7 +135,8 @@ signals! {
     server_snapshot: ServerSnapshot => ["server"],
     uptime_monitor: UptimeMonitor => ["services"],
     backup_run: BackupRun => ["backups"],
-    repository: Repository => ["repositories"],
+    repository: Repository => ["repositories", "security"],
     repo_lesson: RepoLesson => ["repositories"],
     whatsapp_message: WhatsAppMessage => ["whatsapp"],
+    security_alert: SecurityAlert => ["security"],
 }

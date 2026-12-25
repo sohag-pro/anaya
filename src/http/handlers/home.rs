@@ -91,6 +91,32 @@ async fn needs(user: &User) -> laravel::Result<Vec<Value>> {
             "See backups",
         ));
     }
+    let (urgent, exploited) = crate::security::urgent().await?;
+    if urgent > 0 {
+        let title = if exploited > 0 {
+            format!(
+                "{} actively exploited",
+                plural(exploited, "security alert is", "security alerts are")
+            )
+        } else {
+            format!(
+                "{} open",
+                plural(
+                    urgent,
+                    "critical or high security alert",
+                    "critical or high security alerts"
+                )
+            )
+        };
+        out.push(need(
+            "security",
+            "security",
+            title,
+            "Dependabot reports vulnerable dependencies in your repositories.",
+            "/security",
+            "See security",
+        ));
+    }
     let overdue = Task::query()
         .filter(Task::user_id.eq(user.id))
         .filter(Task::status.is_in(TaskStatus::ACTIVE))

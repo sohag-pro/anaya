@@ -64,6 +64,34 @@ impl Cli {
     }
 }
 
+impl Cli {
+    /// Runs `gh api -i` and keeps the answer even when GitHub refused, so the status and headers
+    /// can be read. Only a run that printed no HTTP answer is an error.
+    async fn api_raw(&self, path: &str) -> GhResult<String> {
+        let argv = vec![
+            self.program.clone(),
+            "api".to_owned(),
+            "-i".to_owned(),
+            "-H".to_owned(),
+            dependabot::API_VERSION.to_owned(),
+            path.to_owned(),
+        ];
+        let mut process = Process::new(argv).timeout(self.timeout);
+        if let Some(token) = &self.token {
+            process = process.env("GH_TOKEN", token);
+        }
+        match process.run().await {
+            Ok(result) if result.output().trim_start().starts_with("HTTP/") => Ok(result.output().into_owned()),
+            Ok(result) => Err(refusal(&result)),
+            Err(error) if error.downcast_ref::<ProcessTimedOut>().is_some() => Err(GhError::TimedOut),
+            Err(error) => match error.downcast_ref::<io::Error>() {
+                Some(io) if io.kind() == io::ErrorKind::NotFound => Err(GhError::Missing),
+                _ => Err(GhError::Failed(error.to_string())),
+            },
+        }
+    }
+}
+
 /// What a failed call said, trimmed for a page.
 fn refusal(result: &ProcessResult) -> GhError {
     let error = result.error_output();
@@ -303,5 +331,28 @@ impl Gh for Cli {
         let path = format!("repos/{}/code-scanning/alerts?state=open&per_page=100", checked(repo)?);
         let output = self.run(&["api", "--paginate", &path], None, None).await?;
         parse_code_scanning_alerts(&output)
+    }
+
+    async fn dependabot_alerts(&self, repo: &str) -> GhResult<DependabotAlerts> {
+        let mut path = format!("repos/{}/dependabot/alerts?state=open&per_page=100", checked(repo)?);
+        let mut all = DependabotAlerts::open(Vec::new());
+        for index in 0..dependabot::MAX_PAGES {
+            let page = dependabot::parse_alerts_page(&self.api_raw(&path).await?, index == 0)?;
+            if page.coverage != Coverage::Github {
+                return Ok(DependabotAlerts::unreadable(page.coverage));
+            }
+            all.alerts.extend(page.alerts);
+            match page.next {
+                // GitHub pages this endpoint by cursor; the next link stays on the same repository.
+                Some(next) if next.contains("/dependabot/alerts") => path = next,
+                _ => break,
+            }
+        }
+        Ok(all)
+    }
+
+    async fn dependabot_alert(&self, repo: &str, number: u64) -> GhResult<Option<DependabotAlert>> {
+        let path = format!("repos/{}/dependabot/alerts/{number}", checked(repo)?);
+        dependabot::parse_alert(&self.api_raw(&path).await?)
     }
 }

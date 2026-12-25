@@ -45,7 +45,8 @@ export const modules: Module[] = [
     hue: 'red',
     group: 'Engineering',
     route: '/security',
-    enabled: false,
+    badge: 'to look at',
+    enabled: true,
   },
   {
     id: 'repositories',

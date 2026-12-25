@@ -88,6 +88,13 @@ export const settingsSections: SettingsSection[] = [
     route: '/settings/whatsapp',
   },
   {
+    title: 'Security alerts',
+    subtitle: 'Dependabot scans and which vulnerabilities reach you',
+    icon: 'security',
+    hue: 'red',
+    route: '/settings/vulnerabilities',
+  },
+  {
     title: 'Activity',
     subtitle: 'Background work and failures',
     icon: 'services',
