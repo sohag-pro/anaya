@@ -21,6 +21,10 @@ pub struct Backups {
     pub drive_client_secret: Option<String>,
     #[env("BACKUP_GDRIVE_FOLDER", default = "Anaya Backups")]
     pub drive_folder: String,
+    /// Seconds before the first Drive upload retry; the second waits four times as long. A large
+    /// archive goes up in one request, and a reset connection mid-upload is worth retrying.
+    #[env("BACKUP_DRIVE_RETRY_SECONDS", default = 30)]
+    pub drive_retry_seconds: i64,
     /// Hours without a Drive copy before Backups alerts.
     #[env("BACKUP_STALE_HOURS", default = 3)]
     pub stale_hours: i64,

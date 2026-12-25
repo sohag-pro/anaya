@@ -39,6 +39,7 @@ pub fn configure() -> ApplicationBuilder {
             ("BACKUP_ARCHIVE_PASSWORD", ""),
             ("BACKUP_GDRIVE_CLIENT_ID", ""),
             ("BACKUP_GDRIVE_CLIENT_SECRET", ""),
+            ("BACKUP_DRIVE_RETRY_SECONDS", "0"),
         ])
         .refresh_database()
 }

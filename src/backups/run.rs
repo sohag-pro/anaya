@@ -201,6 +201,12 @@ pub async fn write_archive(run: &mut BackupRun, folder: &str) -> Result<(String,
     Ok((name, size))
 }
 
+/// The waits between Drive upload attempts: the configured one, then four times it.
+fn retry_delays() -> Vec<u64> {
+    let first = super::config().drive_retry_seconds.max(0) as u64;
+    vec![first, first * 4]
+}
+
 /// Runs one backup. A busy vault or a missing passphrase returns without a row, unless `run` is
 /// a row the caller already made, which then records why it stood down.
 pub async fn backup(trigger: RunTrigger, run: Option<BackupRun>) -> laravel::Result<Outcome> {
@@ -261,9 +267,22 @@ async fn backup_steps(run: &mut BackupRun) -> laravel::Result<RunStatus> {
 
     let mut errors = Vec::new();
     let link = drive::status().await?;
+    if link.linked() {
+        step(run, "drive").await?;
+        match drive::upload_with_retries(run, &name, &retry_delays()).await? {
+            Ok(()) => update!(run { drive: Some(true) }).await?,
+            Err(error) => {
+                update!(run { drive: Some(false) }).await?;
+                errors.push(format!("drive: {error}"));
+            }
+        }
+    }
 
     step(run, "retention").await?;
     errors.extend(super::sweep().await?);
+    if run.drive == Some(true) {
+        errors.extend(super::sweep_drive().await?);
+    }
 
     let status = if link.linked() && run.drive != Some(true) {
         RunStatus::Partial
