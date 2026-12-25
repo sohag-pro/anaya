@@ -10,7 +10,9 @@ use laravel::validation::{InvalidInput, ValidRequest};
 use serde_json::{Value, json};
 
 use crate::github::Gh;
-use crate::models::{AgentKind, Repository, Review, ReviewFinding, ReviewRun, ReviewSource, Specialist, User};
+use crate::models::{
+    AgentKind, Repository, Review, ReviewFinding, ReviewRun, ReviewSource, Specialist, User, WatcherRun,
+};
 use crate::reviews::{self, Started, jobs, prompts};
 
 /// The most reviews the list shows.
@@ -150,9 +152,18 @@ pub async fn index(Query(query): Query<IndexQuery>) -> laravel::Result<Page> {
             reviews => rows,
             repositories => repos,
             gate => crate::settings::get_bool(reviews::GATE).await?,
+            watching => watching().await?,
             pulls => inertia::optional(async move || pulls(picked).await),
         },
     ))
+}
+
+/// How many repositories the watcher reads, or `None` while it is off.
+async fn watching() -> laravel::Result<Option<usize>> {
+    if !crate::watcher::enabled().await? {
+        return Ok(None);
+    }
+    Ok(Some(crate::watcher::watched().await?.len()))
 }
 
 /// The open pull requests of one listed repository, for the picker. Asks GitHub, so it only runs
@@ -333,12 +344,54 @@ pub async fn flip(Params((id, finding_id)): Params<(u64, u64)>) -> laravel::Resu
     }
 }
 
+fn watcher_run_json(run: &WatcherRun) -> Value {
+    json!({
+        "id": run.id,
+        "startedAt": run.started_at,
+        "finishedAt": run.finished_at,
+        "reposScanned": run.repos_scanned,
+        "prsSeen": run.prs_seen,
+        "started": run.started,
+        "skippedDraft": run.skipped_draft,
+        "skippedAge": run.skipped_age,
+        "skippedSeen": run.skipped_seen,
+        "skippedCap": run.skipped_cap,
+        "errors": run.errors,
+        "note": run.note,
+    })
+}
+
+/// The most watcher runs Settings lists.
+const RUNS_SHOWN: usize = 10;
+
 /// `GET /settings/reviews`.
 pub async fn settings() -> laravel::Result<Page> {
+    let watched: Vec<Value> = crate::watcher::watched()
+        .await?
+        .iter()
+        .map(|repo| json!({ "id": repo.id, "fullName": repo.full_name() }))
+        .collect();
+    let runs: Vec<Value> = crate::watcher::recent(RUNS_SHOWN)
+        .await?
+        .iter()
+        .map(watcher_run_json)
+        .collect();
     Ok(inertia::render(
         "Settings/Reviews",
         props! {
             settings => Value::Object(crate::settings::section("reviews").await?),
+            watcher => Value::Object(crate::settings::section("watcher").await?),
+            watched => watched,
+            runs => runs,
         },
     ))
+}
+
+/// `POST /settings/reviews/check`: the watcher looks at the watched repositories now.
+pub async fn check() -> laravel::Result<Redirect> {
+    if !crate::watcher::enabled().await? {
+        return Ok(Redirect::back().with("error", "Turn the watcher on first."));
+    }
+    crate::watcher::WatchPullRequests.dispatch().await?;
+    Ok(Redirect::back().with("status", "Looking at the watched repositories now."))
 }
