@@ -11,8 +11,8 @@ use serde_json::json;
 use crate::config::live::Live;
 use crate::models::{
     BackupRun, ContactEvent, DeadlineEvent, Expense, GridOutage, GridState, MailMessage, NetworkDevice, Note,
-    NotePacket, Person, RepoLesson, Repository, RunnerEnvironment, RunnerRun, ServerSnapshot, SmsMessage, Task, UptimeMonitor, VehicleDocument,
-    VehicleService, WanOutage, WanSpeedTest, WhatsAppMessage,
+    NotePacket, Person, RepoLesson, Repository, RunnerEnvironment, RunnerRun, ServerSnapshot, SmsMessage, Task,
+    UptimeMonitor, VehicleDocument, VehicleService, WanOutage, WanSpeedTest, WhatsAppMessage,
 };
 
 /// Every topic a page may listen on. Channel authorisation refuses anything else.

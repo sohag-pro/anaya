@@ -12,12 +12,13 @@ use laravel::time::{Timestamp, ToSpan};
 use crate::models::{EnvState, RecipeSource, Repository, RunOutcome, RunnerEnvironment, RunnerRun, repo_key};
 use crate::runner::engine::{Container, Disk, Health};
 use crate::runner::orphans::Reason;
-use crate::runner::recipe::Recipe;
 use crate::runner::reaper::{LAST_REAP, Summary};
+use crate::runner::recipe::Recipe;
 use crate::runner::telemetry::{ContainerRow, KEY, Snapshot};
 use crate::runner::{project_name, slot_dir};
 
-const DOCKERFILE: &str = "FROM docker.io/library/php:8.3-cli-bookworm\nRUN docker-php-ext-install pdo_mysql bcmath\nWORKDIR /work\n";
+const DOCKERFILE: &str =
+    "FROM docker.io/library/php:8.3-cli-bookworm\nRUN docker-php-ext-install pdo_mysql bcmath\nWORKDIR /work\n";
 const COMPOSE: &str = "services:\n  app:\n    build: {context: ., dockerfile: Dockerfile}\n  mysql:\n    image: docker.io/library/mysql:8.4\n    environment: {MYSQL_DATABASE: anaya, MYSQL_USER: anaya, MYSQL_PASSWORD: anaya, MYSQL_ROOT_PASSWORD: anaya}\n";
 
 struct Sample {
@@ -52,17 +53,42 @@ const SAMPLES: &[Sample] = &[
     },
 ];
 
-const RUNS: &[(&str, RunOutcome, Option<i32>, i64, Option<&str>)] = &[
-    ("php artisan test", RunOutcome::Passed, Some(0), 48_000, Some("Tests:  212 passed (604 assertions)")),
-    ("composer install --no-interaction", RunOutcome::Passed, Some(0), 21_000, None),
-    ("php artisan test --filter Billing", RunOutcome::Failed, Some(1), 9_500, Some("FAILED  Tests\\Feature\\BillingTest > it charges once")),
+/// Command, outcome, exit code, duration in ms and output tail.
+type SampleRun = (&'static str, RunOutcome, Option<i32>, i64, Option<&'static str>);
+
+const RUNS: &[SampleRun] = &[
+    (
+        "php artisan test",
+        RunOutcome::Passed,
+        Some(0),
+        48_000,
+        Some("Tests:  212 passed (604 assertions)"),
+    ),
+    (
+        "composer install --no-interaction",
+        RunOutcome::Passed,
+        Some(0),
+        21_000,
+        None,
+    ),
+    (
+        "php artisan test --filter Billing",
+        RunOutcome::Failed,
+        Some(1),
+        9_500,
+        Some("FAILED  Tests\\Feature\\BillingTest > it charges once"),
+    ),
     ("npm run build", RunOutcome::Error, None, 0, None),
 ];
 
 #[seeder]
 pub async fn runner() -> laravel::Result<()> {
     let now = Timestamp::now();
-    let repositories = Repository::query().order_by(Repository::id).limit(SAMPLES.len() as u64).get().await?;
+    let repositories = Repository::query()
+        .order_by(Repository::id)
+        .limit(SAMPLES.len() as u64)
+        .get()
+        .await?;
     let mut envs = Vec::new();
     for (repository, sample) in repositories.iter().zip(SAMPLES) {
         let mut recipe = Recipe::from_text(DOCKERFILE, COMPOSE, "", sample.source);
@@ -106,7 +132,8 @@ pub async fn runner() -> laravel::Result<()> {
                 exit_code: *exit_code,
                 duration_ms: Some(*duration_ms),
                 output_tail: tail.map(str::to_owned),
-                error: (*outcome == RunOutcome::Error).then(|| "The runner timed out: ssh took longer than 930s".to_owned()),
+                error: (*outcome == RunOutcome::Error)
+                    .then(|| "The runner timed out: ssh took longer than 930s".to_owned()),
                 finished_at: Some(started + 1.minutes()),
                 created_at: started,
             })
@@ -127,7 +154,14 @@ pub async fn runner() -> laravel::Result<()> {
             ));
         }
     }
-    containers.push(row("anaya-r999-old-site_app_1", Some("anaya-r999-old-site"), "app", None, Some(Reason::OwnerMissing), 96_000_000));
+    containers.push(row(
+        "anaya-r999-old-site_app_1",
+        Some("anaya-r999-old-site"),
+        "app",
+        None,
+        Some(Reason::OwnerMissing),
+        96_000_000,
+    ));
     let snapshot = Snapshot {
         at: now,
         health: Health {
@@ -162,7 +196,14 @@ pub async fn runner() -> laravel::Result<()> {
     Ok(())
 }
 
-fn row(name: &str, project: Option<&str>, service: &str, env: Option<u64>, orphan: Option<Reason>, mem: u64) -> ContainerRow {
+fn row(
+    name: &str,
+    project: Option<&str>,
+    service: &str,
+    env: Option<u64>,
+    orphan: Option<Reason>,
+    mem: u64,
+) -> ContainerRow {
     let container = Container {
         name: name.into(),
         status: "running".into(),

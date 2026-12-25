@@ -57,7 +57,11 @@ fn run_json(run: &RunnerRun) -> Value {
 /// The snapshot, queueing a fresh probe when it is missing or old.
 async fn telemetry_json() -> laravel::Result<Value> {
     let snapshot = telemetry::snapshot().await?;
-    if runner::enabled() && !snapshot.as_ref().is_some_and(|snapshot| snapshot.fresh(laravel::now().timestamp())) {
+    if runner::enabled()
+        && !snapshot
+            .as_ref()
+            .is_some_and(|snapshot| snapshot.fresh(laravel::now().timestamp()))
+    {
         let _ = ProbeRunner.dispatch().await?;
     }
     Ok(serde_json::to_value(snapshot)?)
@@ -226,6 +230,10 @@ pub async fn remove_orphan(Params(container): Params<String>) -> laravel::Result
     if !known {
         return Ok(Redirect::back().with("error", "That container isn't an orphan in the last check."));
     }
-    let _ = (RemoveOrphan { container_id: container }).dispatch().await?;
+    let _ = (RemoveOrphan {
+        container_id: container,
+    })
+    .dispatch()
+    .await?;
     Ok(Redirect::back().with("status", "Removal queued."))
 }
