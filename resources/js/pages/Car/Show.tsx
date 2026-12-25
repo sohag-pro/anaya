@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, router, usePage, usePoll } from '@inertiajs/react';
 import { parseDate, type CalendarDate } from '@internationalized/date';
 import {
   Banner,
@@ -13,6 +13,7 @@ import {
   Link,
   List,
   ListRow,
+  Map,
   NumberField,
   Page,
   PageHeader,
@@ -90,6 +91,8 @@ export default function CarShow() {
   const [paperSheet, setPaperSheet] = useState<Paper | 'new' | null>(null);
   const [serviceSheet, setServiceSheet] = useState(false);
   const { vehicle, live } = detail;
+  // The tracker cache refreshes every half minute; so does this screen while the tracker is set up.
+  usePoll(30_000, { only: ['detail'] }, { autoStart: configured && vehicle.active });
   const base = `/car/${vehicle.id}`;
   const subtitle = [vehicle.plate, vehicle.model].filter(Boolean).join(' · ') || undefined;
 
@@ -114,7 +117,7 @@ export default function CarShow() {
             Anaya stopped polling it and sends no alerts for it. Turn it back on under Settings.
           </Banner>
         ) : null}
-        <Now live={live} now={now} configured={configured} />
+        <Now name={vehicle.name} live={live} now={now} configured={configured} />
         <Driving trips={detail.trips} today={detail.today} />
         <Papers documents={detail.documents} onAdd={() => setPaperSheet('new')} onEdit={setPaperSheet} />
         <Maintenance base={base} services={detail.services} onAdd={() => setServiceSheet(true)} />
@@ -156,7 +159,7 @@ function onOff(value: boolean | null | undefined, on = 'On', off = 'Off'): strin
   return value ? on : off;
 }
 
-function Now({ live, now, configured }: { live: Live; now: Date; configured: boolean }) {
+function Now({ name, live, now, configured }: { name: string; live: Live; now: Date; configured: boolean }) {
   const compact = useShell().densityComputed === 'compact';
   const fix = live.fixAt ? `Last fix ${formatRelative(live.fixAt, now)}` : undefined;
   return (
@@ -166,6 +169,24 @@ function Now({ live, now, configured }: { live: Live; now: Date; configured: boo
           <Banner tone="warning" title="The tracker isn't answering">
             {`This is the last position Anaya saved${live.fixAt ? `, ${formatRelative(live.fixAt, now)}` : ''}.`}
           </Banner>
+        ) : null}
+        {live.lat != null && live.lng != null ? (
+          <Map
+            label={`Where ${name} is`}
+            markers={[
+              {
+                id: 'car',
+                lat: live.lat,
+                lng: live.lng,
+                tone: stateTone[live.state],
+                heading: live.state === 'moving' ? live.course : undefined,
+                label: name,
+                detail: stateLine(live),
+                pulse: live.state === 'moving',
+              },
+            ]}
+            trail={(live.tail ?? []).map(([lat, lng]) => ({ lat, lng }))}
+          />
         ) : null}
         <Grid min={compact ? 'sm' : 'md'}>
           <Tile
@@ -178,8 +199,10 @@ function Now({ live, now, configured }: { live: Live; now: Date; configured: boo
           <Tile
             symbol={<Symbol icon="gauge" hue="blue" />}
             label="Speed"
-            value={live.source ? formatSpeed(live.speed ?? 0) : 'No reading'}
-            detail={live.source ? `Ignition ${onOff(live.ignition).toLowerCase()}` : undefined}
+            value={live.source && live.state !== 'offline' ? formatSpeed(live.speed ?? 0) : 'No reading'}
+            detail={
+              live.source && live.state !== 'offline' ? `Ignition ${onOff(live.ignition).toLowerCase()}` : undefined
+            }
           />
           <Tile
             symbol={<Symbol icon="transfer" hue="teal" />}
@@ -200,7 +223,6 @@ function Now({ live, now, configured }: { live: Live; now: Date; configured: boo
               live.satellites !== null && live.satellites !== undefined ? `${live.satellites} satellites` : null,
               live.gsm !== null && live.gsm !== undefined ? `Signal ${live.gsm}` : null,
               live.engineLocked ? 'Engine locked' : null,
-              live.lat && live.lng ? `${live.lat.toFixed(5)}, ${live.lng.toFixed(5)}` : null,
             ]
               .filter(Boolean)
               .join(' · ')}
