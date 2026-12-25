@@ -1,3 +1,4 @@
+mod backups;
 mod internet;
 mod power;
 mod push_vapid;
@@ -61,6 +62,11 @@ fn schedule(schedule: &mut Schedule) {
         .name("power-watchdog")
         .every_minute();
     schedule.call(crate::power::prune).daily();
+    schedule
+        .call(hourly_backup)
+        .name("backups-run")
+        .cron("0 * * * *")
+        .without_overlapping();
 }
 
 async fn send_task_reminders() -> laravel::Result<()> {
@@ -127,4 +133,11 @@ async fn roll_up_power() -> laravel::Result<()> {
         crate::power::rollup(&config.device).await?;
     }
     Ok(())
+}
+
+async fn hourly_backup() -> laravel::Result<()> {
+    // Unarmed backups stand down silently; a failed run is recorded and alerts on its own.
+    crate::backups::run::backup(crate::models::RunTrigger::Schedule, None)
+        .await
+        .map(|_| ())
 }
