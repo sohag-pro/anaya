@@ -2,7 +2,8 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    auth, backups, car, deadlines, home, internet, more, power, privacy, push, server, services, settings, tasks,
+    auth, backups, car, deadlines, home, internet, more, people, power, privacy, push, server, services, settings,
+    tasks,
 };
 use crate::http::middleware::ensure_two_factor;
 
@@ -53,6 +54,27 @@ pub fn routes(route: &mut Router) {
             route.delete("/car/{id}/documents/{document}", car::destroy_document);
             route.post("/car/{id}/services", car::store_service);
             route.delete("/car/{id}/services/{service}", car::destroy_service);
+            route.get("/people", people::index);
+            route.post("/people", people::store);
+            route.get("/people/new", people::create_form);
+            route.get("/people/trash", people::trash);
+            route.get("/people/search", people::search);
+            route.get("/people/{id}", people::show);
+            route.get("/people/{id}/edit", people::edit);
+            route.put("/people/{id}", people::update);
+            route.delete("/people/{id}", people::destroy);
+            route.post("/people/{id}/restore", people::restore);
+            route.delete("/people/{id}/purge", people::purge);
+            route.post("/people/{id}/vip", people::toggle_vip);
+            route.post("/people/{id}/contact", people::log_contact);
+            route.delete("/people/{id}/contact/{event}", people::unlog_contact);
+            route.post("/people/{id}/relationships", people::link);
+            route.delete("/people/{id}/relationships/{edge}", people::unlink);
+            route.get("/settings/people", people::settings);
+            route.post("/settings/people/groups", people::store_group);
+            route.delete("/settings/people/groups/{id}", people::destroy_group);
+            route.post("/settings/people/types", people::store_type);
+            route.delete("/settings/people/types/{id}", people::destroy_type);
             route.get("/power", power::show);
             route.get("/server", server::show);
             route.post("/server/refresh", server::refresh);
