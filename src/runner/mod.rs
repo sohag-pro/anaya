@@ -4,6 +4,7 @@ pub mod anaya_override;
 pub mod engine;
 pub mod fake;
 pub mod generator;
+pub mod orphans;
 pub mod recipe;
 pub mod ssh;
 pub mod validator;
