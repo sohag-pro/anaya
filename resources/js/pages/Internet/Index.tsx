@@ -40,6 +40,7 @@ import {
   type UplinkDetail,
 } from '@/domain/internet';
 import { formatDateTime, formatDuration, formatPercent, formatRelative } from '@/lib/format';
+import { useLive } from '@/lib/live';
 
 interface RouterHealth {
   board: string | null;
@@ -96,6 +97,7 @@ function headline(uplinks: Uplink[], now: Date): string | undefined {
 }
 
 export default function InternetIndex() {
+  useLive(['internet']);
   const props = usePage<Props>().props;
   const { configured, monitoring, writes, uplinks, tests, counts, devices, detail, status, error } = props;
   const [now] = useState(() => new Date());

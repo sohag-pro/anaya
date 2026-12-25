@@ -21,6 +21,7 @@ import {
 } from '@anaya/ui';
 import { classChip, classes, deviceLine, expenseHref, outcomeLine, preview, type SmsMessage } from '@/domain/sms';
 import { formatDateTime, formatRelative } from '@/lib/format';
+import { useLive } from '@/lib/live';
 
 interface Props {
   configured: boolean;
@@ -33,6 +34,7 @@ interface Props {
 const keep = { preserveScroll: true, preserveState: true, replace: true };
 
 export default function SmsIndex() {
+  useLive(['sms']);
   const { configured, messages, pagination, filters } = usePage<Props>().props;
   const [q, setQ] = useState(filters.q ?? '');
   const [open, setOpen] = useState<SmsMessage | null>(null);

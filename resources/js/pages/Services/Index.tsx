@@ -31,6 +31,7 @@ import {
 } from '@/domain/services';
 import { serviceLabel, serviceTone } from '@/domain/tones';
 import { formatDateTime, formatDuration, formatPercent, formatRelative } from '@/lib/format';
+import { useLive } from '@/lib/live';
 
 interface Props {
   configured: boolean;
@@ -65,6 +66,7 @@ function headline(counts: Props['counts']): string {
 }
 
 export default function ServicesIndex() {
+  useLive(['services']);
   const { configured, oneuptime, sync, counts, monitors, recent, detail } = usePage<Props>().props;
   const [filter, setFilter] = useState<'all' | 'attention'>('all');
   const [query, setQuery] = useState('');

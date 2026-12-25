@@ -25,6 +25,7 @@ import {
 import { fileUrl, inFlight, itemCount, kindHue, kindIcon, noteSource, statusChip, type NoteCard } from '@/domain/notes';
 import { formatRelative } from '@/lib/format';
 import { NoteAdd } from '@/patterns/NoteAdd';
+import { useLive } from '@/lib/live';
 
 interface Packet {
   id: number;
@@ -52,6 +53,7 @@ interface Props {
 const keep = { preserveScroll: true } as const;
 
 export default function NotesPacket() {
+  useLive(['notes']);
   const { packet, notes, status, error } = usePage<Props>().props;
   const [adding, setAdding] = useState(false);
   const [confirming, setConfirming] = useState(false);

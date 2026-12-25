@@ -30,6 +30,7 @@ import {
   type Group,
   type PersonRow,
 } from '@/domain/people';
+import { useLive } from '@/lib/live';
 
 type Filter = 'all' | 'overdue' | 'upcoming' | 'vip';
 type Sort = 'name' | 'contact' | 'next_date';
@@ -63,6 +64,7 @@ function subtitle(person: PersonRow): string | undefined {
 }
 
 export default function PeopleIndex() {
+  useLive(['people']);
   const { people, total, trashed, overdue, groups, query, status } = usePage<Props>().props;
   const [q, setQ] = useState(query.q ?? '');
   const first = useRef(true);

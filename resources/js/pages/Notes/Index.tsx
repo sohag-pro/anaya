@@ -37,6 +37,7 @@ import {
 } from '@/domain/notes';
 import { formatRelative } from '@/lib/format';
 import { NoteCapture, type CaptureSeed } from '@/patterns/NoteCapture';
+import { useLive } from '@/lib/live';
 
 interface Props {
   items: Item[];
@@ -113,6 +114,7 @@ function seedFromPaste(event: ClipboardEvent): CaptureSeed | null {
 }
 
 export default function NotesIndex() {
+  useLive(['notes']);
   const { items, hasMore, inFlight: flight, counts, trashed, query, status, error } = usePage<Props>().props;
   const [q, setQ] = useState(query.q ?? '');
   const [capture, setCapture] = useState<CaptureSeed | null>(null);

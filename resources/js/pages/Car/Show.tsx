@@ -52,6 +52,7 @@ import {
   type Trip,
 } from '@/domain/car';
 import { formatDateTime, formatDuration, formatRelative } from '@/lib/format';
+import { useLive } from '@/lib/live';
 
 interface Kind {
   value: string;
@@ -86,6 +87,7 @@ const keep = { preserveScroll: true, preserveState: true };
 const TRIPS_SHOWN = 7;
 
 export default function CarShow() {
+  useLive(['car']);
   const { configured, settings, vehicles, detail, documentKinds, serviceKinds } = usePage<Props>().props;
   const [now] = useState(() => new Date());
   const [paperSheet, setPaperSheet] = useState<Paper | 'new' | null>(null);

@@ -21,6 +21,8 @@ import {
 } from '@anaya/ui';
 import { formatMs, statusLabel, statusTone, type JobStatus } from '@/domain/ops';
 import { formatRelative } from '@/lib/format';
+import { useLive, useLiveStatus } from '@/lib/live';
+import { liveDetail, liveLabel, liveTone } from '@/domain/live';
 
 interface Job {
   id: number;
@@ -55,6 +57,8 @@ interface Props {
 const keep = { preserveScroll: true, preserveState: true } as const;
 
 export default function Activity() {
+  useLive(['ops']);
+  const live = useLiveStatus();
   const { stats, jobs, failed, filters, settings, status, error } = usePage<Props>().props;
   const [q, setQ] = useState(filters.q ?? '');
   usePoll(15_000, { only: ['stats', 'jobs', 'failed'] });
@@ -180,6 +184,12 @@ export default function Activity() {
           >
             Tell me about failures
           </Switch>
+        </Section>
+
+        <Section title="Live updates">
+          <List>
+            <ListRow leading={<Dot tone={liveTone[live]} />} title={liveLabel[live]} subtitle={liveDetail[live]} />
+          </List>
         </Section>
       </Stack>
     </Page>

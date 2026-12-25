@@ -44,6 +44,7 @@ import {
   type Rule,
 } from '@/domain/mail';
 import { formatDateTime, formatRelative } from '@/lib/format';
+import { useLive } from '@/lib/live';
 
 type Tab = 'feed' | 'accounts' | 'rules';
 
@@ -80,6 +81,7 @@ function visit(query: Query) {
 }
 
 export default function MailIndex() {
+  useLive(['mail']);
   const props = usePage<Props>().props;
   const { tab, filter, status, error, alerts } = props;
   usePoll(30_000, { only: ['mails', 'counts', 'accounts'] });

@@ -27,6 +27,7 @@ import {
 import { fileUrl, inFlight, noteSource, statusChip, type NoteKind } from '@/domain/notes';
 import { formatDateTime, formatRelative } from '@/lib/format';
 import { NoteAdd } from '@/patterns/NoteAdd';
+import { useLive } from '@/lib/live';
 
 interface Note {
   id: number;
@@ -74,6 +75,7 @@ function frameKind(note: Note): 'image' | 'video' | 'pdf' | null {
 }
 
 export default function NotesShow() {
+  useLive(['notes']);
   const { note, maxUserNotes, status, error } = usePage<Props>().props;
   const [editingMine, setEditingMine] = useState(false);
   const [editingText, setEditingText] = useState(false);

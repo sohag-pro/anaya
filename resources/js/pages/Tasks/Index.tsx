@@ -43,6 +43,7 @@ import {
 } from '@/domain/tasks';
 import { countdown, splitUpcoming, urgencyTone, type Deadline, type Deadlines } from '@/domain/deadlines';
 import { formatDay, formatDue, formatRelative } from '@/lib/format';
+import { useLive } from '@/lib/live';
 
 type View = 'inbox' | 'active' | 'deadlines' | 'done';
 
@@ -61,6 +62,7 @@ interface Props {
 const keep = { preserveScroll: true } as const;
 
 export default function TasksIndex() {
+  useLive(['tasks']);
   const { view, tasks, counts, timezone, deadlines, status, error } = usePage<Props>().props;
   const [finding, setFinding] = useState(false);
   const [answering, setAnswering] = useState<Task | null>(null);

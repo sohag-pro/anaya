@@ -5,6 +5,7 @@ import { Banner, Card, Columns, Link, MonthGrid, Page, PageHeader, Section, Stac
 import { byDay, dayMark, type CalendarItem } from '@/domain/calendar';
 import { formatDay } from '@/lib/format';
 import { CalendarItems } from '@/patterns/CalendarItems';
+import { useLive } from '@/lib/live';
 
 interface Props {
   today: string;
@@ -20,6 +21,7 @@ interface Props {
 const keep = { preserveScroll: true, preserveState: true, replace: true } as const;
 
 export default function CalendarIndex() {
+  useLive(['calendar']);
   const { today, month, selected, timezone, items, upcoming, feeds } = usePage<Props>().props;
   const days = useMemo(() => byDay(items), [items]);
   const marks = useMemo(

@@ -40,6 +40,7 @@ import {
   type PowerData,
 } from '@/domain/power';
 import { formatDateTime, formatDuration, formatRelative } from '@/lib/format';
+import { useLive } from '@/lib/live';
 
 interface Props {
   configured: boolean;
@@ -50,6 +51,7 @@ interface Props {
 const OUTAGES_SHOWN = 8;
 
 export default function PowerIndex() {
+  useLive(['power']);
   const { configured, power } = usePage<Props>().props;
   const [now] = useState(() => new Date());
 

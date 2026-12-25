@@ -41,6 +41,7 @@ import {
   type Snapshot,
 } from '@/domain/server';
 import { formatDuration, formatRelative } from '@/lib/format';
+import { useLive } from '@/lib/live';
 
 interface Check {
   ok: boolean;
@@ -73,6 +74,7 @@ function staleText(check: Check, now: Date): string {
 }
 
 export default function ServerIndex() {
+  useLive(['server']);
   const { configured, snapshot, check } = usePage<Props>().props;
   const [refreshing, setRefreshing] = useState(false);
   const [openApp, setOpenApp] = useState<App | null>(null);

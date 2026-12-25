@@ -35,6 +35,7 @@ import { formatLongDay, formatMoney } from '@/lib/format';
 import { BudgetList } from '@/patterns/BudgetList';
 import { CalendarItems } from '@/patterns/CalendarItems';
 import { NeedsYouCard } from '@/patterns/NeedsYouCard';
+import { useLive } from '@/lib/live';
 
 interface Props {
   now: string;
@@ -51,6 +52,7 @@ interface Props {
 const moduleFor = (id: string) => modules.find((module) => module.id === id) ?? modules[0]!;
 
 export default function Home() {
+  useLive(['tasks', 'calendar', 'money', 'mail', 'notes', 'people', 'power', 'internet', 'car', 'server', 'services', 'backups', 'tick']);
   const { now, timezone, name, needs, today, money, budgets, home } = usePage<Props>().props;
   const compact = useShell().densityComputed === 'compact';
   const hello = name ? `${greeting(localHour(new Date(now), timezone))}, ${firstName(name)}` : 'Overview';

@@ -3,6 +3,7 @@ import { Head, router, usePage, usePoll } from '@inertiajs/react';
 import { Banner, Button, Dot, List, ListRow, Map, Page, PageHeader, Section, Stack, Symbol, Text } from '@anaya/ui';
 import { stateLabel, stateLine, stateTone, type VehicleSummary } from '@/domain/car';
 import { formatRelative } from '@/lib/format';
+import { useLive } from '@/lib/live';
 
 interface Props {
   configured: boolean;
@@ -14,6 +15,7 @@ interface Props {
 const keep = { preserveScroll: true, preserveState: true };
 
 export default function CarIndex() {
+  useLive(['car']);
   const { configured, vehicles } = usePage<Props>().props;
   const [now] = useState(() => new Date());
   const [syncing, setSyncing] = useState(false);

@@ -39,6 +39,7 @@ import {
   type RelationshipKind,
 } from '@/domain/people';
 import { formatDateTime, formatRelative } from '@/lib/format';
+import { useLive } from '@/lib/live';
 
 interface Edge {
   id: number;
@@ -78,6 +79,7 @@ const eventKind: Record<Event['kind'], string> = {
 };
 
 export default function PeopleShow() {
+  useLive(['people']);
   const { person, relationship, cadence, details, edges, timeline, groups, types, status, error } =
     usePage<Props>().props;
   const [now] = useState(() => new Date());

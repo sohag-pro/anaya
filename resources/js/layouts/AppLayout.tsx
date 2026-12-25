@@ -5,6 +5,7 @@ import {
 import { usePage } from '@inertiajs/react';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { UiSettings } from '@anaya/ui';
+import { useLive } from '../lib/live';
 import { enabledModules, moduleForPath, tabModuleIds, type Module, type ModuleGroup } from '../domain/modules';
 
 const groups: ModuleGroup[] = ['Engineering', 'Life', 'Home'];
@@ -50,6 +51,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const { url, props } = usePage<{ appearance?: UiSettings; badges?: Badges }>();
   const appearance = props.appearance;
   const badges = props.badges ?? {};
+  // Any write can move a count, so the sidebar listens for them on every page.
+  useLive(['badges'], ['badges']);
   // The server renders the saved appearance on first paint; this keeps it in step after each visit.
   useEffect(() => {
     if (appearance) applySettings(appearance);

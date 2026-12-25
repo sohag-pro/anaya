@@ -43,6 +43,7 @@ import {
 } from '@/domain/backups';
 import { formatBytes } from '@/domain/server';
 import { formatDateTime, formatRelative } from '@/lib/format';
+import { useLive } from '@/lib/live';
 
 interface Totals {
   count: number;
@@ -69,6 +70,7 @@ function archiveTitle(archive: Archive): string {
 }
 
 export default function BackupsIndex() {
+  useLive(['backups']);
   const { armed, drive, catalog, runs, nextRun, lastOffsite, totals } = usePage<Props>().props;
   const [now] = useState(() => new Date());
   const [starting, setStarting] = useState(false);
