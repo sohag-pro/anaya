@@ -505,3 +505,19 @@ async fn settings_show_coverage_and_save_the_paging_rules(app: Application) -> l
     assert!(gh.calls().iter().filter(|call| *call == "dependabot_alerts").count() >= 2);
     Ok(())
 }
+
+#[laravel::test]
+async fn the_seeder_fills_every_state(_app: Application) -> laravel::Result<()> {
+    app::seeders::repositories().await?;
+    app::seeders::security().await?;
+    assert_eq!(SecurityAlert::query().count().await?, 7);
+    assert!(
+        SecurityAlert::query()
+            .filter(SecurityAlert::kev.eq(true))
+            .count()
+            .await?
+            >= 1
+    );
+    assert!(security::badge().await? >= 2);
+    Ok(())
+}
