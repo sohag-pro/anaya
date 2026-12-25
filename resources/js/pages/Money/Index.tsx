@@ -37,8 +37,6 @@ import {
 import {
   amountLine,
   blocker,
-  budgetLine,
-  budgetTone,
   changeLine,
   majorText,
   reasonLabel,
@@ -49,6 +47,7 @@ import {
   type Summary,
 } from '@/domain/money';
 import { formatDate, formatMoney } from '@/lib/format';
+import { BudgetList } from '@/patterns/BudgetList';
 
 interface Option {
   value: string;
@@ -127,7 +126,6 @@ function query(filters: Filters): Query {
     discarded: filters.discarded || undefined,
   };
 }
-
 export default function MoneyIndex() {
   const props = usePage<Props>().props;
   const { summary, budgets, pending, expenses, pagination, breakdown, filters, status, error } = props;
@@ -369,37 +367,7 @@ function Waiting({
 function Budgets({ budgets, onPick }: { budgets: Budget[]; onPick: (id: number) => void }) {
   return (
     <Section title="Budgets this month">
-      <List>
-        {budgets.map((budget) => (
-          <ListRow
-            key={budget.categoryId}
-            title={budget.name}
-            subtitle={
-              <Stack gap="xs">
-                <Meter
-                  label={`${budget.name} budget`}
-                  max={budget.budget}
-                  segments={[
-                    { label: 'Spent', value: Math.min(budget.spent, budget.budget), tone: budgetTone[budget.state] },
-                  ]}
-                />
-                <Text variant="footnote" color="secondary">
-                  {budgetLine(budget)}
-                </Text>
-              </Stack>
-            }
-            trailing={
-              <Text
-                variant="headline"
-                color={budget.state === 'ok' ? 'primary' : budget.state === 'warn' ? 'warning' : 'critical'}
-              >
-                {`${budget.percent}%`}
-              </Text>
-            }
-            onPress={() => onPick(budget.categoryId)}
-          />
-        ))}
-      </List>
+      <BudgetList budgets={budgets} onPick={onPick} />
     </Section>
   );
 }

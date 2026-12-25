@@ -1,23 +1,10 @@
 import { useMemo } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import { parseDate, type CalendarDate } from '@internationalized/date';
-import {
-  Banner,
-  Card,
-  Columns,
-  Link,
-  List,
-  ListRow,
-  MonthGrid,
-  Page,
-  PageHeader,
-  Section,
-  Stack,
-  Symbol,
-  Text,
-} from '@anaya/ui';
-import { byDay, dayMark, detailLine, kindHue, kindIcon, type CalendarItem } from '@/domain/calendar';
+import { Banner, Card, Columns, Link, MonthGrid, Page, PageHeader, Section, Stack, Text } from '@anaya/ui';
+import { byDay, dayMark, type CalendarItem } from '@/domain/calendar';
 import { formatDay } from '@/lib/format';
+import { CalendarItems } from '@/patterns/CalendarItems';
 
 interface Props {
   today: string;
@@ -31,10 +18,6 @@ interface Props {
 }
 
 const keep = { preserveScroll: true, preserveState: true, replace: true } as const;
-
-function href(item: CalendarItem): string {
-  return item.kind === 'task' ? '/tasks' : '/tasks?view=deadlines';
-}
 
 export default function CalendarIndex() {
   const { today, month, selected, timezone, items, upcoming, feeds } = usePage<Props>().props;
@@ -75,7 +58,7 @@ export default function CalendarIndex() {
           </Card>
           <Section title={formatDay(`${selected}T12:00:00Z`, timezone)} count={chosen.length || undefined}>
             {chosen.length ? (
-              <ItemList items={chosen} timezone={timezone} />
+              <CalendarItems items={chosen} timezone={timezone} />
             ) : (
               <Text color="secondary">Nothing on this day.</Text>
             )}
@@ -83,30 +66,12 @@ export default function CalendarIndex() {
         </Columns>
         <Section title="Coming up">
           {upcoming.length ? (
-            <ItemList items={upcoming} timezone={timezone} withDay />
+            <CalendarItems items={upcoming} timezone={timezone} withDay />
           ) : (
             <Text color="secondary">Nothing in the next 30 days.</Text>
           )}
         </Section>
       </Stack>
     </Page>
-  );
-}
-
-function ItemList({ items, timezone, withDay }: { items: CalendarItem[]; timezone: string; withDay?: boolean }) {
-  return (
-    <List>
-      {items.map((item) => (
-        <ListRow
-          key={item.key}
-          leading={<Symbol icon={kindIcon[item.kind]} hue={kindHue[item.kind]} />}
-          title={item.title}
-          subtitle={
-            withDay ? `${formatDay(item.at, timezone)} · ${detailLine(item, timezone)}` : detailLine(item, timezone)
-          }
-          onPress={() => router.visit(href(item))}
-        />
-      ))}
-    </List>
   );
 }
