@@ -3,9 +3,10 @@
 //! the one QA checked, and once nothing is in flight the campaign settles: the umbrella pull
 //! request opens, part of the work goes to the owner, or the campaign ends.
 //!
-//! A lane is behind the [`Lane`] trait. This build has no engineer lanes on the runner yet, so
-//! the bound lane answers [`LaneOutcome::Unavailable`] and the task waits on a card; tests swap
-//! in [`super::fake::FakeLane`].
+//! A lane is behind the [`Lane`] trait. The bound lane is [`super::lane::RunnerLane`], an AI
+//! engineer in the mission's build environment on the runner, once the runner and engineer
+//! settings are configured; until then it answers [`LaneOutcome::Unavailable`] like [`Unbuilt`]
+//! and the task waits on a card. Tests swap in [`super::fake::FakeLane`].
 
 use async_trait::async_trait;
 use laravel::container::singleton;
@@ -113,6 +114,11 @@ pub enum LaneOutcome {
     Unavailable {
         why: String,
     },
+    /// The lane can't start yet, such as while the environment builds. The task goes back to
+    /// the queue without spending a run, and the minute tick hands it out again.
+    Wait {
+        why: String,
+    },
 }
 
 #[async_trait]
@@ -120,7 +126,7 @@ pub trait Lane: Send + Sync {
     async fn work(&self, job: &LaneJob) -> LaneOutcome;
 }
 
-/// The lane this build binds: none yet.
+/// The answer while engineer lanes aren't set up.
 pub struct Unbuilt;
 
 #[async_trait]
@@ -134,8 +140,8 @@ impl Lane for Unbuilt {
 }
 
 #[singleton(as = dyn Lane)]
-async fn lane() -> laravel::Result<Unbuilt> {
-    Ok(Unbuilt)
+async fn lane() -> laravel::Result<super::lane::RunnerLane> {
+    Ok(super::lane::RunnerLane)
 }
 
 /// What the scope and path checks say about a lane's changed files.
@@ -433,7 +439,7 @@ async fn charge(task_id: u64, outcome: &LaneOutcome) -> laravel::Result<()> {
         | LaneOutcome::CannotDo { cost_usd, .. }
         | LaneOutcome::EnvBroken { cost_usd, .. }
         | LaneOutcome::Budget { cost_usd } => *cost_usd,
-        LaneOutcome::Limit { .. } | LaneOutcome::Unavailable { .. } => 0.0,
+        LaneOutcome::Limit { .. } | LaneOutcome::Unavailable { .. } | LaneOutcome::Wait { .. } => 0.0,
     };
     if cost > 0.0 {
         db::query!("UPDATE campaign_tasks SET cost_usd = cost_usd + {cost} WHERE id = {task_id}")
@@ -536,6 +542,14 @@ async fn handle_outcome(
                 runs_card(campaign, &task).await?;
             }
             Ok(())
+        }
+        LaneOutcome::Wait { why } => {
+            tracing::info!(campaign = campaign.id, task = task.id, %why, "the lane waits");
+            let task_id = task.id;
+            db::query!("UPDATE campaign_tasks SET attempts = GREATEST(attempts - 1, 0) WHERE id = {task_id}")
+                .statement()
+                .await?;
+            requeue(task, token).await
         }
         LaneOutcome::Unavailable { why } => {
             record(

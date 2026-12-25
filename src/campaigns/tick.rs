@@ -18,6 +18,7 @@ use super::{
 pub async fn minute() -> laravel::Result<()> {
     reconcile().await?;
     lift_limits().await?;
+    wake_queued().await?;
     for campaign in Campaign::query()
         .filter(Campaign::status.eq(CampaignStatus::BranchReview))
         .get()
@@ -72,6 +73,31 @@ pub async fn reconcile() -> laravel::Result<usize> {
         DispatchLanes.dispatch().await?;
     }
     Ok(count)
+}
+
+/// Hands out queued tasks of running campaigns, such as ones whose lane waited on a building
+/// environment. The scheduler itself skips what isn't ready.
+async fn wake_queued() -> laravel::Result<()> {
+    let running: Vec<u64> = Campaign::query()
+        .filter(Campaign::status.eq(CampaignStatus::Running))
+        .filter(Campaign::limit_until.is_null())
+        .get()
+        .await?
+        .into_iter()
+        .map(|campaign| campaign.id)
+        .collect();
+    if running.is_empty() {
+        return Ok(());
+    }
+    let queued = CampaignTask::query()
+        .filter(CampaignTask::campaign_id.is_in(running))
+        .filter(CampaignTask::status.eq(CampaignTaskStatus::Queued))
+        .count()
+        .await?;
+    if queued > 0 {
+        DispatchLanes.dispatch().await?;
+    }
+    Ok(())
 }
 
 /// Lifts limit pauses once Claude's guard lets background work through again.
